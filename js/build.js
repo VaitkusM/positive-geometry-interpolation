@@ -30,6 +30,7 @@ import { initSplineLadder } from "./figures/splineladder.js";
 import { initBsplinePoles } from "./figures/bsplinepoles.js";
 import { initFibre } from "./figures/fibre.js";
 import { initReebPoint } from "./figures/reebpoint.js";
+import { initTropical } from "./figures/tropical.js";
 import { initMomentCurve } from "./figures/momentcurve.js";
 import { initHermite } from "./figures/hermite.js";
 import { initBaryRational } from "./figures/baryrational.js";
@@ -63,6 +64,7 @@ export const FIGURES = {
   bsplinepoles: initBsplinePoles,
   fibre: initFibre,
   reebpoint: initReebPoint,
+  tropical: initTropical,
   conceptmap: initConceptMap,
   momentcurve: initMomentCurve,
   hermite: initHermite,

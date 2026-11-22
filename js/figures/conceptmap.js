@@ -79,6 +79,9 @@ const TOPICS = {
   statics: { at: [4, 4], kind: "later", name: "Statics", title: "Statics", sub: "the wheel, force diagrams",
     where: [["Section 5", "wheel"], ["Section 8.3", "later-meanvalue"]],
     text: "Barycentric weights as forces in the spokes of a wheel that is in equilibrium." },
+  tropical: { at: [5, 4], kind: "later", name: "Tropical geometry", title: "Tropical geometry", sub: "piecewise linear limits",
+    where: [["Section 8.2", "later-tropical"]],
+    text: "Arithmetic with maximum and sum in place of sum and product. Polynomials turn into piecewise linear functions, which describe the dual polygon, the subdivisions of the octahedron of line space and the limits of Bézier patches." },
 };
 
 /** [topic, topic, relation in one sentence]. */
@@ -109,6 +112,9 @@ const RELATIONS = [
   ["laplace", "toric", "The transform is the volume of the base of a toric cone, the function minimised by Martelli, Sparks and Yau."],
   ["dual", "toric", "That volume is smallest at the Santaló point, where the dual polygon has its centroid at the origin."],
   ["dual", "meanvalue", "Wachspress weights add up to twice the area of the dual polygon, mean value weights to its perimeter."],
+  ["dual", "tropical", "The canonical function is the integral of exp(−T) for a piecewise linear function T whose unit level set is the dual polygon; each Wachspress coordinate is the share of one linear piece."],
+  ["lines", "tropical", "The positive tropical Grassmannian parametrises the subdivisions of the octahedron of line space into positroid pieces."],
+  ["push", "tropical", "Letting the weights of a toric Bézier patch grow like powers of a parameter is a tropical limit; the patch tends to a control surface given by a regular subdivision."],
   ["dual", "statics", "The dual polygon is the force diagram of the wheel whose spoke forces are the Wachspress weights."],
   ["meanvalue", "statics", "Force polygons with edges at distance 1/r, 1 or r from the hub give Wachspress, mean value or discrete harmonic weights."],
 ];
@@ -159,9 +165,9 @@ export function initConceptMap(root) {
     boxes[key] = g;
   }
 
-  // legend, in the free cells on the right
+  // legend, in the free cell at the lower left
   Object.entries(KINDS).forEach(([kind, label], i) => {
-    const x = 812, y = 300 + 46 * i, g = svg("g", { class: `legend-item ${kind}` });
+    const x = 16, y = 366 + 31 * i, g = svg("g", { class: `legend-item ${kind}` });
     g.append(svg("rect", { class: "box", x, y: y - 11, width: 30, height: 22, rx: 5 }));
     const words = label.split(" "), half = Math.ceil(words.length / 2);
     g.append(svg("text", { class: "t3 left", x: x + 40, y: y - 6 }, words.slice(0, half).join(" ")),

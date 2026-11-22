@@ -763,7 +763,7 @@
     (<a href="#later-transforms">Section 8.2</a>). The link to splines can be made explicit:
     the denominator of a canonical function is the Laplace transform of a multivariate spline,
     and the adjoint polynomial acts on that spline as a differential operator; see
-    <a href="#later-splines">the last part of Section 8.2</a>.</p>
+    <a href="#later-splines">the part of Section 8.2 on splines</a>.</p>
 </section>
 
 <!-- ================================================================== -->
@@ -1490,7 +1490,9 @@
     <span class="tex">\mathbf X=c\,\partial\log p/\partial\log\mathbf x</span>; this is a map from
     the positive orthant onto the interior of the polytope of the same kind as a moment map,
     and summing over its preimages is the push-forward just described. Here a Mellin
-    transform plays the role that the Laplace transform played above.</p>
+    transform plays the role that the Laplace transform played above. The limit
+    <span class="tex">\alpha'\to0</span> is a tropical limit; it is taken up again in
+    <a href="#later-tropical">the part on tropical geometry</a> at the end of this section.</p>
 
   <p class="update">The theorems quoted here are those of the cited authors. The translations
     into the notation of this page — the volume of Martelli, Sparks and Yau as the canonical
@@ -1828,6 +1830,208 @@
     Tschinkel), rewritten in the normalisation of this page and checked in the tests; the
     remark on the pinched contour is ours.</p>
 
+  <h4 id="later-tropical">Tropical geometry: the dual volume as a limit <span class="badge alt">Added remark</span></h4>
+  <p class="gist"><strong>In short:</strong> in tropical arithmetic a polynomial turns into a
+    piecewise linear function. The canonical function of a polygon is the integral of the
+    exponential of such a function, and each Wachspress coordinate is the share of one of
+    its linear pieces. Before the limit is taken, the same integral is a stringy integral of
+    physics, and it defines a family of barycentric coordinates that leads from Wachspress
+    coordinates to maximum entropy coordinates. Tropical geometry also describes the
+    subdivisions of the octahedron of line space and the limits of Bézier patches whose
+    weights tend to infinity.</p>
+
+  <details class="aside">
+    <summary>Background: tropical arithmetic, in one paragraph</summary>
+    <p>Tropical arithmetic replaces addition by the maximum and multiplication by addition.
+      It is a limit of ordinary arithmetic. Write two positive numbers as
+      <span class="tex">e^{a/\varepsilon}</span> and <span class="tex">e^{b/\varepsilon}</span>.
+      Their product has the exponent <span class="tex">a+b</span>, and their sum has the
+      exponent <span class="tex">\varepsilon\log\big(e^{a/\varepsilon}+e^{b/\varepsilon}\big)</span>,
+      which tends to <span class="tex">\max(a,b)</span> as
+      <span class="tex">\varepsilon\to0</span> (Litvinov’s survey calls this limit the Maslov
+      dequantisation). In the same limit a polynomial with positive coefficients,
+      <span class="tex">p(\mathbf y)=\sum_i c_i\,\mathbf y^{\mathbf p_i}</span>, evaluated at
+      <span class="tex">\mathbf y=e^{\mathbf t/\varepsilon}</span>, turns into the function
+      <span class="tex">\max_i\langle\mathbf p_i,\mathbf t\rangle</span>. This function is
+      convex and piecewise linear, and it depends only on the exponents: it is the support
+      function of the Newton polygon of <span class="tex">p</span>. The lines along which two
+      terms tie form the <em>tropical curve</em> of <span class="tex">p</span>. An integral
+      <span class="tex">\int e^{g(\mathbf t)/\varepsilon}d\mathbf t</span> is replaced by the
+      maximum of <span class="tex">g</span>, and so the Laplace transform, which governed the
+      earlier parts of this section, by the Legendre transform of convex analysis. Some
+      authors use the minimum in place of the maximum.</p>
+  </details>
+
+  <p><strong>The tropical function of a polygon.</strong> Take a convex polygon with vertices
+    <span class="tex">\mathbf p_i</span> and a point <span class="tex">\mathbf x</span> inside
+    it, and consider the piecewise linear function</p>
+  <div class="tex block">T_{\mathbf x}(\mathbf t)=\max_i\,\langle\mathbf x-\mathbf p_i,\ \mathbf t\rangle ,\qquad \mathbf t\in\mathbb R^2 .</div>
+  <p>It is the tropical version of a polynomial whose Newton polygon is the polygon itself,
+    moved so that <span class="tex">\mathbf x</span> is the origin and reflected in it. Three
+    facts connect it with Section 5.</p>
+  <ul>
+    <li>Its level set <span class="tex">\{T_{\mathbf x}\le1\}</span> is the polar dual
+      <span class="tex">P^*_{\mathbf x}</span> of Figure 5.</li>
+    <li>It is linear on the cone <span class="tex">N_i</span> of all
+      <span class="tex">\mathbf t</span> for which the vertex <span class="tex">\mathbf p_i</span>
+      attains the maximum. This is the cone over the dual edge of
+      <span class="tex">\mathbf p_i</span>, between the rays through the dual vertices
+      <span class="tex">\mathbf d_{i-1}</span> and <span class="tex">\mathbf d_i</span>. On
+      these rays two vertices tie; they form the tropical curve.</li>
+    <li>Along a ray from the origin that leaves the dual polygon at distance
+      <span class="tex">\rho</span>, the function is <span class="tex">r/\rho</span>, and
+      <span class="tex">\int_0^\infty e^{-r/\rho}\,r\,dr=\rho^2</span>. Integrating over the
+      directions gives twice an area.</li>
+  </ul>
+  <p>Hence</p>
+  <div class="tex block">C_P(\mathbf x)=\int_{\mathbb R^2}e^{-T_{\mathbf x}(\mathbf t)}\,d\mathbf t,\qquad
+    w_i(\mathbf x)=\int_{N_i}e^{-T_{\mathbf x}(\mathbf t)}\,d\mathbf t,\qquad
+    \lambda_i(\mathbf x)=\frac{\int_{N_i}e^{-T_{\mathbf x}}\,d\mathbf t}{\int_{\mathbb R^2}e^{-T_{\mathbf x}}\,d\mathbf t}.</div>
+  <p>The first formula is the dual-volume formula of Section 5, the second the wedge weight,
+    and the third the Wachspress coordinate. In words: choose a point
+    <span class="tex">\mathbf t</span> at random with a density proportional to
+    <span class="tex">e^{-T_{\mathbf x}}</span>; then <span class="tex">\lambda_i</span> is the
+    probability that the vertex <span class="tex">\mathbf p_i</span> attains the maximum. In
+    dimension <span class="tex">d</span> the same integral gives
+    <span class="tex">d!</span> times the dual volume.</p>
+
+  <p><strong>Before the limit: stringy integrals.</strong> For
+    <span class="tex">\varepsilon&gt;0</span> replace the maximum by the smooth function of the
+    background box,</p>
+  <div class="tex block">F_\varepsilon(\mathbf t)=\varepsilon\,\log\sum_i e^{\langle\mathbf x-\mathbf p_i,\,\mathbf t\rangle/\varepsilon}\ \ \ge\ T_{\mathbf x}(\mathbf t),
+    \qquad Z_\varepsilon(\mathbf x)=\int_{\mathbb R^2}e^{-F_\varepsilon(\mathbf t)}\,d\mathbf t .</div>
+  <p>The substitution <span class="tex">\mathbf t=-\varepsilon\log\mathbf y</span> turns
+    <span class="tex">Z_\varepsilon</span> into</p>
+  <div class="tex block">Z_\varepsilon(\mathbf x)=\varepsilon^{2}\int_{\mathbb R^2_{&gt;0}}\frac{dy_1\,dy_2}{y_1y_2}\;\mathbf y^{\,\varepsilon\mathbf x}\Big(\sum_i\mathbf y^{\mathbf p_i}\Big)^{-\varepsilon},</div>
+  <p>which is the integral of Arkani-Hamed, He and Lam from the paragraph on Newton polytopes
+    above, with <span class="tex">\alpha'=\varepsilon</span>, <span class="tex">c=1</span> and
+    the polynomial <span class="tex">p=\sum_i\mathbf y^{\mathbf p_i}</span>. Their theorem that
+    it tends to the canonical function for <span class="tex">\alpha'\to0</span>, whatever the
+    coefficients of the polynomial, is here the statement that
+    <span class="tex">F_\varepsilon</span> tends to <span class="tex">T_{\mathbf x}</span>. They
+    describe the dual polytope as the region cut out by the tropicalisation of the
+    integrand.</p>
+
+  <p><strong>A family of barycentric coordinates.</strong> The smooth function comes with
+    weights. Its gradient is an average of the vectors
+    <span class="tex">\mathbf x-\mathbf p_i</span>,</p>
+  <div class="tex block">\nabla F_\varepsilon(\mathbf t)=\sum_i\sigma_i(\mathbf t)\,(\mathbf x-\mathbf p_i),\qquad
+    \sigma_i(\mathbf t)=\frac{e^{\langle\mathbf x-\mathbf p_i,\,\mathbf t\rangle/\varepsilon}}{\sum_k e^{\langle\mathbf x-\mathbf p_k,\,\mathbf t\rangle/\varepsilon}},</div>
+  <p>and the <span class="tex">\sigma_i</span> are positive and sum to one. For
+    <span class="tex">\varepsilon\to0</span> the weight <span class="tex">\sigma_i</span> becomes
+    one on the cone <span class="tex">N_i</span> and zero elsewhere. So define, for every
+    <span class="tex">\varepsilon</span>,</p>
+  <div class="tex block">\lambda_i^{\varepsilon}(\mathbf x)=\frac{1}{Z_\varepsilon(\mathbf x)}\int_{\mathbb R^2}\sigma_i(\mathbf t)\,e^{-F_\varepsilon(\mathbf t)}\,d\mathbf t .</div>
+  <ul>
+    <li>They are positive and sum to one, because the
+      <span class="tex">\sigma_i</span> are and do.</li>
+    <li>They have linear precision:
+      <span class="tex">\sum_i\lambda_i^\varepsilon\,(\mathbf x-\mathbf p_i)
+      =\frac1{Z_\varepsilon}\int\nabla F_\varepsilon\,e^{-F_\varepsilon}d\mathbf t
+      =-\frac1{Z_\varepsilon}\int\nabla\big(e^{-F_\varepsilon}\big)d\mathbf t=0</span>, since
+      <span class="tex">e^{-F_\varepsilon}</span> decays in every direction.</li>
+    <li>For <span class="tex">\varepsilon\to0</span> they tend to the Wachspress
+      coordinates.</li>
+    <li>For <span class="tex">\varepsilon\to\infty</span> the integral concentrates at the point
+      where <span class="tex">F_\varepsilon</span> is smallest. There the gradient vanishes,
+      <span class="tex">\sum_i\sigma_i\,(\mathbf x-\mathbf p_i)=0</span>, and the weights have the
+      form <span class="tex">\sigma_i\propto e^{\langle\mathbf x-\mathbf p_i,\,\mathbf s\rangle}</span>.
+      These are the <em>maximum entropy coordinates</em> of Sukumar: among all positive weights
+      with linear precision, those of largest entropy.</li>
+  </ul>
+  <p>So the integral provides barycentric coordinates for every
+    <span class="tex">\varepsilon</span>, with the rational Wachspress coordinates at the
+    tropical end and the maximum entropy coordinates at the other. On a triangle all of them
+    coincide. The condition at the minimum is the saddle-point equation of Arkani-Hamed, He
+    and Lam, which they use for <span class="tex">\alpha'\to\infty</span>; in physics equations
+    of this kind are the scattering equations, and the map they define is the one called a
+    moment map in the paragraph on Newton polytopes. The coefficients of the polynomial,
+    which drop out at the tropical end, enter at the other end as the prior of Hormann and
+    Sukumar’s general form of the maximum entropy coordinates.</p>
+
+  <figure class="fig" data-figure="tropical">
+    <figcaption><strong>Figure 12n.</strong> <span class="badge alt">Added remark</span>
+      The tropical function of a polygon. On the right, the plane of
+      <span class="tex">\mathbf t</span>, in the colours of the vertices, stronger where
+      <span class="tex">e^{-F_\varepsilon}</span> is larger. For <span class="tex">\varepsilon=0</span> every vertex
+      has its own cone, the level curve is the dual polygon of Figure 5, and the share of each
+      colour in the integral is a Wachspress coordinate. Increasing
+      <span class="tex">\varepsilon</span> blends the colours along the rays and rounds the
+      level curve. The table compares the resulting coordinates with the Wachspress and the
+      maximum entropy coordinates.</figcaption>
+  </figure>
+
+  <p><strong>Line space: the positive tropical Grassmannian.</strong> Tropical geometry also
+    bears on the first open problem. Write the Plücker relation of Section 7 with positive
+    terms, <span class="tex">p_{13}p_{24}=p_{12}p_{34}+p_{14}p_{23}</span>, as in Section 8.5.
+    In tropical arithmetic it becomes</p>
+  <div class="tex block">P_{13}+P_{24}=\max\big(P_{12}+P_{34},\ P_{14}+P_{23}\big).</div>
+  <p>The solutions form the positive tropical Grassmannian
+    <span class="tex">\operatorname{Trop}^+G(2,4)</span> of Speyer and Williams. In general
+    the tropical Grassmannian <span class="tex">\operatorname{Trop}G(2,n)</span> is the space
+    of trees with <span class="tex">n</span> labelled leaves (Speyer and Sturmfels), and its
+    positive part has the combinatorics of the associahedron: its largest cones correspond
+    to the triangulations of an <span class="tex">n</span>-gon. For
+    <span class="tex">n=4</span> there are two, according to which of the two sums on the
+    right is the larger: the two diagonals of a quadrilateral.</p>
+  <p>Łukowski, Parisi and Williams show that the positive tropical Grassmannian
+    <span class="tex">\operatorname{Trop}^+G(k+1,n)</span> parametrises the regular
+    subdivisions of the hypersimplex <span class="tex">\Delta_{k+1,n}</span> into positroid
+    polytopes, the images of the cells of the positive Grassmannian under the moment map of
+    Section 8.5. For lines in space the hypersimplex is the octahedron of Figure 8. An
+    octahedron can be cut into two square pyramids along any of its three squares. The two
+    cuts whose square contains the vertices <span class="tex">13</span> and
+    <span class="tex">24</span> are of this kind, and they are the two cases of the tropical
+    relation. The third cut, which separates <span class="tex">13</span> from
+    <span class="tex">24</span>, is not: a pyramid with apex <span class="tex">13</span> would
+    be the image of lines with <span class="tex">p_{24}=0</span> and the other five
+    coordinates positive, for which the Plücker relation would read
+    <span class="tex">0=p_{12}p_{34}+p_{14}p_{23}</span>.</p>
+  <p>The same authors conjectured, and Parisi, Sherman-Bennett and Williams proved, that
+    the tilings of the hypersimplex <span class="tex">\Delta_{k+1,n}</span> by positroid
+    polytopes correspond one to one to the tilings of a region of the Grassmannian
+    <span class="tex">G(k,k+2)</span>, the amplituhedron with <span class="tex">m=2</span>.
+    For <span class="tex">k=1</span> that region is a convex <span class="tex">n</span>-gon in
+    the projective plane. For <span class="tex">n=4</span> the statement is that the two cuts
+    of the octahedron correspond to the two triangulations of a quadrilateral, the ones
+    produced by the two ways of closing the contour in Figure 12m. The octahedron, which
+    in Section 8.5 is only an image of the positive Grassmannian, thus carries in its
+    subdivisions the combinatorics of the triangulations from which canonical forms of
+    polygons are computed. In physics the same trees are the Feynman diagrams of a scalar
+    theory: its amplitude is the canonical form of an associahedron (Arkani-Hamed, Bai, He
+    and Yan) and a sum over the largest cones of
+    <span class="tex">\operatorname{Trop}^+G(2,n)</span>, and Cachazo, Early, Guevara and
+    Mizera extend this to tropical Grassmannians with larger <span class="tex">k</span>.</p>
+
+  <p><strong>Bézier patches whose weights tend to infinity.</strong> In geometric modelling
+    the same limit is known without the name. Multiply the weight of every control point
+    <span class="tex">\mathbf b_{\mathbf a}</span> of a rational patch by
+    <span class="tex">s^{\lambda(\mathbf a)}</span>, for some numbers
+    <span class="tex">\lambda(\mathbf a)</span>, and let <span class="tex">s\to\infty</span>.
+    This is the substitution of the background box. Garcia-Puente, Sottile and Zhu prove
+    for toric Bézier patches that the patch then converges, in the Hausdorff distance, to
+    a <em>regular control surface</em>: lift each exponent <span class="tex">\mathbf a</span> to
+    the height <span class="tex">\lambda(\mathbf a)</span>, project the upper faces of the
+    convex hull of the lifted points back, and take the union of the patches that belong to
+    the faces of the resulting subdivision. Conversely, every limit of patches whose weights
+    vary is of this form. For a curve and suitable <span class="tex">\lambda</span> the limit
+    is the control polygon. The subdivisions that occur, the <em>regular</em> ones, are those
+    induced by a lifting function; the cuts of the octahedron above are regular subdivisions
+    in the same sense, with the tropical Plücker coordinates
+    <span class="tex">P_{ij}</span> as heights.</p>
+
+  <p class="update">The integral of <span class="tex">e^{-T}</span> is the classical formula
+    for the volume of a polar body in terms of its support function. The limit of the stringy
+    integrals, its independence of the coefficients and the saddle-point map are results of
+    Arkani-Hamed, He and Lam; the statements on tropical Grassmannians, hypersimplices and
+    Bézier patches are those of the cited authors, who do not all use tropical language.
+    The explicit description of the three cuts of the octahedron is an elementary
+    consequence of the Plücker relation. The coordinates
+    <span class="tex">\lambda^\varepsilon</span>, their linear precision and their two limits
+    are observations of ours, checked numerically in the project’s tests; we did not find
+    them in the literature we searched, and we have not examined their behaviour at the
+    boundary of the polygon.</p>
+
   <h3 id="later-meanvalue">8.3 Mean value coordinates in the dual picture: area versus perimeter</h3>
   <p class="gist"><strong>In short:</strong> Wachspress and mean value coordinates measure
     the same dual polygon in two ways. Wachspress weights add up to twice its area, mean value
@@ -2020,6 +2224,9 @@
 
   <h3 id="later-reading">8.6 Where to read more</h3>
   <ul>
+    <li>K. Ranestad, B. Sturmfels, S. Telen, <em>What is positive geometry?</em> (2025): a short
+      overview, which presents the subject as a combination of real, complex and tropical
+      geometry. <a href="https://arxiv.org/abs/2502.12815">arXiv:2502.12815</a></li>
     <li>T. Lam, <em>An invitation to positive geometries</em> (2022): a short introduction for
       mathematicians. <a href="https://arxiv.org/abs/2208.05407">arXiv:2208.05407</a></li>
     <li>S. Telen, <em>Positive geometry of polytopes and polypols</em> (2025): lecture notes with
@@ -2142,6 +2349,32 @@
       <a href="https://arxiv.org/abs/2005.07053">arXiv:2005.07053</a>, 2020.</li>
     <li>N. Arkani-Hamed, S. He, T. Lam. Stringy canonical forms.
       <a href="https://arxiv.org/abs/1912.08707">arXiv:1912.08707</a>, 2019.</li>
+    <li>G. L. Litvinov. The Maslov dequantization, idempotent and tropical mathematics: a brief
+      introduction. <a href="https://arxiv.org/abs/math/0507014">arXiv:math/0507014</a>, 2005.</li>
+    <li>N. Sukumar. Construction of polygonal interpolants: a maximum entropy approach.
+      <em>International Journal for Numerical Methods in Engineering</em> 61(12):2159–2181, 2004.</li>
+    <li>K. Hormann, N. Sukumar. Maximum entropy coordinates for arbitrary polytopes.
+      <em>Computer Graphics Forum</em> 27(5):1513–1520, 2008.</li>
+    <li>D. Speyer, B. Sturmfels. The tropical Grassmannian. <em>Advances in Geometry</em>
+      4:389–411, 2004.</li>
+    <li>D. Speyer, L. Williams. The tropical totally positive Grassmannian. <em>Journal of
+      Algebraic Combinatorics</em> 22:189–210, 2005.</li>
+    <li>T. Łukowski, M. Parisi, L. K. Williams. The positive tropical Grassmannian, the
+      hypersimplex, and the m = 2 amplituhedron. <em>International Mathematics Research
+      Notices</em>, 2023. <a href="https://arxiv.org/abs/2002.06164">arXiv:2002.06164</a></li>
+    <li>M. Parisi, M. Sherman-Bennett, L. K. Williams. The m = 2 amplituhedron and the
+      hypersimplex: signs, clusters, tilings, Eulerian numbers. <em>Communications of the
+      American Mathematical Society</em> 3, 2023.
+      <a href="https://arxiv.org/abs/2104.08254">arXiv:2104.08254</a></li>
+    <li>N. Arkani-Hamed, Y. Bai, S. He, G. Yan. Scattering forms and the positive geometry of
+      kinematics, color and the worldsheet. <em>Journal of High Energy Physics</em> 2018(5):96.
+      <a href="https://arxiv.org/abs/1711.09102">arXiv:1711.09102</a></li>
+    <li>F. Cachazo, N. Early, A. Guevara, S. Mizera. Scattering equations: from projective
+      spaces to tropical Grassmannians. <em>Journal of High Energy Physics</em> 2019(6):39.
+      <a href="https://arxiv.org/abs/1903.08904">arXiv:1903.08904</a></li>
+    <li>L. D. Garcia-Puente, F. Sottile, C. Zhu. Toric degenerations of Bézier patches.
+      <em>ACM Transactions on Graphics</em> 30(5), 2011.
+      <a href="https://arxiv.org/abs/1006.4903">arXiv:1006.4903</a></li>
     <li>B. Sturmfels. <em>Gröbner Bases and Convex Polytopes</em>. American Mathematical Society,
       1996.</li>
     <li>E. Miller, B. Sturmfels. <em>Combinatorial Commutative Algebra</em>. Springer, 2005.</li>

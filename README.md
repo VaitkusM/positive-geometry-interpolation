@@ -53,6 +53,7 @@ marked "Added illustration".
 | 12k | Poles of the interpolant *(added remark)* | zeros of the denominator in the complex plane for polynomial, Berrut, Floater–Hormann and equal weights; draggable nodes |
 | 12l | Hermite's formula *(added remark)* | interpolation error as a contour integral and as a sum over poles; level curves of the node polynomial, Runge phenomenon |
 | 12m | Triangulations from a contour *(added remark)* | canonical function of a quadrilateral as an integral with four poles; closing the contour above or below gives its two triangulations |
+| 12n | Tropical limit *(added remark)* | the canonical function as the integral of exp(−T) for the piecewise linear function T of the polygon; Wachspress coordinates as shares of its linear pieces; smoothing gives a family of coordinates running to maximum entropy coordinates |
 | 13 | Area vs perimeter *(later development)* | Wachspress and mean value normalisers as area and perimeter of the dual polygon |
 | 14 | Smooth limit *(later development)* | inscribed polygons → the kernel of Warren et al. for the circle |
 | 15 | Push-forward *(later development)* | quadrilateral from the unit square via the bilinear patch; parallelogram case |
@@ -124,6 +125,7 @@ js/math/              pure mathematics, no DOM — the part worth reusing
   pushforward.js        inverse bilinear map (complex roots), push-forward of the square's form
   splines.js            multivariate (cone) splines of a polygon, adjoint as an operator, B-splines
   toric.js              fibre polytopes (Duistermaat–Heckman), link volume and its minimiser (Santaló point)
+  tropical.js           the tropical function of a polygon, its smoothing, the coordinates λ^ε, maximum entropy coordinates
   interp.js             one variable: barycentric formula for any weights, Hermite contour integral, potentials, moment curve, residues, poles of rational interpolants
   contour.js            canonical function of a quadrilateral as a contour integral with four poles
   hodge.js              genus and combinatorial rank of plane curves (Brown–Dupont), the cubics y² = x²(1 − x) − ε

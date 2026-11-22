@@ -461,6 +461,8 @@
           Laplace transform of a spline; the adjoint is a differential operator.</td></tr>
         <tr><th>One variable</th><td>The barycentric formula of approximation theory, residues
           and Hermite’s contour integral.</td></tr>
+        <tr><th>Tropical geometry</th><td>The dual volume as the integral of a piecewise linear
+          function; coordinates between Wachspress and maximum entropy.</td></tr>
         <tr><th>Mean value coordinates</th><td>Area versus perimeter of one dual polygon.</td></tr>
         <tr><th>Push-forwards</th><td>The bilinear patch computes the canonical function of a
           quadrilateral.</td></tr>
@@ -790,6 +792,52 @@
       </ul>
     </div>
     <figure class="fig" data-figure="quadcontour"></figure>
+  </div>
+</section>
+
+<section class="slide side" id="tropical" data-part="5 · Since 2019" data-more="#later-tropical" style="--text-w: 520px; --fig-zoom: 0.7">
+  <h2>Tropical geometry: the dual volume as a limit <span class="badge alt">Added remark</span></h2>
+  <div class="slide-body">
+    <div class="slide-text">
+      <div class="tex block">T_{\mathbf x}(\mathbf t)=\max_i\langle\mathbf x-\mathbf p_i,\mathbf t\rangle,\qquad C_P(\mathbf x)=\int_{\mathbb R^2}e^{-T_{\mathbf x}}\,d\mathbf t</div>
+      <ul>
+        <li><span class="tex">\{T_{\mathbf x}\le1\}</span> is the dual polygon;
+          <span class="tex">\lambda_i</span> is the share of the cone where
+          <span class="tex">\mathbf p_i</span> attains the maximum.</li>
+        <li>Smoothing the maximum,
+          <span class="tex">F_\varepsilon=\varepsilon\log\sum_i e^{\langle\mathbf x-\mathbf p_i,\mathbf t\rangle/\varepsilon}</span>,
+          gives the stringy integral of Arkani-Hamed, He and Lam with
+          <span class="tex">\alpha'=\varepsilon</span>.</li>
+        <li>The shares stay barycentric coordinates for every
+          <span class="tex">\varepsilon</span>: Wachspress for
+          <span class="tex">\varepsilon\to0</span>, maximum entropy for
+          <span class="tex">\varepsilon\to\infty</span>.</li>
+      </ul>
+    </div>
+    <figure class="fig" data-figure="tropical"></figure>
+  </div>
+</section>
+
+<section class="slide text" id="tropgrass" data-part="5 · Since 2019" data-more="#later-tropical">
+  <h2>Tropical geometry: line space and Bézier patches <span class="badge alt">Added remark</span></h2>
+  <div class="slide-body">
+    <div class="tex block">p_{13}p_{24}=p_{12}p_{34}+p_{14}p_{23}\quad\longrightarrow\quad P_{13}+P_{24}=\max\big(P_{12}+P_{34},\ P_{14}+P_{23}\big)</div>
+    <ul>
+      <li><strong>Positive tropical Grassmannian</strong> (Speyer, Williams). For
+        <span class="tex">G(2,n)</span> its largest cones correspond to the triangulations of an
+        <span class="tex">n</span>-gon; for <span class="tex">n=4</span> there are two.</li>
+      <li><strong>The octahedron.</strong> This fan parametrises the regular subdivisions of the
+        hypersimplex into positroid polytopes (Łukowski, Parisi, Williams). Of the three cuts
+        of the octahedron into two pyramids, the two whose square contains
+        <span class="tex">13</span> and <span class="tex">24</span> occur.</li>
+      <li><strong>Polygons again.</strong> These tilings correspond to the tilings of the
+        <span class="tex">m=2</span> amplituhedron (Parisi, Sherman-Bennett, Williams); for
+        <span class="tex">k=1</span>, to the two triangulations of a quadrilateral.</li>
+      <li><strong>Bézier patches.</strong> With weights <span class="tex">s^{\lambda(\mathbf a)}w_{\mathbf a}</span>
+        and <span class="tex">s\to\infty</span>, a toric patch tends to the control surface of the
+        regular subdivision given by <span class="tex">\lambda</span> (Garcia-Puente, Sottile,
+        Zhu).</li>
+    </ul>
   </div>
 </section>
 

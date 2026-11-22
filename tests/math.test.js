@@ -1245,3 +1245,123 @@ Deno.test("canonical forms of chains: Brown–Dupont's polygon formula, and poly
     close(m + c[n], 0, 1e-9, "the weights sum to zero: no boundary at infinity");
   }
 });
+
+/* ------------------------------------------------------------------ */
+/*  Section 8.2: tropical geometry                                      */
+/* ------------------------------------------------------------------ */
+
+Deno.test("tropical function: its unit level set is the dual polygon, and its cones carry the wedge weights", async () => {
+  const { tropical, soft } = await import("../js/math/tropical.js");
+  const rand = rng(83);
+  for (let trial = 0; trial < 20; trial++) {
+    const n = 3 + Math.floor(rand() * 5), pts = randomPolygon(n, rand), x = clampIntoConvex(pts, [0.3, -0.2], 0.1);
+    const d = polarDual(pts, x), w = vertexWedges(pts, x);
+    for (let k = 0; k < n; k++) {
+      // T_x = 1 at every dual vertex, where exactly the two vertices of the edge k tie
+      close(tropical(pts, x, d[k]).value, 1, 1e-9, "dual vertex on the level set");
+      const tie = pts.map((p) => (x[0] - p[0]) * d[k][0] + (x[1] - p[1]) * d[k][1]);
+      close(tie[k], 1, 1e-9); close(tie[mod(k + 1, n)], 1, 1e-9);
+      // inside the cone of the vertex i (between d_{i−1} and d_i) the vertex i attains the maximum
+      const i = k, a = d[mod(i - 1, n)], b = d[i], t = [0.4 * a[0] + 0.7 * b[0], 0.4 * a[1] + 0.7 * b[1]];
+      if (tropical(pts, x, t).index !== i) throw new Error("the vertex of the cone attains the maximum");
+      close(tropical(pts, x, t).value, 1.1, 1e-9, "linear on the cone");
+      // ∫ over that cone of exp(−T) = det(d_{i−1}, d_i) = w_i
+      close(det2(a, b), w[i], 1e-9, "integral over the cone is the wedge weight");
+    }
+    // the smooth function lies above the tropical one, by at most ε·log n, and its weights sum to one
+    const t = [rand() - 0.5, rand() - 0.5], f = soft(pts, x, t, 0.3), T = tropical(pts, x, t).value;
+    if (!(f.value >= T && f.value <= T + 0.3 * Math.log(n) + 1e-12)) throw new Error("T ≤ F_ε ≤ T + ε log n");
+    close(f.sigma.reduce((u, v) => u + v, 0), 1, 1e-12);
+  }
+});
+
+Deno.test("tropical limit: the integral of exp(−T) is the canonical function, and the smoothed integral gives barycentric coordinates", async () => {
+  const { softCoordinates, soft } = await import("../js/math/tropical.js");
+  const rand = rng(89);
+  for (let trial = 0; trial < 6; trial++) {
+    const n = 3 + Math.floor(rand() * 4), pts = randomPolygon(n, rand), x = clampIntoConvex(pts, [0.25, 0.1], 0.15);
+    const C = polygonCanonical(pts, x), W = wachspress(pts, x);
+    // brute-force check of the formula C_P(x) = ∫ exp(−T_x) dt on a grid (midpoint rule)
+    const d = polarDual(pts, x), R = 30 * Math.max(...d.map((q) => Math.hypot(q[0], q[1]))), N = 900, hgrid = (2 * R) / N;
+    let sum = 0;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      sum += Math.exp(-soft(pts, x, [-R + (i + 0.5) * hgrid, -R + (j + 0.5) * hgrid], 0).value);
+    }
+    close(sum * hgrid * hgrid, C, 2e-3, "grid integral of exp(−T)");
+    for (const eps of [0.05, 0.3, 1, 4]) {
+      const r = softCoordinates(pts, x, eps);
+      close(r.lambda.reduce((u, v) => u + v, 0), 1, 1e-12, "partition of unity");
+      if (!r.lambda.every((l) => l > 0)) throw new Error("positivity");
+      for (const c of [0, 1]) close(r.lambda.reduce((u, l, i) => u + l * (pts[i][c] - x[c]), 0), 0, 2e-6, `linear precision, ε = ${eps}`);
+      if (!(r.Z < C)) throw new Error("F_ε ≥ T, so the smoothed integral is smaller");
+    }
+    // ε → 0: Wachspress coordinates and the canonical function
+    const small = softCoordinates(pts, x, 0.005);
+    close(small.Z, C, 2e-3, "Z_ε → C_P");
+    small.lambda.forEach((l, i) => close(l, W[i], 1e-4, "λ^ε → Wachspress"));
+    const exact = softCoordinates(pts, x, 0);
+    close(exact.Z, C, 1e-12); exact.lambda.forEach((l, i) => close(l, W[i], 1e-12));
+  }
+});
+
+Deno.test("tropical limit: for large ε the coordinates tend to the maximum entropy coordinates; on a triangle all coincide", async () => {
+  const { softCoordinates, maxEntropy } = await import("../js/math/tropical.js");
+  const rand = rng(97);
+  for (let trial = 0; trial < 6; trial++) {
+    const n = 4 + Math.floor(rand() * 3), pts = randomPolygon(n, rand), x = clampIntoConvex(pts, [-0.2, 0.15], 0.15);
+    const M = maxEntropy(pts, x).lambda;
+    // the maximum entropy coordinates are barycentric coordinates of the form exp(⟨x − p_i, s⟩) / Σ
+    close(M.reduce((u, v) => u + v, 0), 1, 1e-12);
+    for (const c of [0, 1]) close(M.reduce((u, l, i) => u + l * (pts[i][c] - x[c]), 0), 0, 1e-9, "maximum entropy: linear precision");
+    // the distance to them decreases like 1/ε
+    const dist = (eps) => Math.max(...softCoordinates(pts, x, eps).lambda.map((l, i) => Math.abs(l - M[i])));
+    const d10 = dist(10), d40 = dist(40);
+    if (!(d40 < 0.4 * d10 + 1e-7 && d40 < 6e-3)) throw new Error(`λ^ε → maximum entropy: ${d10}, ${d40}`);
+  }
+  // three vertices: barycentric coordinates are unique
+  const tri = [[-1, -0.6], [1.1, -0.4], [0.1, 0.9]], x = [0.15, 0.05], W = wachspress(tri, x);
+  maxEntropy(tri, x).lambda.forEach((l, i) => close(l, W[i], 1e-9));
+  for (const eps of [0.1, 1, 10]) softCoordinates(tri, x, eps).lambda.forEach((l, i) => close(l, W[i], 1e-6));
+  // one variable: Z_ε = ε·B(εx, ε(1 − x)) → 1/x + 1/(1 − x), the canonical function of [0, 1]
+  const lgamma = (z) => {   // Lanczos approximation
+    const g = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    let y = z, t = z + 5.5, ser = 1.000000000190015;
+    t -= (z + 0.5) * Math.log(t);
+    for (const c of g) ser += c / ++y;
+    return -t + Math.log(2.5066282746310005 * ser / z);
+  };
+  const xs = 0.3;
+  for (const eps of [0.5, 0.05, 0.005]) {
+    const beta = Math.exp(lgamma(eps * xs) + lgamma(eps * (1 - xs)) - lgamma(eps));
+    // direct quadrature of ∫ exp(−ε log(e^{x t/ε} + e^{(x−1) t/ε})) dt
+    let q = 0; const L = 60, N = 240000, h = (2 * L) / N;
+    for (let i = 0; i < N; i++) {
+      const t = -L + (i + 0.5) * h, a = (xs * t) / eps, b = ((xs - 1) * t) / eps, m = Math.max(a, b);
+      q += Math.exp(-eps * (m + Math.log(Math.exp(a - m) + Math.exp(b - m)))) * h;
+    }
+    close(q, eps * beta, 1e-5, "one variable: the stringy integral is a Beta function");
+  }
+  close(0.005 * Math.exp(lgamma(0.005 * xs) + lgamma(0.005 * (1 - xs)) - lgamma(0.005)), 1 / xs + 1 / (1 - xs), 1e-2, "Beta function → canonical function");
+});
+
+Deno.test("octahedron of line space: the two positroid cuts are the two cases of the tropical Plücker relation", () => {
+  // a line with positive Plücker coordinates: p13 p24 = p12 p34 + p14 p23, so tropically P13 + P24 = max(P12 + P34, P14 + P23)
+  const rand = rng(101);
+  for (let trial = 0; trial < 50; trial++) {
+    const [a, b, c, dd] = [rand() + 0.1, rand() + 0.1, rand() + 0.1, rand() + 0.1];
+    // rows (1, 0, −c, −d·…) chart of Section 8.5: p12 = 1, p13 = a, p14 = b, p23 = c, p24 = d, p34 = ad − bc
+    const d = dd + (b * c) / a + 0.05;        // makes p34 > 0
+    const p = { 12: 1, 13: a, 14: b, 23: c, 24: d, 34: a * d - b * c };
+    close(p[13] * p[24], p[12] * p[34] + p[14] * p[23], 1e-12, "positive Plücker relation");
+    // scale the coordinates as e^{P/ε}: the larger of the two products on the right dominates
+    for (const eps of [0.05, 0.01]) {
+      const P = Object.fromEntries(Object.entries(p).map(([k, v]) => [k, eps * Math.log(v)]));
+      const lhs = P[13] + P[24], rhs = Math.max(P[12] + P[34], P[14] + P[23]);
+      if (!(lhs >= rhs - 1e-12 && lhs <= rhs + eps * Math.log(2) + 1e-12)) throw new Error("tropical Plücker relation in the limit");
+    }
+  }
+  // no line has p24 = 0 (or p13 = 0) with the other five coordinates positive:
+  // the relation would read 0 = p12 p34 + p14 p23 > 0. With p34 = 0 (or p12, p14, p23) it can hold:
+  const q = { 12: 1, 13: 2, 14: 3, 23: 1, 24: 1.5, 34: 0 };
+  close(q[13] * q[24], q[12] * q[34] + q[14] * q[23], 1e-12, "a line with p34 = 0 and the others positive");
+});
