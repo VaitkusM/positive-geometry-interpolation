@@ -1,5 +1,5 @@
 /**
- * tropical.js — Figure 12n (added remark): the dual volume as a tropical limit.
+ * tropical.js — Figure 12o (added remark): the dual volume as a tropical limit.
  *
  * Right panel: the plane of the variable t. The tropical function
  *     T_x(t) = max_i ⟨x − p_i, t⟩

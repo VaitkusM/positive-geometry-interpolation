@@ -1365,3 +1365,105 @@ Deno.test("octahedron of line space: the two positroid cuts are the two cases of
   const q = { 12: 1, 13: 2, 14: 3, 23: 1, 24: 1.5, 34: 0 };
   close(q[13] * q[24], q[12] * q[34] + q[14] * q[23], 1e-12, "a line with p34 = 0 and the others positive");
 });
+
+Deno.test("tropical limit on a segment: the two areas are the pole weights; the smoothed area is a Beta function", async () => {
+  const { segmentSoft, segmentStringy } = await import("../js/math/tropical.js");
+  for (const [a, b, x] of [[0, 1, 0.3], [2, 5, 4.2], [-1, 0.5, -0.6]]) {
+    for (const eps of [0, 0.05, 0.6, 3]) {
+      // Simpson's rule for ∫ σ_a e^{−F}, ∫ σ_b e^{−F} on a long interval, split at the kink
+      const lo = -50 / (b - x), hi = 50 / (x - a);
+      const part = (from, to) => {
+        const N = 40000, h = (to - from) / N; let sa = 0, sb = 0;
+        for (let k = 0; k <= N; k++) {
+          const f = segmentSoft(a, b, x, from + k * h, eps), w = (k === 0 || k === N ? 1 : k % 2 ? 4 : 2) * Math.exp(-f.value);
+          // at t = 0 and ε = 0 both terms tie; the tie has measure zero, count it for a on the right, for b on the left
+          const tie = eps === 0 && from + k * h === 0;
+          sa += w * (tie ? (from === 0 ? 1 : 0) : f.sigma[0]); sb += w * (tie ? (from === 0 ? 0 : 1) : f.sigma[1]);
+        }
+        return [(sa * h) / 3, (sb * h) / 3];
+      };
+      const L = part(lo, 0), R = part(0, hi), sa = L[0] + R[0], sb = L[1] + R[1];
+      close(sa + sb, segmentStringy(a, b, x, eps), 1e-6, `total area, ε = ${eps}`);
+      // the shares are the weights of linear interpolation for every ε
+      close(sa / (sa + sb), (b - x) / (b - a), 1e-6, "share of a");
+      if (eps === 0) { close(sa, 1 / (x - a), 1e-7); close(sb, 1 / (b - x), 1e-7); }
+    }
+    close(segmentStringy(a, b, x, 1e-4), segmentCanonical(a, b, x), 1e-3, "Beta function → canonical function");
+  }
+  close(0.5 * Math.log(Math.exp(3 / 0.5) + Math.exp(5 / 0.5)), 5.009, 1e-4, "the example in the text");
+});
+
+Deno.test("octahedron: tree distances as heights cut it into two pyramids; only the planar trees satisfy the tropical relation", async () => {
+  const { treeDistances, tropicalPlucker, octahedronSubdivision } = await import("../js/math/tropical.js");
+  const same = (cells, expected) => JSON.stringify(cells.map((c) => c.join(" ")).sort()) === JSON.stringify(expected.sort());
+  for (const inner of [0.1, 0.7, 2]) {
+    // 1,2 | 3,4: cut along the square 13, 14, 23, 24; apexes 12 and 34
+    let P = treeDistances("12|34", inner);
+    close(tropicalPlucker(P), 0, 1e-12);
+    if (!same(octahedronSubdivision(P), ["12 13 14 23 24", "13 14 23 24 34"])) throw new Error("cut for the tree 12|34");
+    // 1,4 | 2,3: cut along the square 12, 13, 24, 34; apexes 14 and 23
+    P = treeDistances("14|23", inner);
+    close(tropicalPlucker(P), 0, 1e-12);
+    if (!same(octahedronSubdivision(P), ["12 13 14 24 34", "12 13 23 24 34"])) throw new Error("cut for the tree 14|23");
+    // 1,3 | 2,4: the relation fails, and the cut separates 13 from 24
+    P = treeDistances("13|24", inner);
+    close(tropicalPlucker(P), 2 * inner, 1e-12);
+    if (!same(octahedronSubdivision(P), ["12 13 14 23 34", "12 14 23 24 34"])) throw new Error("cut for the tree 13|24");
+  }
+  // the star: no cut
+  if (!same(octahedronSubdivision(treeDistances("12|34", 0)), ["12 13 14 23 24 34"])) throw new Error("the star does not cut");
+  // heights from an actual line with positive Plücker coordinates, P = ε log p: the cut is one of the two planar ones,
+  // and adding a_i + a_j to P_ij (rescaling the points Z_i) does not change it
+  const rand = rng(103);
+  for (let trial = 0; trial < 30; trial++) {
+    const a = rand() + 0.1, b = rand() + 0.1, c = rand() + 0.1, d = rand() + (b * c) / a + 0.05;
+    const p = { 12: 1, 13: a, 14: b, 23: c, 24: d, 34: a * d - b * c }, shift = [0, rand(), rand(), rand(), rand()];
+    const P = Object.fromEntries(Object.entries(p).map(([k, v]) => [k, Math.log(v) + shift[+k[0]] + shift[+k[1]]]));
+    const cells = octahedronSubdivision(P, 1e-7).filter((cell) => cell.length >= 4);
+    // for a finite ε the three sums are distinct, so the lifted octahedron is cut twice: into four tetrahedra
+    // around the diagonal 13–24 or around another diagonal; in every case no cell contains 13 and 24 on opposite sides
+    const first = p[12] * p[34] > p[14] * p[23];
+    // the coarsest information: the smallest of the three sums names the pair that is separated
+    const sums = { "12|34": P[12] + P[34], "14|23": P[14] + P[23], "13|24": P[13] + P[24] };
+    const smallest = Object.keys(sums).sort((u, v) => sums[u] - sums[v])[0];
+    if (smallest === "13|24") throw new Error("13 and 24 are never the separated pair");
+    if ((smallest === "14|23") !== first) throw new Error("the smaller product names the separated pair");
+    if (cells.length < 2) throw new Error("the lifted octahedron is subdivided");
+  }
+});
+
+Deno.test("Bézier curves with weights s^λ: the limit consists of the pieces on the upper hull of the lifted points", async () => {
+  const { upperHullFaces, liftedBezier, faceCurve, bezierSamples, distanceToPolyline } = await import("../js/math/tropical.js");
+  const eq = (u, v) => JSON.stringify(u) === JSON.stringify(v);
+  if (!eq(upperHullFaces([0, 1, 1, 0]), [[0, 1], [1, 2], [2, 3]])) throw new Error("control polygon");
+  if (!eq(upperHullFaces([0, 1, 2, 0]), [[0, 1, 2], [2, 3]])) throw new Error("three points on one edge");
+  if (!eq(upperHullFaces([0, 2, 1, 0]), [[0, 1], [1, 2, 3]])) throw new Error("three points on the second edge");
+  if (!eq(upperHullFaces([0, -1, 1, 0]), [[0, 2], [2, 3]])) throw new Error("a point below the hull");
+  if (!eq(upperHullFaces([0, 0, 0, 0]), [[0, 1, 2, 3]])) throw new Error("all on one line");
+  if (!eq(upperHullFaces([1, 3, 5, 7]), [[0, 1, 2, 3]])) throw new Error("all on one sloping line");
+  const ctrl = [[0.2, 0.2], [0.9, 2.6], [3.0, 2.7], [3.9, 0.3]];
+  const distance = (lambda, s) => {
+    const limit = upperHullFaces(lambda).flatMap((f) => Array.from({ length: 601 }, (_, k) => faceCurve(ctrl, f, k / 600)));
+    let far = 0;
+    for (const x of bezierSamples(lambda, s, 1200)) far = Math.max(far, distanceToPolyline(liftedBezier(ctrl, lambda, s, x), limit));
+    return far;
+  };
+  for (const lambda of [[0, 1, 1, 0], [0, 1, 2, 0], [0, 2, 1, 0], [0, -1, 1, 0]]) {
+    const d = [1, 1e2, 1e4, 1e8].map((s) => distance(lambda, s));
+    // the last value is limited by the sampling of the limit, so it is only required to be small
+    if (!(d[0] > 0.3 && d[1] < d[0] && d[2] < d[1] && d[3] < 1e-3)) throw new Error(`convergence for λ = ${lambda}: ${d}`);
+  }
+  // exponents on one line only reparametrise the curve: the set of points does not change
+  if (!(distance([0, 0, 0, 0], 1e3) < 1e-4)) throw new Error("λ = 0");   // up to the chord error of the sampled limit
+  const lim = Array.from({ length: 2001 }, (_, k) => liftedBezier(ctrl, [0, 0, 0, 0], 1, k / 2000));
+  for (let k = 1; k < 40; k++) {
+    if (!(distanceToPolyline(liftedBezier(ctrl, [1, 3, 5, 7], 50, k / 40), lim) < 1e-5)) throw new Error("affine exponents reparametrise");
+  }
+  // a control point below the hull has no influence on the limit, and the pieces start and end at control points
+  const moved = ctrl.map((p, a) => (a === 1 ? [p[0] + 1, p[1] - 2] : p));
+  for (const v of [0, 0.3, 1]) {
+    const p = faceCurve(ctrl, [0, 2], v), q = faceCurve(moved, [0, 2], v);
+    close(p[0], q[0], 1e-12); close(p[1], q[1], 1e-12);
+  }
+  close(faceCurve(ctrl, [0, 1, 2], 0)[0], ctrl[0][0], 1e-12); close(faceCurve(ctrl, [0, 1, 2], 1)[1], ctrl[2][1], 1e-12);
+});

@@ -795,6 +795,22 @@
   </div>
 </section>
 
+<section class="slide side" id="tropsegment" data-part="5 · Since 2019" data-more="#later-tropical" data-notes="readout" style="--text-w: 470px; --fig-zoom: 0.86">
+  <h2>Tropical geometry: the segment <span class="badge alt">Added remark</span></h2>
+  <div class="slide-body">
+    <div class="slide-text">
+      <p>Tropical arithmetic: <span class="tex">\varepsilon\log\big(e^{a/\varepsilon}+e^{b/\varepsilon}\big)\to\max(a,b)</span>.</p>
+      <div class="tex block">T_x(t)=\max\big((x-a)\,t,\ (x-b)\,t\big)</div>
+      <div class="tex block">\int_{-\infty}^{\infty}e^{-T_x}\,dt=\frac{1}{x-a}+\frac{1}{b-x}</div>
+      <ul>
+        <li>One arm of the V for each end point; a pole arises when an arm becomes flat.</li>
+        <li>Rounded V: the area is a Beta function, the simplest stringy integral.</li>
+      </ul>
+    </div>
+    <figure class="fig" data-figure="tropsegment"></figure>
+  </div>
+</section>
+
 <section class="slide side" id="tropical" data-part="5 · Since 2019" data-more="#later-tropical" style="--text-w: 520px; --fig-zoom: 0.7">
   <h2>Tropical geometry: the dual volume as a limit <span class="badge alt">Added remark</span></h2>
   <div class="slide-body">
@@ -818,26 +834,37 @@
   </div>
 </section>
 
-<section class="slide text" id="tropgrass" data-part="5 · Since 2019" data-more="#later-tropical">
-  <h2>Tropical geometry: line space and Bézier patches <span class="badge alt">Added remark</span></h2>
+<section class="slide side" id="tropcuts" data-part="5 · Since 2019" data-more="#later-tropical" data-notes="readout" style="--text-w: 500px; --fig-zoom: 0.9">
+  <h2>Tropical geometry in line space <span class="badge alt">Added remark</span></h2>
   <div class="slide-body">
-    <div class="tex block">p_{13}p_{24}=p_{12}p_{34}+p_{14}p_{23}\quad\longrightarrow\quad P_{13}+P_{24}=\max\big(P_{12}+P_{34},\ P_{14}+P_{23}\big)</div>
-    <ul>
-      <li><strong>Positive tropical Grassmannian</strong> (Speyer, Williams). For
-        <span class="tex">G(2,n)</span> its largest cones correspond to the triangulations of an
-        <span class="tex">n</span>-gon; for <span class="tex">n=4</span> there are two.</li>
-      <li><strong>The octahedron.</strong> This fan parametrises the regular subdivisions of the
-        hypersimplex into positroid polytopes (Łukowski, Parisi, Williams). Of the three cuts
-        of the octahedron into two pyramids, the two whose square contains
-        <span class="tex">13</span> and <span class="tex">24</span> occur.</li>
-      <li><strong>Polygons again.</strong> These tilings correspond to the tilings of the
-        <span class="tex">m=2</span> amplituhedron (Parisi, Sherman-Bennett, Williams); for
-        <span class="tex">k=1</span>, to the two triangulations of a quadrilateral.</li>
-      <li><strong>Bézier patches.</strong> With weights <span class="tex">s^{\lambda(\mathbf a)}w_{\mathbf a}</span>
-        and <span class="tex">s\to\infty</span>, a toric patch tends to the control surface of the
-        regular subdivision given by <span class="tex">\lambda</span> (Garcia-Puente, Sottile,
-        Zhu).</li>
-    </ul>
+    <div class="slide-text">
+      <div class="tex block">p_{13}p_{24}=p_{12}p_{34}+p_{14}p_{23}</div>
+      <div class="tex block">P_{13}+P_{24}=\max\big(P_{12}+P_{34},\ P_{14}+P_{23}\big)</div>
+      <ul>
+        <li>Solutions: distances between the leaves of a planar tree (Speyer, Sturmfels,
+          Williams).</li>
+        <li>As heights, they cut the octahedron into positroid pyramids (Łukowski, Parisi,
+          Williams).</li>
+        <li>Two cuts, two trees, two triangulations of a quadrilateral.</li>
+      </ul>
+    </div>
+    <figure class="fig" data-figure="tropcuts"></figure>
+  </div>
+</section>
+
+<section class="slide side" id="bezierlimit" data-part="5 · Since 2019" data-more="#later-tropical" data-notes="readout" style="--text-w: 440px; --fig-zoom: 0.8">
+  <h2>Bézier curves with large weights <span class="badge alt">Added remark</span></h2>
+  <div class="slide-body">
+    <div class="slide-text">
+      <div class="tex block">w_a=s^{\lambda_a},\quad u=s^{\tau}:\qquad \max_a\,(\lambda_a+a\,\tau)</div>
+      <ul>
+        <li>For <span class="tex">s\to\infty</span> only the terms on the upper hull of the
+          points <span class="tex">(a,\lambda_a)</span> count.</li>
+        <li>One piece of the limit for each upper edge; for patches, a regular control
+          surface (Garcia-Puente, Sottile, Zhu).</li>
+      </ul>
+    </div>
+    <figure class="fig" data-figure="bezierlimit"></figure>
   </div>
 </section>
 

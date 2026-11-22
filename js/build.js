@@ -31,6 +31,9 @@ import { initBsplinePoles } from "./figures/bsplinepoles.js";
 import { initFibre } from "./figures/fibre.js";
 import { initReebPoint } from "./figures/reebpoint.js";
 import { initTropical } from "./figures/tropical.js";
+import { initTropSegment } from "./figures/tropsegment.js";
+import { initTropCuts } from "./figures/tropcuts.js";
+import { initBezierLimit } from "./figures/bezierlimit.js";
 import { initMomentCurve } from "./figures/momentcurve.js";
 import { initHermite } from "./figures/hermite.js";
 import { initBaryRational } from "./figures/baryrational.js";
@@ -65,6 +68,9 @@ export const FIGURES = {
   fibre: initFibre,
   reebpoint: initReebPoint,
   tropical: initTropical,
+  tropsegment: initTropSegment,
+  tropcuts: initTropCuts,
+  bezierlimit: initBezierLimit,
   conceptmap: initConceptMap,
   momentcurve: initMomentCurve,
   hermite: initHermite,

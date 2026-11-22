@@ -1832,56 +1832,145 @@
 
   <h4 id="later-tropical">Tropical geometry: the dual volume as a limit <span class="badge alt">Added remark</span></h4>
   <p class="gist"><strong>In short:</strong> in tropical arithmetic a polynomial turns into a
-    piecewise linear function. The canonical function of a polygon is the integral of the
-    exponential of such a function, and each Wachspress coordinate is the share of one of
-    its linear pieces. Before the limit is taken, the same integral is a stringy integral of
-    physics, and it defines a family of barycentric coordinates that leads from Wachspress
-    coordinates to maximum entropy coordinates. Tropical geometry also describes the
-    subdivisions of the octahedron of line space and the limits of Bézier patches whose
-    weights tend to infinity.</p>
+    piecewise linear function. The canonical function of a segment or a polygon is the
+    integral of the exponential of such a function, and each barycentric coordinate is the
+    share of one of its linear pieces. Before the limit is taken, the same integral is a
+    stringy integral of physics, and it defines a family of barycentric coordinates that
+    leads from Wachspress coordinates to maximum entropy coordinates. Tropical geometry also
+    describes the cuts of the octahedron of line space and the limits of Bézier curves and
+    patches whose weights tend to infinity.</p>
+  <p>This part has five steps: tropical arithmetic; the segment of Section 1; polygons; line
+    space; Bézier curves. Each of the last four has a figure, and they can be read
+    independently once the first step is understood.</p>
+
+  <p><strong>Step 1: tropical arithmetic.</strong> Tropical arithmetic keeps the real numbers
+    but changes the two operations: the “sum” of two numbers is their maximum, and their
+    “product” is their ordinary sum. So the tropical sum of 3 and 5 is 5, and their tropical
+    product is 8. These rules are what ordinary arithmetic does to the exponents of very
+    large numbers. Write two positive numbers as <span class="tex">e^{a/\varepsilon}</span> and
+    <span class="tex">e^{b/\varepsilon}</span> with a small
+    <span class="tex">\varepsilon&gt;0</span>. Their product is
+    <span class="tex">e^{(a+b)/\varepsilon}</span>: the exponents add. Their sum is dominated by
+    the larger of the two, and precisely</p>
+  <div class="tex block">\varepsilon\,\log\!\big(e^{a/\varepsilon}+e^{b/\varepsilon}\big)\ \longrightarrow\ \max(a,b)\qquad(\varepsilon\to0),</div>
+  <p>with an error of at most <span class="tex">\varepsilon\log2</span>. For
+    <span class="tex">a=3</span>, <span class="tex">b=5</span> and
+    <span class="tex">\varepsilon=0.5</span> the left side is
+    <span class="tex">5.009</span>. Litvinov’s survey calls this passage the Maslov
+    dequantisation. The function on the left is a smooth version of the maximum, and it will
+    be used below under the name <span class="tex">F_\varepsilon</span>.</p>
+  <p>Apply this to a polynomial with positive coefficients,
+    <span class="tex">p(\mathbf y)=\sum_i c_i\,\mathbf y^{\mathbf p_i}</span>, where the
+    <span class="tex">\mathbf p_i</span> are the exponent vectors. Put
+    <span class="tex">\mathbf y=e^{\mathbf t/\varepsilon}</span> and
+    <span class="tex">c_i=e^{\lambda_i/\varepsilon}</span>. Every term becomes
+    <span class="tex">e^{(\lambda_i+\langle\mathbf p_i,\mathbf t\rangle)/\varepsilon}</span>, and
+    in the limit the polynomial turns into</p>
+  <div class="tex block">\operatorname{trop}p\,(\mathbf t)=\max_i\big(\lambda_i+\langle\mathbf p_i,\mathbf t\rangle\big).</div>
+  <p>This <em>tropical polynomial</em> is the largest of several linear functions, so it is
+    convex and piecewise linear: its graph is made of flat pieces, one for each term that
+    is the largest somewhere. The places where two terms tie, and the graph has a crease,
+    form the <em>tropical curve</em> of <span class="tex">p</span>. If the coefficients are fixed
+    numbers and do not grow with <span class="tex">1/\varepsilon</span>, all
+    <span class="tex">\lambda_i</span> are zero in the limit, and what remains,
+    <span class="tex">\max_i\langle\mathbf p_i,\mathbf t\rangle</span>, depends only on the
+    exponents. Their convex hull is the Newton polygon of <span class="tex">p</span>, and the
+    function is its <em>support function</em>: for each direction
+    <span class="tex">\mathbf t</span>, how far the polygon reaches in that direction. Steps 2
+    and 3 use this case, Steps 4 and 5 the case with heights
+    <span class="tex">\lambda_i</span>.</p>
 
   <details class="aside">
-    <summary>Background: tropical arithmetic, in one paragraph</summary>
-    <p>Tropical arithmetic replaces addition by the maximum and multiplication by addition.
-      It is a limit of ordinary arithmetic. Write two positive numbers as
-      <span class="tex">e^{a/\varepsilon}</span> and <span class="tex">e^{b/\varepsilon}</span>.
-      Their product has the exponent <span class="tex">a+b</span>, and their sum has the
-      exponent <span class="tex">\varepsilon\log\big(e^{a/\varepsilon}+e^{b/\varepsilon}\big)</span>,
-      which tends to <span class="tex">\max(a,b)</span> as
-      <span class="tex">\varepsilon\to0</span> (Litvinov’s survey calls this limit the Maslov
-      dequantisation). In the same limit a polynomial with positive coefficients,
-      <span class="tex">p(\mathbf y)=\sum_i c_i\,\mathbf y^{\mathbf p_i}</span>, evaluated at
-      <span class="tex">\mathbf y=e^{\mathbf t/\varepsilon}</span>, turns into the function
-      <span class="tex">\max_i\langle\mathbf p_i,\mathbf t\rangle</span>. This function is
-      convex and piecewise linear, and it depends only on the exponents: it is the support
-      function of the Newton polygon of <span class="tex">p</span>. The lines along which two
-      terms tie form the <em>tropical curve</em> of <span class="tex">p</span>. An integral
-      <span class="tex">\int e^{g(\mathbf t)/\varepsilon}d\mathbf t</span> is replaced by the
-      maximum of <span class="tex">g</span>, and so the Laplace transform, which governed the
-      earlier parts of this section, by the Legendre transform of convex analysis. Some
-      authors use the minimum in place of the maximum.</p>
+    <summary>Background: what happens to integrals and to the Laplace transform</summary>
+    <p>In the same limit an integral
+      <span class="tex">\int e^{g(\mathbf t)/\varepsilon}d\mathbf t</span> is governed by the
+      largest value of <span class="tex">g</span>, since
+      <span class="tex">\varepsilon\log\int e^{g/\varepsilon}\to\max g</span>. An integral is
+      a sum, and a tropical sum is a maximum. The Laplace transform, which governed the
+      earlier parts of this section, thereby becomes the Legendre transform of convex
+      analysis, <span class="tex">\max_{\mathbf t}\,(\langle\mathbf u,\mathbf t\rangle-f(\mathbf t))</span>.
+      The support function of a polygon is the Legendre transform of the function that is
+      zero on the polygon and infinite outside. Some authors use the minimum in place of the
+      maximum; the two conventions differ by a change of sign.</p>
   </details>
 
-  <p><strong>The tropical function of a polygon.</strong> Take a convex polygon with vertices
+  <p><strong>Step 2: the segment.</strong> Start with one variable, where everything can be
+    computed by hand. Take the segment <span class="tex">[a,b]</span> of Section 1 and a point
+    <span class="tex">x</span> inside it, and consider</p>
+  <div class="tex block">T_x(t)=\max\big((x-a)\,t,\ (x-b)\,t\big).</div>
+  <p>The first slope is positive and the second negative, so the graph is a V with its tip
+    at the origin: for <span class="tex">t&gt;0</span> the first term is the larger, for
+    <span class="tex">t&lt;0</span> the second. Now integrate
+    <span class="tex">e^{-T_x}</span> over each half:</p>
+  <div class="tex block">\int_0^\infty e^{-(x-a)t}\,dt=\frac{1}{x-a},\qquad
+    \int_{-\infty}^0 e^{-(x-b)t}\,dt=\frac{1}{b-x},\qquad
+    \int_{-\infty}^{\infty}e^{-T_x(t)}\,dt=\frac{1}{x-a}+\frac{1}{b-x}.</div>
+  <p>These are the two pole weights of Figure 1, and their sum is the canonical function of
+    the segment. The pole of <span class="tex">1/(x-a)</span> has an explanation here: as
+    <span class="tex">x</span> approaches <span class="tex">a</span>, the right arm of the V
+    becomes flat, and the area under <span class="tex">e^{-T_x}</span> on that side grows
+    without bound. The weights of linear interpolation are the two shares of the total
+    area, <span class="tex">\lambda_a=(b-x)/(b-a)</span> for the right half and
+    <span class="tex">\lambda_b=(x-a)/(b-a)</span> for the left half.</p>
+  <p>Before the limit, the V is rounded off:
+    <span class="tex">F_\varepsilon(t)=\varepsilon\log\big(e^{(x-a)t/\varepsilon}+e^{(x-b)t/\varepsilon}\big)</span>.
+    The area under <span class="tex">e^{-F_\varepsilon}</span> can still be computed,</p>
+  <div class="tex block">\int_{-\infty}^{\infty}e^{-F_\varepsilon(t)}\,dt=\frac{\varepsilon}{b-a}\,
+    B\big(\varepsilon u,\ \varepsilon(1-u)\big),\qquad u=\frac{x-a}{b-a},</div>
+  <p>where <span class="tex">B</span> is Euler’s Beta function. This is the integral with
+    <span class="tex">p=1+x</span> in the paragraph on Newton polytopes above, and the Beta
+    function is also the simplest amplitude of string theory, which is where the name
+    “stringy” comes from. Since <span class="tex">B(\alpha,\beta)\approx1/\alpha+1/\beta</span>
+    for small arguments, the limit <span class="tex">\varepsilon\to0</span> gives back
+    <span class="tex">1/(x-a)+1/(b-x)</span>.</p>
+
+  <figure class="fig" data-figure="tropsegment">
+    <figcaption><strong>Figure 12n.</strong> <span class="badge alt">Added remark</span>
+      The segment. Above, the function <span class="tex">T_x</span>, a V whose two arms have
+      the slopes <span class="tex">x-a</span> and <span class="tex">x-b</span>. Below,
+      <span class="tex">e^{-T_x}</span>; the area on the right is
+      <span class="tex">1/(x-a)</span>, the area on the left <span class="tex">1/(b-x)</span>.
+      Move <span class="tex">x</span> towards an end point and watch one arm flatten and its
+      area grow. Increasing <span class="tex">\varepsilon</span> rounds the tip of the V; each
+      point <span class="tex">t</span> is then divided between the two end points, but the two
+      shares of the area stay the weights of linear interpolation, because with two nodes
+      there is no other choice.</figcaption>
+  </figure>
+
+  <p><strong>Step 3: polygons.</strong> The same construction in the plane uses one linear
+    function for each vertex. Take a convex polygon with vertices
     <span class="tex">\mathbf p_i</span> and a point <span class="tex">\mathbf x</span> inside
-    it, and consider the piecewise linear function</p>
+    it, and put</p>
   <div class="tex block">T_{\mathbf x}(\mathbf t)=\max_i\,\langle\mathbf x-\mathbf p_i,\ \mathbf t\rangle ,\qquad \mathbf t\in\mathbb R^2 .</div>
-  <p>It is the tropical version of a polynomial whose Newton polygon is the polygon itself,
-    moved so that <span class="tex">\mathbf x</span> is the origin and reflected in it. Three
-    facts connect it with Section 5.</p>
+  <p>In the language of Step 1 this is the tropical version of a polynomial whose Newton
+    polygon is the polygon itself, moved so that <span class="tex">\mathbf x</span> is the
+    origin and reflected in it. Its graph is an upside-down pyramid with its tip at the
+    origin, the two-dimensional version of the V. Three facts connect it with Section 5.</p>
   <ul>
-    <li>Its level set <span class="tex">\{T_{\mathbf x}\le1\}</span> is the polar dual
-      <span class="tex">P^*_{\mathbf x}</span> of Figure 5.</li>
-    <li>It is linear on the cone <span class="tex">N_i</span> of all
-      <span class="tex">\mathbf t</span> for which the vertex <span class="tex">\mathbf p_i</span>
-      attains the maximum. This is the cone over the dual edge of
-      <span class="tex">\mathbf p_i</span>, between the rays through the dual vertices
-      <span class="tex">\mathbf d_{i-1}</span> and <span class="tex">\mathbf d_i</span>. On
-      these rays two vertices tie; they form the tropical curve.</li>
-    <li>Along a ray from the origin that leaves the dual polygon at distance
-      <span class="tex">\rho</span>, the function is <span class="tex">r/\rho</span>, and
-      <span class="tex">\int_0^\infty e^{-r/\rho}\,r\,dr=\rho^2</span>. Integrating over the
-      directions gives twice an area.</li>
+    <li><em>Its level set <span class="tex">\{T_{\mathbf x}\le1\}</span> is the polar dual
+      <span class="tex">P^*_{\mathbf x}</span> of Figure 5.</em> At the dual vertex
+      <span class="tex">\mathbf d_k=\mathbf n_k/h_k(\mathbf x)</span> one has
+      <span class="tex">\langle\mathbf x-\mathbf p_i,\mathbf d_k\rangle
+      =\big(h_k(\mathbf x)-h_k(\mathbf p_i)\big)/h_k(\mathbf x)\le1</span>, with equality exactly
+      for the two vertices on the edge <span class="tex">k</span>, where
+      <span class="tex">h_k(\mathbf p_i)=0</span>. So every dual vertex lies on the level
+      curve, at a crease where two terms tie.</li>
+    <li><em>It is linear on one cone for each vertex.</em> The term of
+      <span class="tex">\mathbf p_i</span> is the largest on the cone
+      <span class="tex">N_i</span> between the rays through
+      <span class="tex">\mathbf d_{i-1}</span> and <span class="tex">\mathbf d_i</span>, the cone
+      over the dual edge of <span class="tex">\mathbf p_i</span>. The rays are the tropical
+      curve.</li>
+    <li><em>The integral of <span class="tex">e^{-T_{\mathbf x}}</span> over a cone is twice the
+      area of the part of the dual polygon in it.</em> Along a ray from the origin that
+      leaves the dual polygon at distance <span class="tex">\rho</span>, the function is
+      <span class="tex">r/\rho</span>, and
+      <span class="tex">\int_0^\infty e^{-r/\rho}\,r\,dr=\rho^2</span>; integrating
+      <span class="tex">\rho^2</span> over the directions gives twice an area. For the cone
+      <span class="tex">N_i</span> one can also substitute
+      <span class="tex">\mathbf t=\alpha\,\mathbf d_{i-1}+\beta\,\mathbf d_i</span>, which gives
+      <span class="tex">\det(\mathbf d_{i-1},\mathbf d_i)\int_0^\infty\!\!\int_0^\infty
+      e^{-\alpha-\beta}\,d\alpha\,d\beta=\det(\mathbf d_{i-1},\mathbf d_i)</span>.</li>
   </ul>
   <p>Hence</p>
   <div class="tex block">C_P(\mathbf x)=\int_{\mathbb R^2}e^{-T_{\mathbf x}(\mathbf t)}\,d\mathbf t,\qquad
@@ -1891,16 +1980,23 @@
     and the third the Wachspress coordinate. In words: choose a point
     <span class="tex">\mathbf t</span> at random with a density proportional to
     <span class="tex">e^{-T_{\mathbf x}}</span>; then <span class="tex">\lambda_i</span> is the
-    probability that the vertex <span class="tex">\mathbf p_i</span> attains the maximum. In
-    dimension <span class="tex">d</span> the same integral gives
-    <span class="tex">d!</span> times the dual volume.</p>
+    probability that the vertex <span class="tex">\mathbf p_i</span> attains the maximum. As
+    on the segment, a pole arises when a piece becomes flat: if
+    <span class="tex">\mathbf x</span> approaches the vertex
+    <span class="tex">\mathbf p_i</span>, the term of that vertex tends to zero, the integral
+    over its cone grows without bound, and <span class="tex">\lambda_i\to1</span>. In dimension
+    <span class="tex">d</span> the same integral gives <span class="tex">d!</span> times the
+    dual volume.</p>
 
-  <p><strong>Before the limit: stringy integrals.</strong> For
-    <span class="tex">\varepsilon&gt;0</span> replace the maximum by the smooth function of the
-    background box,</p>
+  <p><em>Before the limit: stringy integrals.</em> For
+    <span class="tex">\varepsilon&gt;0</span> replace the maximum by the smooth function of
+    Step 1,</p>
   <div class="tex block">F_\varepsilon(\mathbf t)=\varepsilon\,\log\sum_i e^{\langle\mathbf x-\mathbf p_i,\,\mathbf t\rangle/\varepsilon}\ \ \ge\ T_{\mathbf x}(\mathbf t),
     \qquad Z_\varepsilon(\mathbf x)=\int_{\mathbb R^2}e^{-F_\varepsilon(\mathbf t)}\,d\mathbf t .</div>
-  <p>The substitution <span class="tex">\mathbf t=-\varepsilon\log\mathbf y</span> turns
+  <p>The creases of the pyramid are rounded, and
+    <span class="tex">F_\varepsilon</span> exceeds <span class="tex">T_{\mathbf x}</span> by at
+    most <span class="tex">\varepsilon\log n</span>. The substitution
+    <span class="tex">\mathbf t=-\varepsilon\log\mathbf y</span> turns
     <span class="tex">Z_\varepsilon</span> into</p>
   <div class="tex block">Z_\varepsilon(\mathbf x)=\varepsilon^{2}\int_{\mathbb R^2_{&gt;0}}\frac{dy_1\,dy_2}{y_1y_2}\;\mathbf y^{\,\varepsilon\mathbf x}\Big(\sum_i\mathbf y^{\mathbf p_i}\Big)^{-\varepsilon},</div>
   <p>which is the integral of Arkani-Hamed, He and Lam from the paragraph on Newton polytopes
@@ -1912,45 +2008,54 @@
     describe the dual polytope as the region cut out by the tropicalisation of the
     integrand.</p>
 
-  <p><strong>A family of barycentric coordinates.</strong> The smooth function comes with
-    weights. Its gradient is an average of the vectors
-    <span class="tex">\mathbf x-\mathbf p_i</span>,</p>
+  <p><em>A family of barycentric coordinates.</em> On the segment the smoothing changed the
+    picture but not the weights. On a polygon with more than three vertices it changes
+    both. The smooth function comes with weights of its own: its gradient is an average of
+    the vectors <span class="tex">\mathbf x-\mathbf p_i</span>,</p>
   <div class="tex block">\nabla F_\varepsilon(\mathbf t)=\sum_i\sigma_i(\mathbf t)\,(\mathbf x-\mathbf p_i),\qquad
-    \sigma_i(\mathbf t)=\frac{e^{\langle\mathbf x-\mathbf p_i,\,\mathbf t\rangle/\varepsilon}}{\sum_k e^{\langle\mathbf x-\mathbf p_k,\,\mathbf t\rangle/\varepsilon}},</div>
-  <p>and the <span class="tex">\sigma_i</span> are positive and sum to one. For
-    <span class="tex">\varepsilon\to0</span> the weight <span class="tex">\sigma_i</span> becomes
+    \sigma_i(\mathbf t)=\frac{e^{\langle\mathbf x-\mathbf p_i,\,\mathbf t\rangle/\varepsilon}}{\sum_k e^{\langle\mathbf x-\mathbf p_k,\,\mathbf t\rangle/\varepsilon}}.</div>
+  <p>The <span class="tex">\sigma_i</span> are positive and sum to one; in machine learning
+    this expression is called a softmax. It says how strongly the term of
+    <span class="tex">\mathbf p_i</span> dominates at the point
+    <span class="tex">\mathbf t</span>. For <span class="tex">\varepsilon\to0</span> it becomes
     one on the cone <span class="tex">N_i</span> and zero elsewhere. So define, for every
-    <span class="tex">\varepsilon</span>,</p>
+    <span class="tex">\varepsilon</span>, the share of the vertex
+    <span class="tex">\mathbf p_i</span> in the integral as</p>
   <div class="tex block">\lambda_i^{\varepsilon}(\mathbf x)=\frac{1}{Z_\varepsilon(\mathbf x)}\int_{\mathbb R^2}\sigma_i(\mathbf t)\,e^{-F_\varepsilon(\mathbf t)}\,d\mathbf t .</div>
   <ul>
-    <li>They are positive and sum to one, because the
+    <li><em>Positivity and partition of unity.</em> The
+      <span class="tex">\lambda_i^\varepsilon</span> are positive and sum to one, because the
       <span class="tex">\sigma_i</span> are and do.</li>
-    <li>They have linear precision:
+    <li><em>Linear precision.</em>
       <span class="tex">\sum_i\lambda_i^\varepsilon\,(\mathbf x-\mathbf p_i)
       =\frac1{Z_\varepsilon}\int\nabla F_\varepsilon\,e^{-F_\varepsilon}d\mathbf t
-      =-\frac1{Z_\varepsilon}\int\nabla\big(e^{-F_\varepsilon}\big)d\mathbf t=0</span>, since
-      <span class="tex">e^{-F_\varepsilon}</span> decays in every direction.</li>
-    <li>For <span class="tex">\varepsilon\to0</span> they tend to the Wachspress
-      coordinates.</li>
-    <li>For <span class="tex">\varepsilon\to\infty</span> the integral concentrates at the point
-      where <span class="tex">F_\varepsilon</span> is smallest. There the gradient vanishes,
-      <span class="tex">\sum_i\sigma_i\,(\mathbf x-\mathbf p_i)=0</span>, and the weights have the
-      form <span class="tex">\sigma_i\propto e^{\langle\mathbf x-\mathbf p_i,\,\mathbf s\rangle}</span>.
-      These are the <em>maximum entropy coordinates</em> of Sukumar: among all positive weights
-      with linear precision, those of largest entropy.</li>
+      =-\frac1{Z_\varepsilon}\int\nabla\big(e^{-F_\varepsilon}\big)d\mathbf t=0</span>. The last
+      integral vanishes because it is the integral of a derivative of a function that
+      decays in every direction.</li>
+    <li><em>The tropical end.</em> For <span class="tex">\varepsilon\to0</span> they tend to
+      the Wachspress coordinates.</li>
+    <li><em>The other end.</em> For <span class="tex">\varepsilon\to\infty</span> the integral
+      concentrates at the point where <span class="tex">F_\varepsilon</span> is smallest.
+      There the gradient vanishes, <span class="tex">\sum_i\sigma_i\,(\mathbf x-\mathbf p_i)=0</span>,
+      and the weights have the form
+      <span class="tex">\sigma_i\propto e^{\langle\mathbf x-\mathbf p_i,\,\mathbf s\rangle}</span>.
+      These are the <em>maximum entropy coordinates</em> of Sukumar: among all positive
+      weights that sum to one and have linear precision, the ones that are as evenly
+      spread as possible, in the sense of the largest entropy
+      <span class="tex">-\sum_i\lambda_i\log\lambda_i</span>.</li>
   </ul>
   <p>So the integral provides barycentric coordinates for every
     <span class="tex">\varepsilon</span>, with the rational Wachspress coordinates at the
     tropical end and the maximum entropy coordinates at the other. On a triangle all of them
-    coincide. The condition at the minimum is the saddle-point equation of Arkani-Hamed, He
-    and Lam, which they use for <span class="tex">\alpha'\to\infty</span>; in physics equations
-    of this kind are the scattering equations, and the map they define is the one called a
-    moment map in the paragraph on Newton polytopes. The coefficients of the polynomial,
-    which drop out at the tropical end, enter at the other end as the prior of Hormann and
-    Sukumar’s general form of the maximum entropy coordinates.</p>
+    coincide, as they must. The condition at the minimum is the saddle-point equation of
+    Arkani-Hamed, He and Lam, which they use for <span class="tex">\alpha'\to\infty</span>; in
+    physics equations of this kind are the scattering equations, and the map they define is
+    the one called a moment map in the paragraph on Newton polytopes. The coefficients of
+    the polynomial, which drop out at the tropical end, enter at the other end as the prior
+    of Hormann and Sukumar’s general form of the maximum entropy coordinates.</p>
 
   <figure class="fig" data-figure="tropical">
-    <figcaption><strong>Figure 12n.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12o.</strong> <span class="badge alt">Added remark</span>
       The tropical function of a polygon. On the right, the plane of
       <span class="tex">\mathbf t</span>, in the colours of the vertices, stronger where
       <span class="tex">e^{-F_\varepsilon}</span> is larger. For <span class="tex">\varepsilon=0</span> every vertex
@@ -1960,75 +2065,166 @@
       level curve. The table compares the resulting coordinates with the Wachspress and the
       maximum entropy coordinates.</figcaption>
   </figure>
+  <p>Things to try in Figure 12o. Drag <span class="tex">\mathbf x</span> towards a vertex:
+    the cone of that vertex opens and takes over the picture, which is the pole of its
+    weight. Drag <span class="tex">\mathbf x</span> towards an edge: the dual vertex of that
+    edge moves away, and the two cones next to it share the integral. Choose three sides:
+    the three columns of the table agree for every <span class="tex">\varepsilon</span>. With
+    more sides the columns differ by a few hundredths, and the middle column moves from
+    the left one to the right one as <span class="tex">\varepsilon</span> grows.</p>
 
-  <p><strong>Line space: the positive tropical Grassmannian.</strong> Tropical geometry also
-    bears on the first open problem. Write the Plücker relation of Section 7 with positive
-    terms, <span class="tex">p_{13}p_{24}=p_{12}p_{34}+p_{14}p_{23}</span>, as in Section 8.5.
-    In tropical arithmetic it becomes</p>
+  <p><strong>Step 4: line space and the positive tropical Grassmannian.</strong> Tropical
+    geometry also bears on the first open problem. Write the Plücker relation of Section 7
+    with positive terms, <span class="tex">p_{13}p_{24}=p_{12}p_{34}+p_{14}p_{23}</span>, as in
+    Section 8.5. By the rules of Step 1, with
+    <span class="tex">p_{ij}=e^{P_{ij}/\varepsilon}</span>, it becomes</p>
   <div class="tex block">P_{13}+P_{24}=\max\big(P_{12}+P_{34},\ P_{14}+P_{23}\big).</div>
-  <p>The solutions form the positive tropical Grassmannian
-    <span class="tex">\operatorname{Trop}^+G(2,4)</span> of Speyer and Williams. In general
-    the tropical Grassmannian <span class="tex">\operatorname{Trop}G(2,n)</span> is the space
-    of trees with <span class="tex">n</span> labelled leaves (Speyer and Sturmfels), and its
-    positive part has the combinatorics of the associahedron: its largest cones correspond
-    to the triangulations of an <span class="tex">n</span>-gon. For
-    <span class="tex">n=4</span> there are two, according to which of the two sums on the
-    right is the larger: the two diagonals of a quadrilateral.</p>
-  <p>Łukowski, Parisi and Williams show that the positive tropical Grassmannian
+  <p>The six-tuples <span class="tex">P_{ij}</span> that satisfy this relation form the positive tropical
+    Grassmannian <span class="tex">\operatorname{Trop}^+G(2,4)</span> of Speyer and Williams.
+    There are two cases, according to which of the two sums on the right is the larger.</p>
+  <p><em>Trees.</em> Such numbers have a concrete model. Take a tree with four leaves,
+    numbered 1 to 4, and let <span class="tex">P_{ij}</span> be the distance between the
+    leaves <span class="tex">i</span> and <span class="tex">j</span> along the tree. A tree
+    with four leaves has one inner edge, which separates two leaves from the other two. If
+    it separates 1, 2 from 3, 4, the paths from 1 to 3 and from 2 to 4 both run through the
+    inner edge, and so do the paths from 1 to 4 and from 2 to 3, while the paths from 1 to 2
+    and from 3 to 4 avoid it. Hence
+    <span class="tex">P_{13}+P_{24}=P_{14}+P_{23}&gt;P_{12}+P_{34}</span>, which is one case of
+    the relation. The tree that separates 1, 4 from 2, 3 gives the other case. The third
+    tree, which separates 1, 3 from 2, 4, makes <span class="tex">P_{13}+P_{24}</span> the
+    smallest sum and violates the relation. It is also the only one of the three that
+    cannot be drawn in the plane with the leaves in the order 1, 2, 3, 4 around it. This is
+    the general picture: the tropical Grassmannian
+    <span class="tex">\operatorname{Trop}G(2,n)</span> is the space of trees with
+    <span class="tex">n</span> labelled leaves (Speyer and Sturmfels), and its positive part
+    consists of the planar ones. A planar tree with <span class="tex">n</span> leaves and
+    inner vertices of degree three is the dual graph of a triangulation of an
+    <span class="tex">n</span>-gon, so the largest cones of
+    <span class="tex">\operatorname{Trop}^+G(2,n)</span> correspond to the triangulations of an
+    <span class="tex">n</span>-gon; they are the vertices of a polytope called the
+    associahedron. For <span class="tex">n=4</span> these are the two diagonals of a
+    quadrilateral.</p>
+  <p><em>Cutting the octahedron.</em> The numbers <span class="tex">P_{ij}</span> can also be
+    used as heights. Recall from Section 8.5 that the normalised Plücker coordinates map the
+    positive part of line space onto the octahedron of Figure 8, whose vertices carry the
+    labels <span class="tex">ij</span>. Lift the vertex <span class="tex">ij</span> to the
+    height <span class="tex">P_{ij}</span>, take the convex hull of the six lifted points, and
+    look at it from above. The faces that are visible divide the octahedron into pieces; a
+    subdivision obtained in this way is called <em>regular</em>. For the heights of a tree
+    with the inner edge 1, 2 | 3, 4, the four vertices 13, 24, 14, 23 are lifted to a common
+    plane, because the two sums of opposite heights agree, and the segment joining the lifted
+    vertices 12 and 34 passes below it. The octahedron is cut along the square 13, 14, 24, 23 into two pyramids with
+    the apexes 12 and 34. The other planar tree cuts it along the square 12, 13, 34, 24.
+    Both squares contain the vertices 13 and 24.</p>
+  <p>These pyramids have a meaning in line space. The boundary of the positive part consists
+    of the lines for which one of <span class="tex">p_{12},p_{23},p_{34},p_{14}</span> vanishes
+    (Section 8.5). The lines with <span class="tex">p_{12}=0</span> cannot reach the vertex 12,
+    and their image in the octahedron is the pyramid on the other five vertices, with apex
+    34. Images of this kind are called <em>positroid polytopes</em>. Łukowski, Parisi and
+    Williams show in general that the positive tropical Grassmannian
     <span class="tex">\operatorname{Trop}^+G(k+1,n)</span> parametrises the regular
     subdivisions of the hypersimplex <span class="tex">\Delta_{k+1,n}</span> into positroid
-    polytopes, the images of the cells of the positive Grassmannian under the moment map of
-    Section 8.5. For lines in space the hypersimplex is the octahedron of Figure 8. An
-    octahedron can be cut into two square pyramids along any of its three squares. The two
-    cuts whose square contains the vertices <span class="tex">13</span> and
-    <span class="tex">24</span> are of this kind, and they are the two cases of the tropical
-    relation. The third cut, which separates <span class="tex">13</span> from
-    <span class="tex">24</span>, is not: a pyramid with apex <span class="tex">13</span> would
-    be the image of lines with <span class="tex">p_{24}=0</span> and the other five
-    coordinates positive, for which the Plücker relation would read
+    polytopes; the octahedron is the hypersimplex <span class="tex">\Delta_{2,4}</span>. The
+    third way of cutting an octahedron into two pyramids, along the square 12, 14, 34, 23,
+    separates 13 from 24 and is not of this kind: a pyramid with apex 13 would be the image
+    of lines with <span class="tex">p_{24}=0</span> and the other five coordinates positive,
+    for which the Plücker relation would read
     <span class="tex">0=p_{12}p_{34}+p_{14}p_{23}</span>.</p>
-  <p>The same authors conjectured, and Parisi, Sherman-Bennett and Williams proved, that
-    the tilings of the hypersimplex <span class="tex">\Delta_{k+1,n}</span> by positroid
-    polytopes correspond one to one to the tilings of a region of the Grassmannian
-    <span class="tex">G(k,k+2)</span>, the amplituhedron with <span class="tex">m=2</span>.
-    For <span class="tex">k=1</span> that region is a convex <span class="tex">n</span>-gon in
-    the projective plane. For <span class="tex">n=4</span> the statement is that the two cuts
-    of the octahedron correspond to the two triangulations of a quadrilateral, the ones
-    produced by the two ways of closing the contour in Figure 12m. The octahedron, which
-    in Section 8.5 is only an image of the positive Grassmannian, thus carries in its
-    subdivisions the combinatorics of the triangulations from which canonical forms of
-    polygons are computed. In physics the same trees are the Feynman diagrams of a scalar
-    theory: its amplitude is the canonical form of an associahedron (Arkani-Hamed, Bai, He
-    and Yan) and a sum over the largest cones of
-    <span class="tex">\operatorname{Trop}^+G(2,n)</span>, and Cachazo, Early, Guevara and
-    Mizera extend this to tropical Grassmannians with larger <span class="tex">k</span>.</p>
 
-  <p><strong>Bézier patches whose weights tend to infinity.</strong> In geometric modelling
-    the same limit is known without the name. Multiply the weight of every control point
-    <span class="tex">\mathbf b_{\mathbf a}</span> of a rational patch by
-    <span class="tex">s^{\lambda(\mathbf a)}</span>, for some numbers
-    <span class="tex">\lambda(\mathbf a)</span>, and let <span class="tex">s\to\infty</span>.
-    This is the substitution of the background box. Garcia-Puente, Sottile and Zhu prove
-    for toric Bézier patches that the patch then converges, in the Hausdorff distance, to
-    a <em>regular control surface</em>: lift each exponent <span class="tex">\mathbf a</span> to
-    the height <span class="tex">\lambda(\mathbf a)</span>, project the upper faces of the
-    convex hull of the lifted points back, and take the union of the patches that belong to
-    the faces of the resulting subdivision. Conversely, every limit of patches whose weights
-    vary is of this form. For a curve and suitable <span class="tex">\lambda</span> the limit
-    is the control polygon. The subdivisions that occur, the <em>regular</em> ones, are those
-    induced by a lifting function; the cuts of the octahedron above are regular subdivisions
-    in the same sense, with the tropical Plücker coordinates
+  <figure class="fig" data-figure="tropcuts">
+    <figcaption><strong>Figure 12p.</strong> <span class="badge alt">Added remark</span>
+      Trees and cuts of the octahedron. The heights of the six vertices are the distances
+      between the leaves of the tree on the right; the cut on the left is computed from them
+      by lifting. The two planar trees give the two cuts through the vertices 13 and 24, and
+      each is dual to one diagonal of the quadrilateral. When the inner edge shrinks to
+      zero, the cut disappears. The tree that separates 1, 3 from 2, 4 violates the tropical
+      relation; its cut is the one that no positive line produces.</figcaption>
+  </figure>
+
+  <p><em>Back to polygons.</em> The same authors conjectured, and Parisi, Sherman-Bennett
+    and Williams proved, that the tilings of the hypersimplex
+    <span class="tex">\Delta_{k+1,n}</span> by positroid polytopes correspond one to one to the
+    tilings of a region of the Grassmannian <span class="tex">G(k,k+2)</span>, the
+    amplituhedron with <span class="tex">m=2</span>. For <span class="tex">k=1</span> that region
+    is a convex <span class="tex">n</span>-gon in the projective plane. For
+    <span class="tex">n=4</span> the statement is that the two cuts of the octahedron
+    correspond to the two triangulations of a quadrilateral, the ones produced by the two
+    ways of closing the contour in Figure 12m. The octahedron, which in Section 8.5 is only
+    an image of the positive Grassmannian, thus carries in its subdivisions the
+    combinatorics of the triangulations from which canonical forms of polygons are
+    computed. In physics the same trees are the Feynman diagrams of a scalar theory: its
+    amplitude is the canonical form of an associahedron (Arkani-Hamed, Bai, He and Yan) and
+    a sum over the largest cones of <span class="tex">\operatorname{Trop}^+G(2,n)</span>, and
+    Cachazo, Early, Guevara and Mizera extend this to tropical Grassmannians with larger
+    <span class="tex">k</span>.</p>
+
+  <p><strong>Step 5: Bézier curves and patches whose weights tend to infinity.</strong> In
+    geometric modelling the same limit is known without the name. A rational cubic Bézier
+    curve with control points <span class="tex">\mathbf b_0,\dots,\mathbf b_3</span> and
+    weights <span class="tex">w_a</span> is, with <span class="tex">u=x/(1-x)</span>,</p>
+  <div class="tex block">\mathbf c(u)=\frac{\sum_{a=0}^{3}\binom3a\,w_a\,u^a\,\mathbf b_a}{\sum_{a=0}^{3}\binom3a\,w_a\,u^a},\qquad 0\le u\le\infty .</div>
+  <p>It is a weighted average of the control points, and the weight of
+    <span class="tex">\mathbf b_a</span> at the parameter <span class="tex">u</span> is the size
+    of the term <span class="tex">\binom3a w_a u^a</span> relative to the others. Now let the
+    weights be large: <span class="tex">w_a=s^{\lambda_a}</span> for some numbers
+    <span class="tex">\lambda_a</span> and a large <span class="tex">s</span>. This is the
+    substitution of Step 1, with <span class="tex">\log s</span> in the role of
+    <span class="tex">1/\varepsilon</span>. Writing <span class="tex">u=s^{\tau}</span>, the term
+    of <span class="tex">\mathbf b_a</span> has the size
+    <span class="tex">s^{\lambda_a+a\tau}</span>, and for large <span class="tex">s</span> only
+    the terms that attain</p>
+  <div class="tex block">\max_a\,(\lambda_a+a\,\tau)</div>
+  <p>count. This is a tropical polynomial in <span class="tex">\tau</span>. Which terms attain
+    the maximum can be read off from a picture: plot the points
+    <span class="tex">(a,\lambda_a)</span> and take the upper edges of their convex hull. For
+    most <span class="tex">\tau</span> a single term wins, a corner of the hull, and the curve
+    sits at the control point of that corner. At the particular
+    <span class="tex">\tau</span> that is minus the slope of an upper edge, all points on that
+    edge tie, and the curve passes from one control point to the next along a piece built
+    from the control points on that edge alone. Points below the hull never win, and their
+    control points have no influence on the limit.</p>
+  <ul>
+    <li>If all four lifted points are corners of the hull, every edge carries two control
+      points, each piece is a straight segment, and the limit is the control polygon.</li>
+    <li>If three lifted points lie on one edge, the piece of that edge is a conic arc.</li>
+    <li>If all <span class="tex">\lambda_a</span> lie on one line, nothing changes: the
+      weights <span class="tex">s^{\alpha+\beta a}</span> only reparametrise the curve.</li>
+  </ul>
+
+  <figure class="fig" data-figure="bezierlimit">
+    <figcaption><strong>Figure 12q.</strong> <span class="badge alt">Added remark</span>
+      A rational cubic Bézier curve with the weights <span class="tex">s^{\lambda_a}</span>.
+      On the right, the lifted points <span class="tex">(a,\lambda_a)</span> and the upper
+      edges of their hull, each in its own colour; on the left, the curve for the present
+      <span class="tex">s</span> and, in the same colours, the pieces of its limit. Increase
+      <span class="tex">s</span> to see the curve approach the limit, and compare the choices
+      of exponents: the control polygon, a conic arc followed by a segment, and a control
+      point that drops out.</figcaption>
+  </figure>
+
+  <p>For surfaces, Garcia-Puente, Sottile and Zhu prove the corresponding theorem for toric
+    Bézier patches, which include the tensor product and triangular patches. Multiply the
+    weight of the control point <span class="tex">\mathbf b_{\mathbf a}</span> by
+    <span class="tex">s^{\lambda(\mathbf a)}</span> and let <span class="tex">s\to\infty</span>.
+    The patch then converges, in the Hausdorff distance, to a <em>regular control
+    surface</em>: lift each exponent <span class="tex">\mathbf a</span> to the height
+    <span class="tex">\lambda(\mathbf a)</span>, project the upper faces of the convex hull of
+    the lifted points back, and take the union of the patches that belong to the faces of
+    the resulting subdivision. Conversely, every limit of patches whose weights vary is of
+    this form. The subdivisions that occur are the regular ones of Step 4: the cuts of the
+    octahedron are obtained by the same lifting, with the tropical Plücker coordinates
     <span class="tex">P_{ij}</span> as heights.</p>
 
   <p class="update">The integral of <span class="tex">e^{-T}</span> is the classical formula
     for the volume of a polar body in terms of its support function. The limit of the stringy
     integrals, its independence of the coefficients and the saddle-point map are results of
-    Arkani-Hamed, He and Lam; the statements on tropical Grassmannians, hypersimplices and
-    Bézier patches are those of the cited authors, who do not all use tropical language.
-    The explicit description of the three cuts of the octahedron is an elementary
-    consequence of the Plücker relation. The coordinates
-    <span class="tex">\lambda^\varepsilon</span>, their linear precision and their two limits
-    are observations of ours, checked numerically in the project’s tests; we did not find
+    Arkani-Hamed, He and Lam; the statements on tropical Grassmannians, trees, hypersimplices
+    and Bézier patches are those of the cited authors, who do not all use tropical
+    language. The explicit description of the three cuts of the octahedron and the
+    discussion of the cubic curve are elementary; the cuts in Figure 12p are computed from
+    the heights, and the convergence in Figure 12q is checked in the project’s tests. The
+    coordinates <span class="tex">\lambda^\varepsilon</span>, their linear precision and their
+    two limits are observations of ours, checked numerically in the tests; we did not find
     them in the literature we searched, and we have not examined their behaviour at the
     boundary of the polygon.</p>
 
