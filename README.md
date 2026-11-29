@@ -32,7 +32,7 @@ marked "Added illustration".
 | 0b | Triangle *(added background)* | three corner colours blended by barycentric coordinates; level lines of one coordinate |
 | 0c | Four kinds of coordinates *(added background)* | Wachspress, mean value, discrete harmonic and harmonic coordinates on a convex and on a non-convex polygon |
 | 0d | Forms of the Wachspress weight *(added background)* | areas, angles, distances to the edges, polar dual and adjoint form for one vertex; all give the same coordinate |
-| 0e | General constructions *(added background)* | a polygon around the point with exponent p (Wachspress, mean value, discrete harmonic), averaging over rays, and Gordon–Wixom chords |
+| 0e | General constructions *(added background)* | the three-point formula and the polygon around the point, both with the exponent p (Wachspress, mean value, discrete harmonic), averaging over rays, and Gordon–Wixom chords |
 | 1 | Segment | linear interpolation as a ratio of two poles (Shepard form) |
 | 2 | Triangle | area coordinates = ratio-of-poles form |
 | 3 | Canonical function | 3D graph over polygons and regions with curved sides |

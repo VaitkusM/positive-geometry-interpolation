@@ -2,6 +2,10 @@
  * constructions.js — Figure 0e (added background): general constructions of
  * barycentric coordinates in a convex polygon.
  *
+ *   "formula"  the three-point formula for the selected vertex i,
+ *                  w_i = (c_{i+1} A_{i−1} − c_i B_i + c_{i−1} A_i) / (A_{i−1} A_i),   c_i = r_i^p:
+ *              the triangles A_{i−1}, A_i over the two edges at p_i, the triangle
+ *              B_i = x p_{i−1} p_{i+1} over the diagonal, and the three spokes with their numbers c.
  *   "polygon"  a closed polygon around x whose edge i is perpendicular to the
  *              spoke x p_i, at the distance r_i^{p−1}. Its edge lengths L_i give
  *              w_i = L_i / r_i. This is the three-point formula with c_i = r_i^p:
@@ -15,7 +19,7 @@
 
 import { Stage, seriesColor, withAlpha } from "../ui/stage.js";
 import { el, fmt, sub, makeBars, choiceGroup, slider } from "../ui/widgets.js";
-import { centroid, mod } from "../math/polygon.js";
+import { centroid, mod, triArea } from "../math/polygon.js";
 import { spokePolygon, threePointWeights, normalise, meanValue, directionAverage, rayExit, combine } from "../math/barycentric.js";
 import { defaultPolygon, attachPolygonHandles } from "./common.js";
 
@@ -26,7 +30,7 @@ const CHORDS = 24;    // chords drawn in the "chords" view
 const rgbOf = (hex) => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
 
 export function initConstructions(root) {
-  const state = { pts: defaultPolygon(5), x: [0.2, -0.1], view: "polygon", p: 0 };
+  const state = { pts: defaultPolygon(5), x: [0.2, -0.1], view: "formula", p: 0, selected: 0 };
   const box = el("div", { class: "fig-main" }), side = el("div", { class: "fig-side" });
   const readout = el("div", { class: "readout", "aria-live": "polite" });
   const updateBars = makeBars(side);
@@ -44,7 +48,21 @@ export function initConstructions(root) {
     draw(s) {
       const { pts, x, view, p } = state, n = pts.length;
       s.poly(pts, { fill: s.color("fill-soft") });
-      if (view === "polygon") {
+      if (view === "formula") {
+        const i = state.selected, j = mod(i - 1, n), k = (i + 1) % n, col = seriesColor(i);
+        // B_i: the triangle over the diagonal from p_{i−1} to p_{i+1}
+        s.poly([x, pts[j], pts[k]], { fill: withAlpha(s.color("ink-2"), 0.16), stroke: s.color("ink"), width: 1.25, dash: [5, 4] });
+        // A_{i−1} and A_i: the triangles over the two edges at p_i
+        s.poly([x, pts[j], pts[i]], { fill: withAlpha(col, 0.28) });
+        s.poly([x, pts[i], pts[k]], { fill: withAlpha(col, 0.28) });
+        for (const e of [j, i, k]) s.line(x, pts[e], { stroke: seriesColor(e), width: 2.5 });
+        // labels: the areas near the outer edges, B_i between x and the diagonal, c on the spokes
+        const mid = (a, b, t) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+        s.text(mid(x, mid(pts[j], pts[i], 0.5), 0.72), sub("A", j), { size: 13 });
+        s.text(mid(x, mid(pts[i], pts[k], 0.5), 0.72), sub("A", i), { size: 13 });
+        s.text(mid(x, mid(pts[j], pts[k], 0.5), 0.6), sub("B", i), { size: 13 });
+        for (const e of [j, i, k]) s.text(mid(x, pts[e], e === i ? 0.82 : 0.55), sub("c", e), { size: 12, color: s.color("ink-2") });
+      } else if (view === "polygon") {
         const r = pts.map((q) => Math.hypot(q[0] - x[0], q[1] - x[1]));
         const sp = spokePolygon(pts, x, r.map((v) => v ** (p - 1)));
         // drawn around x, reduced so that it fits into the picture
@@ -86,9 +104,10 @@ export function initConstructions(root) {
       s.poly(pts, { stroke: s.color("ink"), width: 2 });
       const c = centroid(pts);
       pts.forEach((q, e) => {
-        s.knob(q, seriesColor(e), 6);
+        const chosen = view === "formula" && e === state.selected;
+        s.knob(q, seriesColor(e), chosen ? 8 : 6);
         const d = [q[0] - c[0], q[1] - c[1]], l = Math.hypot(...d);
-        s.text(q, sub("p", e), { dx: (19 * d[0]) / l, dy: (-19 * d[1]) / l, size: 14 });
+        s.text(q, sub("p", e), { dx: (19 * d[0]) / l, dy: (-19 * d[1]) / l, size: 14, weight: chosen ? 700 : 500 });
       });
       s.knob(x, s.color("ink"), 6);
       s.text(x, "x", { dx: 12, dy: -12, size: 14 });
@@ -100,9 +119,26 @@ export function initConstructions(root) {
 
   function update() {
     const { pts, x, view, p } = state;
-    pSlider.node.style.display = view === "polygon" ? "" : "none";
+    pSlider.node.style.display = view === "polygon" || view === "formula" ? "" : "none";
+    const names = ["Wachspress", "mean value", "discrete harmonic"];
     let lam, html;
-    if (view === "polygon") {
+    if (view === "formula") {
+      const n = pts.length, i = state.selected, j = mod(i - 1, n), k = (i + 1) % n;
+      const c = pts.map((q) => Math.hypot(q[0] - x[0], q[1] - x[1]) ** p);
+      const Aj = triArea(x, pts[j], pts[i]), Ai = triArea(x, pts[i], pts[k]), Bi = triArea(x, pts[j], pts[k]);
+      const w = threePointWeights(pts, x, p), total = w.reduce((a, b) => a + b, 0);
+      lam = normalise(w);
+      const named = [0, 1, 2].find((v) => Math.abs(p - v) < 1e-9);
+      html = `<p>Selected vertex p<sub>${i}</sub>, exponent p = ${fmt(p, 2)}` +
+        (named === undefined ? `` : ` (${names[named]} coordinates)`) + `.</p>` +
+        `<p>c<sub>k</sub> = r<sub>k</sub><sup>p</sup>: &nbsp; c<sub>${j}</sub> = ${fmt(c[j])}, &nbsp; c<sub>${i}</sub> = ${fmt(c[i])}, &nbsp; c<sub>${k}</sub> = ${fmt(c[k])}` +
+        `<br>A<sub>${j}</sub> = ${fmt(Aj)}, &nbsp; A<sub>${i}</sub> = ${fmt(Ai)}, &nbsp; B<sub>${i}</sub> = ${fmt(Bi)}` +
+        (Bi < 0 ? ` (negative: x lies beyond the diagonal, on the side of p<sub>${i}</sub>)` : ``) + `</p>` +
+        `<p>w<sub>${i}</sub> = (c<sub>${k}</sub> A<sub>${j}</sub> − c<sub>${i}</sub> B<sub>${i}</sub> + c<sub>${j}</sub> A<sub>${i}</sub>) / (A<sub>${j}</sub> A<sub>${i}</sub>)` +
+        `<br>= (${fmt(c[k] * Aj)} − ${fmt(c[i] * Bi)} + ${fmt(c[j] * Ai)}) / ${fmt(Aj * Ai)} = <b>${fmt(w[i])}</b>` +
+        `<br>sum over all vertices: <b>${fmt(total)}</b>, &nbsp; λ<sub>${i}</sub> = <b>${fmt(w[i] / total)}</b></p>` +
+        (Math.min(...w) < 0 ? `<p>A weight is negative here, so its coordinate is negative.</p>` : ``);
+    } else if (view === "polygon") {
       const r = pts.map((q) => Math.hypot(q[0] - x[0], q[1] - x[1]));
       const sp = spokePolygon(pts, x, r.map((v) => v ** (p - 1)));
       lam = normalise(sp.weights);
@@ -131,7 +167,7 @@ export function initConstructions(root) {
         `<p>These are not the mean value coordinates: the largest difference is <b>${fmt(Math.max(...lam.map((v, i) => Math.abs(v - mv[i]))))}</b>.</p>`;
     }
     const back = combine(lam, pts);
-    updateBars(lam);
+    updateBars(lam, view === "formula" ? state.selected : -1);
     readout.innerHTML = html +
       `<p>Σ λ<sub>k</sub> = <b>${fmt(lam.reduce((a, b) => a + b, 0))}</b>, &nbsp; Σ λ<sub>k</sub> p<sub>k</sub> = ` +
       `<b>(${fmt(back[0])}, ${fmt(back[1])})</b> &nbsp;vs.&nbsp; x = (${fmt(x[0])}, ${fmt(x[1])})</p>`;
@@ -140,13 +176,14 @@ export function initConstructions(root) {
 
   attachPolygonHandles(stage, state, { bounds: VIEW, onChange: update, margin: 0.06 });
   const views = choiceGroup("Construction", [
+    { value: "formula", label: "Three-point formula" },
     { value: "polygon", label: "Polygon around x" },
     { value: "rays", label: "Rays" },
     { value: "chords", label: "Chords" }], state.view, (v) => { state.view = v; update(); });
   const sides = choiceGroup("Number of vertices", [3, 4, 5, 6, 7].map((v) => ({ value: v, label: String(v) })), 5,
-    (v) => { state.pts = defaultPolygon(v); state.x = [0.2, -0.1]; update(); });
+    (v) => { state.pts = defaultPolygon(v); state.x = [0.2, -0.1]; state.selected = Math.min(state.selected, v - 1); update(); });
   root.append(el("div", { class: "controls" }, views.node, sides.node, pSlider.node),
     el("div", { class: "fig-split" }, box, side),
-    el("p", { class: "hint" }, "Drag the vertices or the point x."));
+    el("p", { class: "hint" }, "Drag the vertices or the point x. In the first view, click a vertex to select it."));
   update();
 }
