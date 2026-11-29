@@ -172,3 +172,10 @@ body.print .deck-bar, body.print .overview { display: none; }
 
 /* a figure whose read-outs were all moved into the text column (data-notes): its stage takes the full width */
 .deck .fig-split:has(> .fig-side:empty) { grid-template-columns: minmax(0, 1fr); }
+
+/* "dense": a side slide whose text column holds a table or a list next to a figure with its own read-outs */
+.slide.dense .slide-text { font-size: 17px; line-height: 1.4; }
+.slide.dense table.compare { font-size: 15px; }
+.slide.dense table.compare th, .slide.dense table.compare td { padding: 5px 7px; }
+.slide.dense table.compare tbody th { width: auto; }
+.slide.dense .fig .readout { font-size: 0.82rem; line-height: 1.5; }

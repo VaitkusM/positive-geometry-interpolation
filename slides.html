@@ -45,7 +45,8 @@
      LAYOUT   side    text beside a figure  (style="--text-w: 360px" sets the text width)
                       data-notes="readout" moves the read-outs of the figure into the text
                       column, style="--fig-zoom: 0.8" shows the figure smaller, "flip" puts
-                      the figure on the left, "compact" sets the read-outs smaller
+                      the figure on the left, "compact" sets the read-outs smaller,
+                      "dense" sets a table or list in the text column smaller
               stack   text above a figure   (style="--fig-w: 900px" limits the figure)
               text    text only             (add "two" for two columns)
               title / divider               first slide / first slide of a part
@@ -163,105 +164,78 @@
   </div>
 </section>
 
-<section class="slide text" id="gbc-kinds" data-part="0 · Background" data-more="#background">
+<section class="slide side dense compact" id="gbc-kinds" data-notes="readout" data-part="0 · Background" data-more="#background" style="--text-w: 520px; --fig-zoom: 0.88">
   <h2>Polygons: generalised barycentric coordinates</h2>
   <div class="slide-body">
-    <p><span class="tex">\lambda_i\ge 0,\quad \sum_i\lambda_i=1,\quad \sum_i\lambda_i\,\mathbf p_i=\mathbf x</span>:
-      three equations for <span class="tex">n</span> unknowns, so one has to choose. The common
-      choices are <span class="tex">\lambda_i=w_i/\sum_k w_k</span> with</p>
-    <table class="compare">
-      <thead><tr><th></th><th>Weight <span class="tex">w_i</span></th><th>Where it can be used</th></tr></thead>
-      <tbody>
-        <tr><th>Wachspress</th><td><span class="tex">C_i/(A_{i-1}A_i)</span></td>
-          <td>convex polygons; rational</td></tr>
-        <tr><th>Mean value</th><td><span class="tex">\big(\tan\frac{\alpha_{i-1}}{2}+\tan\frac{\alpha_i}{2}\big)/r_i</span></td>
-          <td>any polygon, but can be negative in non-convex ones; not rational</td></tr>
-        <tr><th>Discrete harmonic</th><td><span class="tex">\cot\beta_{i-1}+\cot\gamma_i</span></td>
-          <td>rational; can be negative even in convex polygons</td></tr>
-        <tr><th>Harmonic</th><td><span class="tex">\Delta\lambda_i=0</span>, no formula</td>
-          <td>any polygon, never negative; computed numerically</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="slide side" id="gbc-compare" data-notes="readout" data-part="0 · Background" data-more="#background" style="--text-w: 480px; --fig-zoom: 0.9">
-  <h2>Four kinds of coordinates on one polygon</h2>
-  <div class="slide-body">
     <div class="slide-text">
-      <ul>
-        <li>Convex polygon: the four kinds differ moderately.</li>
-        <li>Non-convex polygon: Wachspress and discrete harmonic break down, mean value turns
-          slightly negative, harmonic stays between 0 and 1.</li>
-      </ul>
+      <p><span class="tex">\lambda_i\ge 0,\ \ \sum_i\lambda_i=1,\ \ \sum_i\lambda_i\,\mathbf p_i=\mathbf x</span>:
+        three equations for <span class="tex">n</span> unknowns, so one has to choose. Common
+        choices, <span class="tex">\lambda_i=w_i/\sum_k w_k</span>:</p>
+      <table class="compare">
+        <thead><tr><th></th><th>Weight <span class="tex">w_i</span></th><th>Where it can be used</th></tr></thead>
+        <tbody>
+          <tr><th>Wachspress</th><td><span class="tex">\dfrac{C_i}{A_{i-1}A_i}</span></td>
+            <td>convex polygons; rational</td></tr>
+          <tr><th>Mean value</th><td><span class="tex">\dfrac{\tan\frac{\alpha_{i-1}}{2}+\tan\frac{\alpha_i}{2}}{r_i}</span></td>
+            <td>any polygon; can be negative in non-convex ones</td></tr>
+          <tr><th>Discrete harmonic</th><td><span class="tex">\cot\beta_{i-1}+\cot\gamma_i</span></td>
+            <td>rational; can be negative even in convex polygons</td></tr>
+          <tr><th>Harmonic</th><td><span class="tex">\Delta\lambda_i=0</span></td>
+            <td>any polygon, never negative; no formula</td></tr>
+        </tbody>
+      </table>
     </div>
     <figure class="fig" data-figure="gbc"></figure>
   </div>
 </section>
 
-<section class="slide text" id="wachspress-forms" data-part="0 · Background" data-more="#background-wachspress">
+<section class="slide side dense compact" id="wachspress-forms" data-notes="readout" data-part="0 · Background" data-more="#background-wachspress" style="--text-w: 520px; --fig-zoom: 0.88">
   <h2>The Wachspress coordinates in several forms</h2>
   <div class="slide-body">
-    <table class="compare">
-      <thead><tr><th></th><th>Weight of <span class="tex">\mathbf p_i</span></th><th>Remarks</th></tr></thead>
-      <tbody>
-        <tr><th>Wachspress, 1975</th><td><span class="tex">\lambda_i=k_i\prod_{j\ne i-1,i}l_j\,/\,q</span></td>
-          <td>edge lines <span class="tex">l_j</span>, adjoint <span class="tex">q</span> of degree <span class="tex">n-3</span></td></tr>
-        <tr><th>Areas</th><td><span class="tex">C_i/(A_{i-1}A_i)</span></td>
-          <td>Meyer et al.; only the two neighbours</td></tr>
-        <tr><th>Angles</th><td><span class="tex">(\cot\gamma_{i-1}+\cot\beta_i)/r_i^2</span></td>
-          <td>the two angles at <span class="tex">\mathbf p_i</span></td></tr>
-        <tr><th>Distances</th><td><span class="tex">\det(\mathbf n_{i-1},\mathbf n_i)/(h_{i-1}h_i)</span></td>
-          <td>Warren et al.; any dimension</td></tr>
-        <tr><th>Polar dual</th><td>area of a triangle of the dual polygon</td>
-          <td>Ju et al.; the sum is twice the dual area</td></tr>
-        <tr><th>Without division</th><td><span class="tex">C_i\prod_{j\ne i-1,i}A_j</span></td>
-          <td>valid on the boundary; shows the degrees</td></tr>
-        <tr><th>Canonical forms</th><td>form of the wedge at <span class="tex">\mathbf p_i</span></td>
-          <td>the paper; the sum is the form of the polygon</td></tr>
-      </tbody>
-    </table>
-    <p>All rows give the same <span class="tex">\lambda_i=w_i/\sum_k w_k</span>.</p>
-  </div>
-</section>
-
-<section class="slide side" id="wforms" data-notes="readout" data-part="0 · Background" data-more="#background-wachspress" style="--text-w: 440px; --fig-zoom: 0.9">
-  <h2>The Wachspress weight, drawn in five forms</h2>
-  <div class="slide-body">
     <div class="slide-text">
-      <p>The numbers differ from form to form; the coordinate
-        <span class="tex">\lambda_i</span> does not.</p>
+      <table class="compare">
+        <thead><tr><th></th><th>Weight of <span class="tex">\mathbf p_i</span></th><th>Remarks</th></tr></thead>
+        <tbody>
+          <tr><th>Wachspress, 1975</th><td><span class="tex">\lambda_i=k_i\prod_{j\ne i-1,i}l_j\,/\,q</span></td>
+            <td>edge lines <span class="tex">l_j</span>, adjoint <span class="tex">q</span></td></tr>
+          <tr><th>Areas</th><td><span class="tex">C_i/(A_{i-1}A_i)</span></td>
+            <td>Meyer et al.</td></tr>
+          <tr><th>Angles</th><td><span class="tex">(\cot\gamma_{i-1}+\cot\beta_i)/r_i^2</span></td>
+            <td>angles at <span class="tex">\mathbf p_i</span></td></tr>
+          <tr><th>Distances</th><td><span class="tex">\det(\mathbf n_{i-1},\mathbf n_i)/(h_{i-1}h_i)</span></td>
+            <td>Warren et al.; any dimension</td></tr>
+          <tr><th>Polar dual</th><td>area of a dual triangle</td>
+            <td>Ju et al.</td></tr>
+          <tr><th>Without division</th><td><span class="tex">C_i\prod_{j\ne i-1,i}A_j</span></td>
+            <td>valid on the boundary</td></tr>
+          <tr><th>Canonical forms</th><td>form of the wedge at <span class="tex">\mathbf p_i</span></td>
+            <td>the paper</td></tr>
+        </tbody>
+      </table>
+      <p>All rows give the same <span class="tex">\lambda_i=w_i/\sum_k w_k</span>.</p>
     </div>
     <figure class="fig" data-figure="wforms"></figure>
   </div>
 </section>
 
-<section class="slide text" id="gbc-constructions" data-part="0 · Background" data-more="#background-constructions">
+<section class="slide side dense" id="gbc-constructions" data-part="0 · Background" data-more="#background-constructions" style="--text-w: 470px; --fig-zoom: 0.82">
   <h2>General ways to construct coordinates</h2>
   <div class="slide-body">
-    <ol class="steps">
-      <li><strong>A formula with free parameters</strong> (Floater, Hormann, Kós):
-        <span class="tex">w_i=\dfrac{c_{i+1}A_{i-1}-c_iB_i+c_{i-1}A_i}{A_{i-1}A_i}</span>;
-        <span class="tex">c_i=r_i^{\,p}</span> with <span class="tex">p=0,1,2</span> gives Wachspress,
-        mean value, discrete harmonic.</li>
-      <li><strong>A closed polygon around the point</strong>, edge <span class="tex">i</span>
-        perpendicular to <span class="tex">\mathbf p_i-\mathbf x</span>:
-        <span class="tex">w_i=L_i/r_i</span>. Edge distances <span class="tex">1/r_i,\ 1,\ r_i</span>
-        give the same three.</li>
-      <li><strong>An average over directions</strong>: mean value coordinates, Gordon–Wixom;
-        works for curved boundaries.</li>
-      <li><strong>An equation or an optimisation problem</strong>: harmonic, maximum entropy,
-        local barycentric coordinates.</li>
-    </ol>
-  </div>
-</section>
-
-<section class="slide side" id="constructions" data-notes="bars readout" data-part="0 · Background" data-more="#background-constructions" style="--text-w: 440px; --fig-zoom: 0.9">
-  <h2>Three constructions on one polygon</h2>
-  <div class="slide-body">
     <div class="slide-text">
-      <p>Edge distances <span class="tex">r_i^{\,p-1}</span> are the three-point formula with
-        <span class="tex">c_i=r_i^{\,p}</span>.</p>
+      <ol class="steps">
+        <li><strong>A formula with free parameters</strong> (Floater, Hormann, Kós):
+          <span class="tex">w_i=\dfrac{c_{i+1}A_{i-1}-c_iB_i+c_{i-1}A_i}{A_{i-1}A_i}</span>;
+          <span class="tex">c_i=r_i^{\,p}</span>, <span class="tex">p=0,1,2</span>: Wachspress, mean
+          value, discrete harmonic.</li>
+        <li><strong>A closed polygon around the point</strong>, edge <span class="tex">i</span>
+          perpendicular to <span class="tex">\mathbf p_i-\mathbf x</span> at the distance
+          <span class="tex">c_i/r_i</span>: <span class="tex">w_i=L_i/r_i</span>. The same
+          coordinates as 1.</li>
+        <li><strong>An average over directions</strong>: mean value (rays), Gordon–Wixom
+          (chords); works for curved boundaries.</li>
+        <li><strong>An equation or an optimisation problem</strong>: harmonic, maximum entropy,
+          local barycentric coordinates.</li>
+      </ol>
     </div>
     <figure class="fig" data-figure="constructions"></figure>
   </div>
