@@ -35,6 +35,7 @@ marked "Added illustration".
 | 0e | General constructions *(added background)* | the three-point formula and the polygon around the point, both with the exponent p (Wachspress, mean value, discrete harmonic), averaging over rays, and Gordon–Wixom chords |
 | 1 | Segment | linear interpolation as a ratio of two poles (Shepard form) |
 | 2 | Triangle | area coordinates = ratio-of-poles form |
+| 2b | Wachspress weights *(added illustration)* | a weight with poles on the two edges at its vertex, the sum with poles on the whole boundary, and their ratio |
 | 3 | Canonical function | 3D graph over polygons and regions with curved sides |
 | 4 | Residues | the residue along an edge is the canonical function of the edge |
 | 5 | Coordinates from forms | wedge / whole-shape ratio, and the polar dual polygon |

@@ -288,31 +288,22 @@
   </div>
 </section>
 
-<section class="slide text two" id="polygon" data-part="1 · The pattern" data-more="#polygon">
+<section class="slide side dense" id="polygon" data-notes="readout" data-part="1 · The pattern" data-more="#polygon" style="--text-w: 500px; --fig-zoom: 0.85">
   <h2>Convex polygons: Wachspress coordinates</h2>
   <div class="slide-body">
-    <div>
-      <p>Generalised barycentric coordinates: <span class="tex">\lambda_i(\mathbf x)\ge0</span> with</p>
-      <div class="tex block">\sum_i\lambda_i(\mathbf x)=1,\qquad \sum_i\lambda_i(\mathbf x)\,\mathbf p_i=\mathbf x .</div>
-      <p>Three equations for <span class="tex">n</span> unknowns: unique for a triangle, a
-        choice for <span class="tex">n&gt;3</span>. Wachspress’ rational choice:</p>
+    <div class="slide-text">
+      <p>Generalised barycentric coordinates: <span class="tex">\lambda_i\ge0</span>,
+        <span class="tex">\sum_i\lambda_i=1</span>,
+        <span class="tex">\sum_i\lambda_i\,\mathbf p_i=\mathbf x</span>. Wachspress’ rational
+        choice:</p>
       <div class="tex block">\lambda_i=\frac{w_i}{\sum_k w_k},\qquad w_i(\mathbf x)=\frac{C_i}{A_{i-1}(\mathbf x)\,A_i(\mathbf x)}</div>
-      <p class="small muted"><span class="tex">A_i</span>: area of the triangle
-        <span class="tex">\mathbf x\,\mathbf p_i\,\mathbf p_{i+1}</span> on edge
-        <span class="tex">i</span>; <span class="tex">C_i</span>: area of the corner triangle
-        <span class="tex">\mathbf p_{i-1}\mathbf p_i\,\mathbf p_{i+1}</span>.</p>
+      <p class="pattern"><strong>The common pattern.</strong> A weight has poles on the part of
+        the boundary through its vertex; the sum of the weights has poles on the whole
+        boundary.</p>
+      <p>Open: why these functions, and why does their sum behave so well? Positive
+        geometries answer both.</p>
     </div>
-    <div>
-      <p class="pattern"><strong>The common pattern.</strong> A weight is a function with poles on
-        the part of the boundary through its vertex, divided by the sum of all such functions,
-        which has poles on the whole boundary.</p>
-      <p>Two questions are left open:</p>
-      <ul>
-        <li>Why these particular functions?</li>
-        <li>Why does their sum behave so well?</li>
-      </ul>
-      <p>Positive geometries answer both.</p>
-    </div>
+    <figure class="fig" data-figure="wpoles"></figure>
   </div>
 </section>
 
