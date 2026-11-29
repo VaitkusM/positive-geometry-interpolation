@@ -398,6 +398,40 @@ Deno.test("Section 0: a closed polygon with edges perpendicular to the spokes gi
   }
 });
 
+Deno.test("Section 0: polygon around x = three-point formula (ρ_i = c_i / r_i); rays give mean value coordinates; Gordon–Wixom chords", async () => {
+  const { spokePolygon, threePointGeneral, threePointWeights, directionAverage, meanValue, normalise } =
+    await import("../js/math/barycentric.js");
+  const rand = rng(31);
+  for (let trial = 0; trial < 30; trial++) {
+    const n = 3 + Math.floor(rand() * 5), pts = randomPolygon(n, rand), x = randomInside(pts, rand);
+    const r = pts.map((p) => Math.hypot(p[0] - x[0], p[1] - x[1]));
+    // arbitrary numbers c_i, of either sign
+    const c = pts.map(() => 2 * rand() - 0.5);
+    const poly = spokePolygon(pts, x, c.map((v, i) => v / r[i])).weights, formula = threePointGeneral(pts, x, c);
+    poly.forEach((w, i) => close(2 * w, formula[i], 1e-8, "polygon weight is half the formula"));
+    // the one-parameter family, also for exponents that are not integers
+    const p = 2 * rand();
+    const fam = spokePolygon(pts, x, r.map((v) => v ** (p - 1))).weights, tp = threePointWeights(pts, x, p);
+    fam.forEach((w, i) => close(2 * w, tp[i], 1e-8, "family"));
+    // rays: the average over directions with weight 1/ρ is the mean value coordinates
+    const rays = directionAverage(pts, x, "rays", 48), mv = meanValue(pts, x);
+    rays.forEach((v, i) => close(v, mv[i], 1e-6, "rays"));
+    // chords: positive, sum to one, linear precision; refining the integral does not change them
+    const chords = directionAverage(pts, x, "chords", 48), fine = directionAverage(pts, x, "chords", 192);
+    close(chords.reduce((a, b) => a + b, 0), 1, 1e-10);
+    const back = combine(chords, pts);
+    close(back[0], x[0], 1e-9);
+    close(back[1], x[1], 1e-9);
+    if (Math.min(...chords) <= 0) throw new Error("Gordon–Wixom coordinates must be positive");
+    chords.forEach((v, i) => close(v, fine[i], 1e-6, "chords, refinement"));
+    if (n === 3) chords.forEach((v, i) => close(v, mv[i], 1e-6, "on a triangle all coordinates coincide"));
+  }
+  // on a pentagon the chord coordinates differ from the mean value coordinates
+  const pent = regularPolygon(5).map(([u, v], i) => [u * (1 + 0.1 * i), v]), y = [0.3, -0.2];
+  const d = directionAverage(pent, y, "chords", 96), m = meanValue(pent, y);
+  if (!(Math.max(...d.map((v, i) => Math.abs(v - m[i]))) > 1e-3)) throw new Error("expected different coordinates");
+});
+
 /* ---------------- later developments & 3D ---------------- */
 
 Deno.test("3D: simple polyhedra, Wachspress coordinates and dual volume", async () => {

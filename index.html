@@ -394,6 +394,19 @@
     with several sides before the connection with Wachspress’ work was noticed: by Charrot and
     Gregory for a five-sided patch and by Loop and DeRose for S-patches.</p>
 
+  <figure class="fig" data-figure="wforms">
+    <figcaption><strong>Figure 0d.</strong> <span class="badge alt">Added illustration</span>
+      The Wachspress weight of the selected vertex in five of the forms of the table. Areas:
+      the corner triangle (dashed) and the two triangles over the edges at the vertex.
+      Angles: the two angles at the vertex and the distance to it. Distances: the
+      perpendiculars from <span class="tex">\mathbf x</span> to the two edge lines through the
+      vertex, and their normals. Polar dual: the dual polygon about
+      <span class="tex">\mathbf x</span> with the triangle that belongs to the vertex. Adjoint:
+      the edge lines that do not pass through the vertex, on which the numerator vanishes,
+      and the adjoint curve, on which the denominator vanishes. The numbers differ from form
+      to form, the coordinate does not.</figcaption>
+  </figure>
+
   <h3 id="background-constructions">General ways to construct coordinates</h3>
   <p>There are four general recipes, and each of the coordinates above is an instance of at
     least one of them. Linear precision can be written as
@@ -425,7 +438,11 @@
     Warren the general construction, with the three cases above. The <em>power
     coordinates</em> of Budninskiy, Liu, Tong and Desbrun obtain the polygon from a power
     diagram, in any dimension. Section 5 reads the polygon as a diagram of forces, and
-    Section 8.3 compares the three cases.</p>
+    Section 8.3 compares the three cases. Recipes 1 and 2 are one construction written in two
+    ways: placing edge <span class="tex">i</span> at the distance
+    <span class="tex">c_i/r_i</span> gives exactly half the weight of the formula in recipe 1,
+    so the family <span class="tex">c_i=r_i^{\,p}</span> corresponds to the distances
+    <span class="tex">r_i^{\,p-1}</span>.</p>
   <p><strong>3. An average over directions.</strong> Floater derived the mean value coordinates
     from the fact that the unit vectors in all directions around
     <span class="tex">\mathbf x</span> average to zero: the directions between two
@@ -435,7 +452,10 @@
     <span class="tex">\mathbf x</span> in each direction is averaged with a weight, which is
     one over the distance to the boundary for the mean value interpolant. Gordon and Wixom
     had earlier proposed to average, over all lines through <span class="tex">\mathbf x</span>,
-    the linear interpolation between the two boundary points on the line. Schaefer, Ju and
+    the linear interpolation between the two boundary points on the line. Applied to a polygon,
+    the average over directions with weight one over the distance reproduces the mean value
+    coordinates, and the average of Gordon and Wixom gives a further, different set of
+    coordinates. Schaefer, Ju and
     Warren gave one integral construction for closed curves that contains continuous
     versions of the Wachspress, mean value and discrete harmonic coordinates; the Wachspress
     case is taken up in Section 8.3.</p>
@@ -447,6 +467,19 @@
     coordinates</em> (Zhang and co-authors) minimise a total variation, so that each vertex
     influences only a part of the polygon. Coordinates of this kind have no formula, but
     positivity can be built into the problem.</p>
+  <figure class="fig" data-figure="constructions">
+    <figcaption><strong>Figure 0e.</strong> <span class="badge alt">Added illustration</span>
+      Recipes 1 to 3 on one polygon. <em>Polygon around x:</em> the edges of the inner polygon
+      are perpendicular to the lines from <span class="tex">\mathbf x</span> to the vertices
+      and have the colours of the vertices; the exponent <span class="tex">p</span> moves them
+      from the polar dual (<span class="tex">p=0</span>, Wachspress) through the polygon that
+      touches a circle (<span class="tex">p=1</span>, mean value) to
+      <span class="tex">p=2</span> (discrete harmonic). <em>Rays:</em> every direction carries the
+      data of the boundary point it reaches. <em>Chords:</em> the construction of Gordon and
+      Wixom; each half of a chord has the colour of the data at the far end, as in
+      Figure 0a. Recipe 4 is shown by the harmonic coordinates of Figure 0c.</figcaption>
+  </figure>
+
   <p><em>Green coordinates</em> (Lipman, Levin and Cohen-Or) use the edge normals in addition
     to the vertices and do not interpolate, so they are not barycentric coordinates in the
     sense above. Wachspress and mean value coordinates also exist for polyhedra in space. The

@@ -48,6 +48,8 @@ import { initQuad } from "./figures/quad.js";
 import { initGbc } from "./figures/gbc.js";
 import { initLerp } from "./figures/lerp.js";
 import { initTriShade } from "./figures/trishade.js";
+import { initWForms } from "./figures/wforms.js";
+import { initConstructions } from "./figures/constructions.js";
 
 export const FIGURES = {
   hero: initHero,
@@ -89,6 +91,8 @@ export const FIGURES = {
   gbc: initGbc,
   lerp: initLerp,
   trishade: initTriShade,
+  wforms: initWForms,
+  constructions: initConstructions,
 };
 
 /** Replace the TeX source inside every .tex element by its typeset form. */

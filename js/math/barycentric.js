@@ -262,3 +262,112 @@ export function wachspressGlobalWeights(pts, x) {
     return w;
   });
 }
+
+/* ------------------------------------------------------------------ */
+/*  General constructions (Section 0)                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The closed polygon around x whose edge i lies on the line
+ *     y · u_i = ρ_i,      u_i = (p_i − x) / r_i,
+ * perpendicular to the spoke from x to p_i, for any distances ρ_i.
+ * Its signed edge lengths L_i give weights w_i = L_i / r_i with linear
+ * precision, because the edge vectors of a closed polygon sum to zero.
+ * With ρ_i = c_i / r_i these are half the weights of the three-point formula
+ * (threePointWeights with general c_i); ρ_i = r_i^{p−1} is its one-parameter family.
+ *
+ * @returns {{ v:number[][], lengths:number[], weights:number[] }}
+ *   v[i] is the corner between edge i and edge i+1, relative to x.
+ */
+export function spokePolygon(pts, x, rho) {
+  const n = pts.length;
+  const r = pts.map((p) => Math.hypot(p[0] - x[0], p[1] - x[1]));
+  const u = pts.map((p, i) => [(p[0] - x[0]) / r[i], (p[1] - x[1]) / r[i]]);
+  const v = u.map((a, i) => {
+    const j = (i + 1) % n, b = u[j], d = a[0] * b[1] - a[1] * b[0];
+    return [(rho[i] * b[1] - rho[j] * a[1]) / d, (a[0] * rho[j] - b[0] * rho[i]) / d];
+  });
+  const lengths = u.map((a, i) => {
+    const prev = v[mod(i - 1, n)];
+    return (v[i][0] - prev[0]) * -a[1] + (v[i][1] - prev[1]) * a[0];
+  });
+  return { v, lengths, weights: lengths.map((l, i) => l / r[i]) };
+}
+
+/** The three-point formula with arbitrary numbers c_i (see threePointWeights for c_i = r_i^p). */
+export function threePointGeneral(pts, x, c) {
+  const n = pts.length;
+  const A = pts.map((q, i) => triArea(x, q, pts[(i + 1) % n]));
+  return pts.map((_, i) => {
+    const j = mod(i - 1, n), k = (i + 1) % n;
+    return (c[k] * A[j] - c[i] * triArea(x, pts[j], pts[k]) + c[j] * A[i]) / (A[j] * A[i]);
+  });
+}
+
+/**
+ * Where the ray from x in direction θ leaves a convex polygon:
+ * { rho, edge, s } with the point x + ρ (cos θ, sin θ) = p_edge + s (p_edge+1 − p_edge).
+ */
+export function rayExit(pts, x, theta) {
+  const d = [Math.cos(theta), Math.sin(theta)], n = pts.length;
+  let best = null;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n], e = [b[0] - a[0], b[1] - a[1]];
+    const den = d[0] * e[1] - d[1] * e[0];
+    if (Math.abs(den) < 1e-14) continue;
+    const rho = ((a[0] - x[0]) * e[1] - (a[1] - x[1]) * e[0]) / den;
+    const s = ((a[0] - x[0]) * d[1] - (a[1] - x[1]) * d[0]) / den;
+    if (rho > 0 && s >= -1e-9 && s <= 1 + 1e-9 && (!best || rho < best.rho)) best = { rho, edge: i, s: Math.max(0, Math.min(1, s)) };
+  }
+  return best;
+}
+
+/**
+ * Coordinates of x in a convex polygon obtained by averaging over directions.
+ * The data on the boundary are the piecewise linear "hats" of the vertices.
+ *
+ *   kind "rays"    every direction θ in [0, 2π) sees one boundary point at the
+ *                  distance ρ(θ); its data are averaged with the weight 1/ρ(θ).
+ *                  The result is the mean value coordinates.
+ *   kind "chords"  (Gordon and Wixom) every line through x, θ in [0, π), meets
+ *                  the boundary in two points at the distances ρ and ρ̃; the
+ *                  data are interpolated linearly along the chord,
+ *                  (ρ̃ f(p) + ρ f(p̃)) / (ρ + ρ̃), and averaged over θ.
+ *
+ * The integrals are computed by Simpson's rule on each interval of directions
+ * between two consecutive vertex directions (for chords: vertex directions
+ * modulo π), where the integrand is smooth.
+ */
+export function directionAverage(pts, x, kind = "rays", steps = 24) {
+  const n = pts.length, period = kind === "rays" ? 2 * Math.PI : Math.PI;
+  const breaks = pts.map((p) => {
+    const t = Math.atan2(p[1] - x[1], p[0] - x[0]);
+    return ((t % period) + period) % period;
+  }).sort((a, b) => a - b);
+  const sum = new Array(n).fill(0);
+  let total = 0;
+  const add = (theta, weight) => {
+    const hit = rayExit(pts, x, theta);
+    if (kind === "rays") {
+      const w = weight / hit.rho;
+      sum[hit.edge] += w * (1 - hit.s);
+      sum[(hit.edge + 1) % n] += w * hit.s;
+      total += w;
+    } else {
+      const back = rayExit(pts, x, theta + Math.PI), len = hit.rho + back.rho;
+      sum[hit.edge] += weight * (back.rho / len) * (1 - hit.s);
+      sum[(hit.edge + 1) % n] += weight * (back.rho / len) * hit.s;
+      sum[back.edge] += weight * (hit.rho / len) * (1 - back.s);
+      sum[(back.edge + 1) % n] += weight * (hit.rho / len) * back.s;
+      total += weight;
+    }
+  };
+  for (let k = 0; k < breaks.length; k++) {
+    const a = breaks[k], b = k + 1 < breaks.length ? breaks[k + 1] : breaks[0] + period;
+    if (b - a < 1e-12) continue;
+    // Simpson's rule; the end points are moved a hair inwards so that each ray hits the intended edge
+    const eps = 1e-9 * (b - a), lo = a + eps, h = (b - a - 2 * eps) / steps;
+    for (let m = 0; m <= steps; m++) add(lo + m * h, (m === 0 || m === steps ? 1 : m % 2 ? 4 : 2) * h / 3);
+  }
+  return sum.map((v) => v / total);
+}
