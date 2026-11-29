@@ -98,6 +98,101 @@
   </div>
 </section>
 
+<!-- ============================ background ============================ -->
+<section class="slide divider" id="part-background" data-part="0 · Background" data-more="#background" data-title="Background">
+  <p class="kicker">Background</p>
+  <h2>Interpolation with barycentric coordinates</h2>
+  <p>What it is used for, the classical formulas as they are usually written, and the common
+    generalised barycentric coordinates. Not part of the 2019 paper.</p>
+</section>
+
+<section class="slide text two" id="uses" data-part="0 · Background" data-more="#background">
+  <h2>What interpolation is used for</h2>
+  <div class="slide-body">
+    <div>
+      <p>Data are known at a few points and are extended by a weighted average:</p>
+      <div class="tex block">f(\mathbf x)=\sum_i\lambda_i(\mathbf x)\,f_i</div>
+      <p>The weights depend on the position, not on the data. The data can be numbers,
+        colours, points or vectors.</p>
+      <p><strong>The question:</strong> how to choose the weight functions
+        <span class="tex">\lambda_i</span>.</p>
+    </div>
+    <ul>
+      <li><strong>Triangles:</strong> colours and normals in rendering; linear finite
+        elements.</li>
+      <li><strong>Polygonal elements</strong> in simulation (Wachspress’ original aim).</li>
+      <li><strong>Mesh parameterisation:</strong> each vertex as an average of its
+        neighbours.</li>
+      <li><strong>Cage deformation:</strong> a point moves to
+        <span class="tex">\sum_i\lambda_i\,\mathbf p_i'</span> when the cage vertices move.</li>
+      <li><strong>Image editing:</strong> spreading boundary differences into a pasted
+        region.</li>
+      <li><strong>Multi-sided surface patches.</strong></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide text two" id="standard" data-part="0 · Background" data-more="#background">
+  <h2>Segment and triangle, as usually written</h2>
+  <div class="slide-body">
+    <div>
+      <p><strong>Segment: linear interpolation</strong></p>
+      <div class="tex block">f(x)=(1-t)\,f(a)+t\,f(b),\qquad t=\frac{x-a}{b-a}</div>
+      <p>The weights <span class="tex">1-t</span> and <span class="tex">t</span> are the only ones
+        with <span class="tex">\lambda_a+\lambda_b=1</span> and
+        <span class="tex">\lambda_a a+\lambda_b b=x</span>.</p>
+    </div>
+    <div>
+      <p><strong>Triangle: barycentric coordinates</strong> (Möbius, 1827)</p>
+      <div class="tex block">\mathbf x=\sum_{i=0}^{2}\lambda_i\,\mathbf p_i,\qquad \sum_{i=0}^{2}\lambda_i=1,\qquad \lambda_i=\frac{A_i}{A}</div>
+      <ul>
+        <li>linear in <span class="tex">\mathbf x</span>; one at
+          <span class="tex">\mathbf p_i</span>, zero at the other corners;</li>
+        <li>positive inside;</li>
+        <li>linear interpolation along each side.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide text" id="gbc-kinds" data-part="0 · Background" data-more="#background">
+  <h2>Polygons: generalised barycentric coordinates</h2>
+  <div class="slide-body">
+    <p><span class="tex">\lambda_i\ge 0,\quad \sum_i\lambda_i=1,\quad \sum_i\lambda_i\,\mathbf p_i=\mathbf x</span>:
+      three equations for <span class="tex">n</span> unknowns, so one has to choose. The common
+      choices are <span class="tex">\lambda_i=w_i/\sum_k w_k</span> with</p>
+    <table class="compare">
+      <thead><tr><th></th><th>Weight <span class="tex">w_i</span></th><th>Where it can be used</th></tr></thead>
+      <tbody>
+        <tr><th>Wachspress</th><td><span class="tex">C_i/(A_{i-1}A_i)</span></td>
+          <td>convex polygons; rational</td></tr>
+        <tr><th>Mean value</th><td><span class="tex">\big(\tan\frac{\alpha_{i-1}}{2}+\tan\frac{\alpha_i}{2}\big)/r_i</span></td>
+          <td>any polygon, but can be negative in non-convex ones; not rational</td></tr>
+        <tr><th>Discrete harmonic</th><td><span class="tex">\cot\beta_{i-1}+\cot\gamma_i</span></td>
+          <td>rational; can be negative even in convex polygons</td></tr>
+        <tr><th>Harmonic</th><td><span class="tex">\Delta\lambda_i=0</span>, no formula</td>
+          <td>any polygon, never negative; computed numerically</td></tr>
+      </tbody>
+    </table>
+    <p>The first three are the cases <span class="tex">p=0,1,2</span> of one family (Floater,
+      Hormann, Kós). Others: maximum entropy, local barycentric, Green coordinates.</p>
+  </div>
+</section>
+
+<section class="slide side" id="gbc-compare" data-notes="readout" data-part="0 · Background" data-more="#background" style="--text-w: 480px; --fig-zoom: 0.9">
+  <h2>Four kinds of coordinates on one polygon</h2>
+  <div class="slide-body">
+    <div class="slide-text">
+      <ul>
+        <li>Convex polygon: the four kinds differ moderately.</li>
+        <li>Non-convex polygon: Wachspress and discrete harmonic break down, mean value turns
+          slightly negative, harmonic stays between 0 and 1.</li>
+      </ul>
+    </div>
+    <figure class="fig" data-figure="gbc"></figure>
+  </div>
+</section>
+
 <!-- ============================ part 1 ============================ -->
 <section class="slide divider" id="part-pattern" data-part="1 · The pattern" data-more="#segment" data-title="Part 1 · The pattern">
   <p class="kicker">Part 1</p>

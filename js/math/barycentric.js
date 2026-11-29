@@ -181,3 +181,66 @@ export function forcePolygon(pts, x, kind = "wachspress") {
   }
   return { v, weights, apex, spread };
 }
+
+/* ------------------------------------------------------------------ */
+/*  The common coordinates in their usual forms (Section 0)            */
+/* ------------------------------------------------------------------ */
+
+/** Normalise weights to coordinates: λ_i = w_i / Σ_k w_k. */
+export function normalise(w) {
+  let sum = 0;
+  for (const v of w) sum += v;
+  return w.map((v) => v / sum);
+}
+
+/** Cotangent of the angle at `apex` from the direction to a to the direction to b (counter-clockwise). */
+function cotAt(apex, a, b) {
+  const u = [a[0] - apex[0], a[1] - apex[1]], v = [b[0] - apex[0], b[1] - apex[1]];
+  return (u[0] * v[0] + u[1] * v[1]) / (u[0] * v[1] - u[1] * v[0]);
+}
+
+/**
+ * Wachspress weights in the local form of Meyer, Barr, Lee and Desbrun (2002):
+ *     w_i = ( cot γ_{i−1} + cot β_i ) / |p_i − x|²,
+ * with γ_{i−1} and β_i the two angles AT THE VERTEX p_i between the spoke
+ * p_i x and the edges to p_{i−1} and to p_{i+1}.
+ * Equal to half the weight C_i / (A_{i−1} A_i) of the area formula.
+ */
+export function wachspressCotWeights(pts, x) {
+  const n = pts.length;
+  return pts.map((p, i) => {
+    const r2 = (p[0] - x[0]) ** 2 + (p[1] - x[1]) ** 2;
+    return (cotAt(p, x, pts[mod(i - 1, n)]) + cotAt(p, pts[(i + 1) % n], x)) / r2;
+  });
+}
+
+/**
+ * Discrete harmonic weights (the "cotangent weights" of Pinkall and Polthier):
+ *     w_i = cot β_{i−1} + cot γ_i,
+ * with β_{i−1} the angle at p_{i−1} and γ_i the angle at p_{i+1}, both
+ * OPPOSITE the spoke x p_i in the two triangles that share it.
+ * Unlike the other weights they can be negative inside a convex polygon.
+ */
+export function discreteHarmonicWeights(pts, x) {
+  const n = pts.length;
+  return pts.map((p, i) =>
+    cotAt(pts[mod(i - 1, n)], p, x) + cotAt(pts[(i + 1) % n], x, p));
+}
+
+/**
+ * The three-point family of Floater, Hormann and Kós (2006):
+ *     w_i = ( r_{i+1}^p A_{i−1} − r_i^p B_i + r_{i−1}^p A_i ) / ( A_{i−1} A_i ),
+ * r_i = |p_i − x|,  A_i = area(x, p_i, p_{i+1}),  B_i = area(x, p_{i−1}, p_{i+1}).
+ * p = 0: Wachspress, p = 1: mean value, p = 2: discrete harmonic coordinates
+ * (the weights are C_i / (A_{i−1} A_i), twice the mean value weights and twice
+ * the cotangent weights, respectively).
+ */
+export function threePointWeights(pts, x, p) {
+  const n = pts.length;
+  const c = pts.map((q) => Math.hypot(q[0] - x[0], q[1] - x[1]) ** p);
+  const A = pts.map((q, i) => triArea(x, q, pts[(i + 1) % n]));
+  return pts.map((_, i) => {
+    const j = mod(i - 1, n), k = (i + 1) % n;
+    return (c[k] * A[j] - c[i] * triArea(x, pts[j], pts[k]) + c[j] * A[i]) / (A[j] * A[i]);
+  });
+}

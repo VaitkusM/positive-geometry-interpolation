@@ -169,3 +169,6 @@ body.print .deck-bar, body.print .overview { display: none; }
   body.print .slide { border-bottom: none; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* a figure whose read-outs were all moved into the text column (data-notes): its stage takes the full width */
+.deck .fig-split:has(> .fig-side:empty) { grid-template-columns: minmax(0, 1fr); }

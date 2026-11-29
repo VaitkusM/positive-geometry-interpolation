@@ -65,7 +65,7 @@
     <em>Positive geometries</em>, a notion from theoretical physics, say where these functions
     come from and why the recipe works. All figures on this page are interactive.
   </p>
-  <p class="lead small">Sections 1–7 follow the 2019 paper. Material marked
+  <p class="lead small">Section 0 is added background; Sections 1–7 follow the 2019 paper. Material marked
     <span class="badge">Later development</span> reports results published since then, and
     <span class="badge alt">Added illustration</span> and <span class="badge alt">Added remark</span>
     mark figures and explanations that go beyond the paper’s own.</p>
@@ -74,6 +74,7 @@
 <nav class="toc" aria-label="Sections">
   <button type="button" class="contents-toggle" id="contents-toggle" aria-expanded="false" aria-controls="contents" hidden>Contents</button>
   <a href="#map">Map</a>
+  <a href="#background">0 Background</a>
   <a href="#segment">1 Segment</a>
   <a href="#triangle">2 Triangle</a>
   <a href="#polygon">3 Polygons</a>
@@ -95,13 +96,16 @@
       Section 4, where the grey “background” boxes introduce the few notions needed about
       differential forms and residues.</p>
     <p><strong>For readers from pure mathematics or physics.</strong> You may know forms, residues
-      and perhaps the amplituhedron. Sections 1–3 explain what interpolation people want from
-      “barycentric coordinates”; Section 5 shows that canonical forms provide it.</p>
+      and perhaps the amplituhedron. Section 0 says what barycentric coordinates are used for
+      and which kinds are common; Sections 1–3 explain what interpolation people want from
+      them; Section 5 shows that canonical forms provide it.</p>
   </div>
 
   <h3>The argument in five steps</h3>
   <ol class="steps">
-    <li><strong>Sections 1–3</strong> rewrite the classical formulas so that each weight reads
+    <li><strong>Section 0</strong> is background and can be skipped: the classical formulas in
+      their usual form, and the common generalised barycentric coordinates.
+      <strong>Sections 1–3</strong> rewrite the classical formulas so that each weight reads
       “a function that is infinite near its own vertex, divided by a function that is infinite
       on the whole boundary”.</li>
     <li><strong>Section 4</strong> identifies the denominator: it is the <em>canonical
@@ -139,11 +143,207 @@
 </section>
 
 <!-- ================================================================== -->
+<section id="background">
+  <h2><span class="num">0</span> Background: interpolation with barycentric coordinates <span class="badge alt">Added background</span></h2>
+  <p class="gist"><strong>In short:</strong> this section is not part of the 2019 paper. It says
+    what interpolation over segments, triangles and polygons is used for, recalls the classical
+    formulas in the form in which they are usually written, and lists the generalised
+    barycentric coordinates in common use. Readers who know this material can go on to
+    Section 1.</p>
+
+  <h3>What interpolation is used for</h3>
+  <p>In geometric modelling, computer graphics and numerical simulation, data are often known
+    only at a few points: the colour at the corners of a triangle, the temperature at the nodes
+    of a mesh, the new positions of the control points of a shape that is being deformed.
+    Interpolation extends such data to the points in between. The simplest way to do this is a
+    weighted average,</p>
+  <div class="tex block">f(\mathbf x)=\sum_i\lambda_i(\mathbf x)\,f_i ,</div>
+  <p>with weights <span class="tex">\lambda_i(\mathbf x)</span> that depend on the position
+    <span class="tex">\mathbf x</span> but not on the data <span class="tex">f_i</span>. The data
+    can be numbers, colours, points or vectors; the weights are the same in every case. The
+    question is how to choose the weight functions. Some places where this choice matters:</p>
+  <ul>
+    <li><strong>Triangles in rendering and simulation.</strong> Colours, normals or texture
+      coordinates given at the corners of a triangle are spread over its interior, and the
+      linear finite element on a triangle is the same construction.</li>
+    <li><strong>Polygonal and polyhedral elements.</strong> Wachspress constructed his
+      coordinates as finite element basis functions on convex polygons; polygonal finite
+      elements are in use today (Sukumar and Tabarraei).</li>
+    <li><strong>Parameterising a triangle mesh.</strong> Every inner vertex of the flattened
+      mesh is written as a weighted average of its neighbours, which form a polygon around it.
+      Floater introduced the mean value coordinates for this purpose; the cotangent weights of
+      Pinkall and Polthier and of Eck and co-authors are used in the same way.</li>
+    <li><strong>Deforming a shape with a cage.</strong> A detailed shape is enclosed in a coarse
+      polygon or polyhedron, the cage. Every point of the shape stores its coordinates
+      <span class="tex">\lambda_i</span> with respect to the cage vertices
+      <span class="tex">\mathbf p_i</span>; when the cage vertices are moved to
+      <span class="tex">\mathbf p_i'</span>, the point moves to
+      <span class="tex">\sum_i\lambda_i\,\mathbf p_i'</span> (Ju, Schaefer and Warren with mean
+      value coordinates; Joshi and co-authors with harmonic coordinates).</li>
+    <li><strong>Image editing.</strong> Farbman and co-authors paste one image into another by
+      spreading the colour differences along the boundary of the pasted region into its
+      interior with mean value coordinates.</li>
+    <li><strong>Surface patches with more than four sides.</strong> The S-patches of Loop and
+      DeRose are defined over a regular polygon and use barycentric coordinates of that
+      polygon as their parameters.</li>
+  </ul>
+
+  <h3>A segment: linear interpolation</h3>
+  <p>Given the values <span class="tex">f(a)</span> and <span class="tex">f(b)</span> at the ends
+    of a segment <span class="tex">[a,b]</span>, linear interpolation is usually written with a
+    parameter <span class="tex">t</span> that runs from 0 at <span class="tex">a</span> to 1 at
+    <span class="tex">b</span>:</p>
+  <div class="tex block">f(x)=(1-t)\,f(a)+t\,f(b),\qquad t=\frac{x-a}{b-a}.</div>
+  <p>The two weights <span class="tex">\lambda_a=1-t</span> and <span class="tex">\lambda_b=t</span>
+    are non-negative on the segment and sum to one. They are the only two numbers with
+    <span class="tex">\lambda_a+\lambda_b=1</span> and
+    <span class="tex">\lambda_a\,a+\lambda_b\,b=x</span>: the point <span class="tex">x</span> is
+    the average of the end points with these weights. Section 1 starts from this formula.</p>
+
+  <h3>A triangle: barycentric coordinates</h3>
+  <p>For a triangle with corners <span class="tex">\mathbf p_0,\mathbf p_1,\mathbf p_2</span>
+    (not on one line), every point <span class="tex">\mathbf x</span> of the plane can be
+    written in exactly one way as</p>
+  <div class="tex block">\mathbf x=\lambda_0\,\mathbf p_0+\lambda_1\,\mathbf p_1+\lambda_2\,\mathbf p_2
+    \qquad\text{with}\qquad \lambda_0+\lambda_1+\lambda_2=1 .</div>
+  <p>The numbers <span class="tex">\lambda_i</span> are the <em>barycentric coordinates</em> of
+    <span class="tex">\mathbf x</span>, introduced by Möbius in 1827:
+    <span class="tex">\mathbf x</span> is the centre of gravity of masses
+    <span class="tex">\lambda_i</span> placed at the corners. Solving the three linear equations
+    gives ratios of areas,</p>
+  <div class="tex block">\lambda_i(\mathbf x)=\frac{A_i(\mathbf x)}{A},</div>
+  <p>where <span class="tex">A</span> is the area of the triangle and
+    <span class="tex">A_i</span> the area of the triangle spanned by
+    <span class="tex">\mathbf x</span> and the side opposite to
+    <span class="tex">\mathbf p_i</span>. The interpolant
+    <span class="tex">f(\mathbf x)=\sum_i\lambda_i(\mathbf x)\,f(\mathbf p_i)</span> is the one
+    linear function that takes the given values at the three corners. Four properties are
+    used again and again:</p>
+  <ul>
+    <li>each <span class="tex">\lambda_i</span> is a linear function of
+      <span class="tex">\mathbf x</span>;</li>
+    <li><span class="tex">\lambda_i</span> is one at <span class="tex">\mathbf p_i</span> and zero
+      at the other two corners, so the data are reproduced;</li>
+    <li>all three are positive inside the triangle, so the interpolated value lies between the
+      smallest and the largest data value;</li>
+    <li>on a side of the triangle the coordinate of the opposite corner is zero, and the other
+      two are the linear interpolation weights of that side. Two triangles with a common side
+      therefore give the same values along it.</li>
+  </ul>
+  <p>Section 2 starts from the area formula.</p>
+
+  <h3>Polygons: generalised barycentric coordinates</h3>
+  <p>For a polygon with vertices <span class="tex">\mathbf p_0,\dots,\mathbf p_{n-1}</span>,
+    <em>generalised barycentric coordinates</em> are functions
+    <span class="tex">\lambda_i(\mathbf x)\ge 0</span> with</p>
+  <div class="tex block">\sum_i\lambda_i(\mathbf x)=1\quad\text{(partition of unity)},\qquad
+    \sum_i\lambda_i(\mathbf x)\,\mathbf p_i=\mathbf x\quad\text{(linear precision)}.</div>
+  <p>The first condition says that the weights are those of an average, so constant data are
+    reproduced. The second says that the average of the vertices, taken with these weights, is
+    the point <span class="tex">\mathbf x</span> itself; it follows that every linear function is
+    reproduced exactly. On a convex polygon the three conditions already imply the behaviour
+    known from the triangle (Floater, Hormann and Kós): <span class="tex">\lambda_i</span> is one
+    at <span class="tex">\mathbf p_i</span> and zero at the other vertices, and along every edge
+    the coordinates reduce to linear interpolation between its two end points.</p>
+  <p>The two conditions are three linear equations for <span class="tex">n</span> unknowns. For a
+    triangle they have one solution. For <span class="tex">n&gt;3</span> there are many, and one
+    has to choose. The choices in common use are all of the form</p>
+  <div class="tex block">\lambda_i(\mathbf x)=\frac{w_i(\mathbf x)}{\sum_k w_k(\mathbf x)}</div>
+  <p>and differ in the weights <span class="tex">w_i</span>. To state them, write
+    <span class="tex">r_i=|\mathbf p_i-\mathbf x|</span> for the distance from
+    <span class="tex">\mathbf x</span> to the vertex <span class="tex">\mathbf p_i</span>, and look
+    at the triangle <span class="tex">\mathbf x\,\mathbf p_i\,\mathbf p_{i+1}</span> over edge
+    <span class="tex">i</span>: <span class="tex">A_i</span> is its area,
+    <span class="tex">\alpha_i</span> its angle at <span class="tex">\mathbf x</span>,
+    <span class="tex">\beta_i</span> its angle at <span class="tex">\mathbf p_i</span> and
+    <span class="tex">\gamma_i</span> its angle at <span class="tex">\mathbf p_{i+1}</span>.
+    Finally <span class="tex">C_i</span> is the area of the corner triangle
+    <span class="tex">\mathbf p_{i-1}\mathbf p_i\,\mathbf p_{i+1}</span>. Indices are taken modulo
+    <span class="tex">n</span>. Figure 0 marks the quantities that belong to one vertex.</p>
+  <table class="compare">
+    <thead>
+      <tr><th></th><th>Weight <span class="tex">w_i</span></th><th>Where it can be used</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Wachspress<br>(1975)</th>
+        <td><span class="tex">\dfrac{C_i}{A_{i-1}\,A_i}</span></td>
+        <td>Convex polygons, where the coordinates are positive. They are rational functions
+          of <span class="tex">\mathbf x</span>. In a non-convex polygon the weights have poles
+          inside.</td></tr>
+      <tr><th>Mean value<br>(Floater, 2003)</th>
+        <td><span class="tex">\dfrac{\tan(\alpha_{i-1}/2)+\tan(\alpha_i/2)}{r_i}</span></td>
+        <td>Positive in convex polygons. With signed angles the formula is defined in every
+          polygon without self-intersections (Hormann and Floater), but in a non-convex one
+          some coordinates can be negative. Not rational.</td></tr>
+      <tr><th>Discrete harmonic<br>(“cotangent weights”)</th>
+        <td><span class="tex">\cot\beta_{i-1}+\cot\gamma_i</span></td>
+        <td>Rational, but they can be negative even in a convex polygon. They are positive
+          throughout a convex polygon only if its vertices lie on a circle, and then they
+          equal the Wachspress coordinates.</td></tr>
+      <tr><th>Harmonic</th>
+        <td>no formula: <span class="tex">\lambda_i</span> solves Laplace’s equation
+          <span class="tex">\Delta\lambda_i=0</span> in the polygon, with the boundary values
+          described below</td>
+        <td>Every polygon without self-intersections; the coordinates are never negative.
+          They have to be computed numerically.</td></tr>
+    </tbody>
+  </table>
+  <p>In the last row the boundary values are those that the other coordinates have on a convex
+    polygon: one at <span class="tex">\mathbf p_i</span>, zero at the other vertices, linear along
+    the edges. The solution of Laplace’s equation with these values lies between zero and
+    one by the maximum principle. Joshi and co-authors introduced these coordinates to
+    character animation for this reason: with a cage that is far from convex, a negative
+    coordinate makes a point of the shape move in the direction opposite to that of the
+    cage vertex.</p>
+
+  <figure class="fig" data-figure="gbc">
+    <figcaption><strong>Figure 0.</strong> <span class="badge alt">Added illustration</span>
+      Four kinds of generalised barycentric coordinates on the same polygon. The polygon is
+      shaded by the coordinate of the selected vertex; the table gives all coordinates of the
+      point <span class="tex">\mathbf x</span>. On the convex polygon the four kinds differ only
+      moderately, and a discrete harmonic coordinate is slightly negative in parts of the polygon. On the non-convex polygon the
+      formulas of Wachspress and of the discrete harmonic coordinates break down, mean value
+      coordinates are slightly negative in part of the polygon, and the harmonic coordinates
+      stay between zero and one.</figcaption>
+  </figure>
+
+  <p><strong>One family.</strong> Floater, Hormann and Kós observed that the first three rows
+    are the cases <span class="tex">p=0,1,2</span> of one formula. With
+    <span class="tex">B_i</span> the signed area of the triangle
+    <span class="tex">\mathbf x\,\mathbf p_{i-1}\mathbf p_{i+1}</span>,</p>
+  <div class="tex block">w_i=\frac{r_{i+1}^{\,p}\,A_{i-1}-r_i^{\,p}\,B_i+r_{i-1}^{\,p}\,A_i}{A_{i-1}\,A_i} .</div>
+  <p>For <span class="tex">p=0</span> the numerator is
+    <span class="tex">A_{i-1}+A_i-B_i=C_i</span>, which is the Wachspress weight; for
+    <span class="tex">p=1</span> and <span class="tex">p=2</span> the formula gives twice the mean
+    value weight and twice the discrete harmonic weight of the table. Wachspress and mean
+    value coordinates are the only members of the family that are positive in every convex
+    polygon.</p>
+  <p><strong>Further kinds.</strong> <em>Maximum entropy coordinates</em> (Sukumar; Hormann and
+    Sukumar) are positive and are found by solving a small optimisation problem at every point;
+    they appear again in <a href="#later-tropical">Section 8.2</a>. <em>Local barycentric
+    coordinates</em> (Zhang and co-authors) are computed numerically so that each vertex
+    influences only a part of the polygon. <em>Green coordinates</em> (Lipman, Levin and
+    Cohen-Or) use the edge normals in addition to the vertices and do not interpolate, so they
+    are not barycentric coordinates in the sense above. Wachspress and mean value coordinates
+    also exist for polyhedra in space. The survey of Floater and the book edited by Hormann and
+    Sukumar treat all of these.</p>
+
+  <p class="pattern"><strong>Where this page goes from here.</strong> All coordinates in the
+    table are a weight divided by the sum of the weights. Sections 1–3 rewrite the segment,
+    the triangle and the Wachspress formulas so that the poles of the weights show, and
+    Sections 4–6 explain the weights and their sum by positive geometries. This works for the
+    Wachspress coordinates because they are rational. Mean value coordinates are one of the
+    paper’s open problems (Section 7); Section 8.3 compares them, and the discrete harmonic
+    coordinates, with Wachspress’ in one picture.</p>
+</section>
+
+<!-- ================================================================== -->
 <section id="segment">
   <h2><span class="num">1</span> Interpolation on a segment, written with poles</h2>
 
   <p>Given values <span class="tex">f(a)</span> and <span class="tex">f(b)</span> at the two ends of a
-    segment, linear interpolation fills in the values in between:</p>
+    segment, linear interpolation fills in the values in between. Written without the
+    parameter <span class="tex">t</span> of Section 0, it reads</p>
   <div class="tex block">f(x)=\underbrace{\frac{b-x}{b-a}}_{\lambda_a(x)}\,f(a)+\underbrace{\frac{x-a}{b-a}}_{\lambda_b(x)}\,f(b).</div>
   <p>The weights <span class="tex">\lambda_a,\lambda_b</span> are the <em>barycentric coordinates</em> of
     <span class="tex">x</span>. They are positive inside the segment and sum to one, and at the end
@@ -218,7 +418,7 @@
   <h2><span class="num">3</span> Convex polygons: Wachspress coordinates</h2>
 
   <p>For a convex polygon with vertices <span class="tex">\mathbf p_0,\dots,\mathbf p_{n-1}</span> one
-    wants <em>generalised barycentric coordinates</em>: functions
+    wants <em>generalised barycentric coordinates</em> as in Section 0: functions
     <span class="tex">\lambda_i(\mathbf x)\ge 0</span> with</p>
   <div class="tex block">\sum_i\lambda_i(\mathbf x)=1\quad\text{(partition of unity)},\qquad
     \sum_i\lambda_i(\mathbf x)\,\mathbf p_i=\mathbf x\quad\text{(linear precision)}.</div>
@@ -229,7 +429,8 @@
     <span class="tex">n</span> unknowns. For a triangle they have one solution, the area
     coordinates of Section 2. For <span class="tex">n&gt;3</span> there are many, and one has to
     choose.</p>
-  <p>Wachspress found the simplest rational choice. The notation changes slightly from
+  <p>Wachspress found the simplest rational choice; the other common choices are listed in
+    Section 0. The notation changes slightly from
     Section 2: <span class="tex">A_i</span> is now the area of the triangle
     <span class="tex">\mathbf x\,\mathbf p_i\,\mathbf p_{i+1}</span> on <em>edge</em>
     <span class="tex">i</span>, and <span class="tex">C_i</span> is the area of the corner triangle
@@ -2461,8 +2662,39 @@
     <li>J. Warren. Barycentric coordinates for convex polytopes. <em>Advances in Computational
       Mathematics</em> 6(1):97–108, 1996.</li>
   </ol>
-  <p><strong>Further sources (added remarks in Section 5, and Section 8)</strong></p>
+  <p><strong>Background (Section 0)</strong></p>
   <ol class="refs" start="9">
+    <li>A. F. Möbius. <em>Der barycentrische Calcul</em>. J. A. Barth, Leipzig, 1827.</li>
+    <li>E. L. Wachspress. <em>A Rational Finite Element Basis</em>. Academic Press, 1975.</li>
+    <li>M. Meyer, A. Barr, H. Lee, M. Desbrun. Generalized barycentric coordinates on irregular
+      polygons. <em>Journal of Graphics Tools</em> 7(1):13–22, 2002.</li>
+    <li>M. S. Floater. Mean value coordinates. <em>Computer Aided Geometric Design</em>
+      20(1):19–27, 2003.</li>
+    <li>K. Hormann, M. S. Floater. Mean value coordinates for arbitrary planar polygons.
+      <em>ACM Transactions on Graphics</em> 25(4):1424–1441, 2006.</li>
+    <li>U. Pinkall, K. Polthier. Computing discrete minimal surfaces and their conjugates.
+      <em>Experimental Mathematics</em> 2(1):15–36, 1993.</li>
+    <li>M. Eck, T. DeRose, T. Duchamp, H. Hoppe, M. Lounsbery, W. Stuetzle. Multiresolution
+      analysis of arbitrary meshes. <em>Proceedings of SIGGRAPH ’95</em>, 173–182, 1995.</li>
+    <li>P. Joshi, M. Meyer, T. DeRose, B. Green, T. Sanocki. Harmonic coordinates for character
+      articulation. <em>ACM Transactions on Graphics</em> 26(3), article 71, 2007.</li>
+    <li>T. Ju, S. Schaefer, J. Warren. Mean value coordinates for closed triangular meshes.
+      <em>ACM Transactions on Graphics</em> 24(3):561–566, 2005.</li>
+    <li>Y. Lipman, D. Levin, D. Cohen-Or. Green coordinates. <em>ACM Transactions on
+      Graphics</em> 27(3), article 78, 2008.</li>
+    <li>J. Zhang, B. Deng, Z. Liu, G. Patanè, S. Bouaziz, K. Hormann, L. Liu. Local barycentric
+      coordinates. <em>ACM Transactions on Graphics</em> 33(6), article 188, 2014.</li>
+    <li>N. Sukumar, A. Tabarraei. Conforming polygonal finite elements. <em>International
+      Journal for Numerical Methods in Engineering</em> 61(12):2045–2066, 2004.</li>
+    <li>C. T. Loop, T. D. DeRose. A multisided generalization of Bézier surfaces. <em>ACM
+      Transactions on Graphics</em> 8(3):204–234, 1989.</li>
+    <li>Z. Farbman, G. Hoffer, Y. Lipman, D. Cohen-Or, D. Lischinski. Coordinates for instant
+      image cloning. <em>ACM Transactions on Graphics</em> 28(3), article 67, 2009.</li>
+    <li>K. Hormann, N. Sukumar (eds.). <em>Generalized Barycentric Coordinates in Computer
+      Graphics and Computational Mechanics</em>. CRC Press, 2017.</li>
+  </ol>
+  <p><strong>Further sources (added remarks in Section 5, and Section 8)</strong></p>
+  <ol class="refs" start="24">
     <li>K. Kohn, R. Piene, K. Ranestad, F. Rydell, B. Shapiro, R. Sinn, M.-Ş. Sorea, S. Telen.
       Adjoints and canonical forms of polypols. <em>Documenta Mathematica</em> 30:275–346, 2025.
       <a href="https://arxiv.org/abs/2108.11747">arXiv:2108.11747</a></li>

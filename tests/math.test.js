@@ -239,6 +239,106 @@ Deno.test("default polygons of the figures are strictly convex", async () => {
   }
 });
 
+/* ---------------- Section 0: the common coordinates in their usual forms ---------------- */
+
+Deno.test("Section 0: usual formulas for Wachspress, mean value and discrete harmonic coordinates; the three-point family", async () => {
+  const { wachspressCotWeights, discreteHarmonicWeights, threePointWeights, meanValueWeights, meanValue, normalise } =
+    await import("../js/math/barycentric.js");
+  const { triArea } = await import("../js/math/polygon.js");
+  const rand = rng(2024);
+  for (let n = 3; n <= 8; n++) {
+    for (let trial = 0; trial < 20; trial++) {
+      const pts = randomPolygon(n, rand), x = randomInside(pts, rand);
+      const area = pts.map((p, i) => triArea(x, p, pts[(i + 1) % n]));
+      const wW = wachspressCotWeights(pts, x), wM = meanValueWeights(pts, x), wD = discreteHarmonicWeights(pts, x);
+      const f0 = threePointWeights(pts, x, 0), f1 = threePointWeights(pts, x, 1), f2 = threePointWeights(pts, x, 2);
+      for (let i = 0; i < n; i++) {
+        // the angle form of Meyer et al. is half the area form C_i / (A_{i−1} A_i)
+        const C = triArea(pts[mod(i - 1, n)], pts[i], pts[(i + 1) % n]);
+        close(wW[i], C / (2 * area[mod(i - 1, n)] * area[i]), 1e-9, "Wachspress, angle form");
+        // p = 0, 1, 2 of the three-point family
+        close(f0[i], C / (area[mod(i - 1, n)] * area[i]), 1e-9, "family, p = 0");
+        close(f1[i], 2 * wM[i], 1e-9, "family, p = 1");
+        close(f2[i], 2 * wD[i], 1e-9, "family, p = 2");
+      }
+      close(Math.max(...normalise(wW).map((v, i) => Math.abs(v - wachspress(pts, x)[i]))), 0, 1e-10);
+      // each kind sums to one and reproduces x; Wachspress and mean value are positive
+      for (const lam of [normalise(wW), meanValue(pts, x), normalise(wD)]) {
+        close(lam.reduce((a, b) => a + b, 0), 1, 1e-10);
+        const back = combine(lam, pts);
+        close(back[0], x[0], 1e-9);
+        close(back[1], x[1], 1e-9);
+      }
+      if (Math.min(...wW) <= 0 || Math.min(...wM) <= 0) throw new Error("Wachspress and mean value weights must be positive");
+      // on a triangle all coincide with the area coordinates
+      if (n === 3) {
+        const { A, Ai } = triangleAreas(...pts, x);
+        for (const lam of [normalise(wW), meanValue(pts, x), normalise(wD)]) lam.forEach((v, i) => close(v, Ai[i] / A, 1e-10));
+      }
+    }
+  }
+  // vertices on a circle: discrete harmonic = Wachspress
+  const cyclic = [0.1, 1.3, 2.2, 3.5, 4.4, 5.6].map((t) => [0.2 + 1.5 * Math.cos(t), -0.1 + 1.5 * Math.sin(t)]);
+  for (const x of [[0.5, -0.3], [-0.4, 0.6], [0.2, -0.1]]) {
+    const d = normalise(discreteHarmonicWeights(cyclic, x)), w = wachspress(cyclic, x);
+    d.forEach((v, i) => close(v, w[i], 1e-10, "cyclic polygon"));
+  }
+  // a convex polygon and a point inside it with a negative discrete harmonic coordinate
+  const flat = [[-2, 0], [2, 0], [2, 0.5], [0, 0.6], [-2, 0.5]], y = [-1.75, 0.375];
+  if (!isConvexCCW(flat) || !pointInConvex(flat, y)) throw new Error("the example must be convex with y inside");
+  if (!(Math.min(...normalise(discreteHarmonicWeights(flat, y))) < -0.1)) throw new Error("expected a negative discrete harmonic coordinate");
+  if (!(Math.min(...wachspress(flat, y)) > 0 && Math.min(...meanValue(flat, y)) > 0)) throw new Error("Wachspress and mean value stay positive");
+});
+
+Deno.test("Section 0: harmonic coordinates on a grid: exact cases, linear precision, bounds, convergence", async () => {
+  const { harmonic, solveHarmonic, pointInPolygon } = await import("../js/math/harmonic.js");
+  const { meanValue } = await import("../js/math/barycentric.js");
+  const { defaultPolygon } = await import("../js/figures/common.js");
+  // triangle: the linear coordinates are harmonic; rectangle: the bilinear ones are (= Wachspress)
+  const tri = [[0, 0], [2, 0.3], [0.5, 1.7]], z = [0.8, 0.6];
+  harmonic(tri, z, 30).forEach((v, i) => close(v, wachspress(tri, z)[i], 1e-8, "triangle"));
+  const rect = [[0, 0], [2, 0], [2, 1], [0, 1]];
+  for (const cells of [10, 37, 40]) {
+    for (const y of [[0.7, 0.3], [1, 0.5], [1.9, 0.05]]) {
+      harmonic(rect, y, cells).forEach((v, i) => close(v, wachspress(rect, y)[i], 1e-8, "rectangle"));
+    }
+  }
+  // convex pentagon of the figure: sum, linear precision, bounds, and agreement between two grids
+  const pent = defaultPolygon(5), x = [0.2, -0.1];
+  const coarse = harmonic(pent, x, 48), fine = harmonic(pent, x, 96);
+  for (const lam of [coarse, fine]) {
+    close(lam.reduce((a, b) => a + b, 0), 1, 1e-8);
+    const back = combine(lam, pent);
+    close(back[0], x[0], 1e-8);
+    close(back[1], x[1], 1e-8);
+    if (Math.min(...lam) <= 0 || Math.max(...lam) >= 1) throw new Error("harmonic coordinates lie strictly between 0 and 1");
+  }
+  coarse.forEach((v, i) => close(v, fine[i], 1e-3, "grid refinement"));
+  // regular pentagon, centre: 1/5 each by symmetry
+  harmonic(regularPolygon(5), [0, 0], 64).forEach((v) => close(v, 0.2, 2e-3, "centre of a regular pentagon"));
+  // the non-convex polygon of Figure 0: harmonic coordinates stay non-negative at every grid point,
+  // sum to one and reproduce the point, while a mean value coordinate is negative at the starting point
+  const { NONCONVEX } = await import("../js/figures/gbc.js").catch(() => ({ NONCONVEX: null }));
+  const hexagon = NONCONVEX || [[-1.3, -1.05], [1.3, -1.05], [1.3, -0.2], [-0.4, -0.2], [-0.3, 1.1], [-1.3, 1.1]];
+  const start = [-0.58, 0.38];
+  if (!pointInPolygon(hexagon, start)) throw new Error("the starting point must be inside");
+  if (!(meanValue(hexagon, start)[2] < -0.01)) throw new Error("expected a negative mean value coordinate");
+  close(meanValue(hexagon, start).reduce((a, b) => a + b, 0), 1, 1e-10);
+  const g = solveHarmonic(hexagon, { cells: 48, through: start });
+  let inner = 0;
+  for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) {
+    const lam = g.at(i, j);
+    if (!lam) continue;
+    inner++;
+    const p = [g.x0 + i * g.h, g.y0 + j * g.h], back = combine(lam, hexagon);
+    close(lam.reduce((a, b) => a + b, 0), 1, 1e-7);
+    close(back[0], p[0], 1e-7);
+    close(back[1], p[1], 1e-7);
+    if (Math.min(...lam) < 0 || Math.max(...lam) > 1) throw new Error("harmonic coordinates left [0, 1]");
+  }
+  if (inner < 500) throw new Error("too few grid points inside");
+});
+
 /* ---------------- later developments & 3D ---------------- */
 
 Deno.test("3D: simple polyhedra, Wachspress coordinates and dual volume", async () => {

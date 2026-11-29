@@ -17,7 +17,9 @@ with poles on the boundary of the domain.
 
 The page is written for a mixed audience (geometric modelling people who have
 not met positive geometries, and mathematicians / physicists who have not met
-barycentric coordinates) and contains more than twenty interactive figures. Sections 1–7 follow
+barycentric coordinates) and contains more than twenty interactive figures. Section 0 is added
+background (the classical formulas in their usual form and the common generalised barycentric
+coordinates); Sections 1–7 follow
 the 2019 paper; material published since then is collected in Section 8 and marked
 "Later development" on the page, and figures that go beyond the paper's own are
 marked "Added illustration".
@@ -26,6 +28,7 @@ marked "Added illustration".
 |---|--------|-------|
 | — | Teaser | the canonical function of a pentagon over the whole plane (sign and size), its pole lines and adjoint conic, and a draggable point with its coordinates |
 | Map | Map of the topics | seventeen topics of the page and the relations between them; select a box for details |
+| 0 | Four kinds of coordinates *(added background)* | Wachspress, mean value, discrete harmonic and harmonic coordinates on a convex and on a non-convex polygon |
 | 1 | Segment | linear interpolation as a ratio of two poles (Shepard form) |
 | 2 | Triangle | area coordinates = ratio-of-poles form |
 | 3 | Canonical function | 3D graph over polygons and regions with curved sides |
@@ -123,7 +126,8 @@ js/math/              pure mathematics, no DOM — the part worth reusing
                         adjoint, half disc, pizza slice, disc; polycon data
                         (pizza slice, Brüser's counterexample)
   barycentric.js        coordinates as ratios of forms, classic formulas, polar dual,
-                        mean value coordinates
+                        mean value and discrete harmonic coordinates, the three-point family
+  harmonic.js           harmonic coordinates of a polygon, solved on a grid (finite differences)
   polytope3d.js         simple polyhedra from face planes, 3D Wachspress, 3D dual
   pushforward.js        inverse bilinear map (complex roots), push-forward of the square's form
   splines.js            multivariate (cone) splines of a polygon, adjoint as an operator, B-splines

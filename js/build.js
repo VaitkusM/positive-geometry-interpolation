@@ -45,6 +45,7 @@ import { initCurveRank } from "./figures/curverank.js";
 import { initMeanValue } from "./figures/meanvalue.js";
 import { initSmooth } from "./figures/smooth.js";
 import { initQuad } from "./figures/quad.js";
+import { initGbc } from "./figures/gbc.js";
 
 export const FIGURES = {
   hero: initHero,
@@ -83,6 +84,7 @@ export const FIGURES = {
   meanvalue: initMeanValue,
   smooth: initSmooth,
   quad: initQuad,
+  gbc: initGbc,
 };
 
 /** Replace the TeX source inside every .tex element by its typeset form. */
