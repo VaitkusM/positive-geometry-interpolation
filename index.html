@@ -249,13 +249,19 @@
   </ul>
   <p>The area formula is the rule of the segment one dimension up: the weight of a corner is
     the share of the piece on the opposite side of <span class="tex">\mathbf x</span>.
-    Section 2 starts from this formula, and Figure 2 there shows the three areas.</p>
+    Figure 0b shows the three pieces. Section 2 starts from this formula.</p>
 
   <figure class="fig" data-figure="trishade">
     <figcaption><strong>Figure 0b.</strong> <span class="badge alt">Added illustration</span>
-      Barycentric interpolation on a triangle. First view: a colour is given at each corner,
-      and every point is painted with the average of the three colours, weighted by its
-      barycentric coordinates. Second view: one coordinate alone, with its level lines. They
+      Barycentric interpolation on a triangle. <em>Areas:</em> the point
+      <span class="tex">\mathbf x</span> cuts the triangle into three pieces. The piece opposite
+      the corner <span class="tex">\mathbf p_i</span> has the colour of that corner, and its
+      share <span class="tex">A_i/A</span> of the whole area is the coordinate
+      <span class="tex">\lambda_i</span>; moving <span class="tex">\mathbf x</span> towards a
+      corner enlarges the piece opposite to it. <em>Blend of three colours:</em> a colour is
+      given at each corner, and every point is painted with the average of the three colours,
+      weighted by its barycentric coordinates. <em>One coordinate:</em> a single coordinate
+      with its level lines. They
       are parallel to the side opposite the selected corner, because the coordinate is a
       linear function; it is zero on that side and one at the corner.</figcaption>
   </figure>

@@ -2,7 +2,11 @@
  * trishade.js — Figure 0b (added background): barycentric interpolation on a
  * triangle in its usual form.
  *
- * Two views of the same weights λ_i(x) = A_i(x)/A:
+ * Three views of the same weights λ_i(x) = A_i(x)/A:
+ *   "Areas"                   the point x cuts the triangle into three pieces;
+ *       the piece opposite the corner p_i wears the colour of p_i, and its
+ *       share A_i/A of the whole area is the coordinate λ_i (the rule of the
+ *       segment, Figure 0a, one dimension up);
  *   "Blend of three colours"  every point of the triangle is painted with the
  *       average of the three corner colours, weighted by its coordinates
  *       (this is how colours given at the corners are spread over a triangle);
@@ -11,7 +15,7 @@
  *       the opposite side, because λ_i is a linear function.
  */
 
-import { Stage, seriesColor } from "../ui/stage.js";
+import { Stage, seriesColor, withAlpha } from "../ui/stage.js";
 import { sequentialRGB } from "../ui/ramp.js";
 import { el, fmt, sub, makeBars, choiceGroup } from "../ui/widgets.js";
 import { centroid, lerp, triArea } from "../math/polygon.js";
@@ -24,7 +28,7 @@ const STEP = 3; // one sample per STEP css pixels
 const rgbOf = (hex) => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
 
 export function initTriShade(root) {
-  const state = { pts: [[-1.2, -0.55], [1.25, -0.9], [0.35, 1.05]], x: [0.15, -0.15], selected: 0, mode: "blend" };
+  const state = { pts: [[-1.2, -0.55], [1.25, -0.9], [0.35, 1.05]], x: [0.15, -0.15], selected: 0, mode: "areas" };
   const box = el("div", { class: "fig-main" }), side = el("div", { class: "fig-side" });
   const readout = el("div", { class: "readout", "aria-live": "polite" });
   const swatch = el("span", { style: "display:inline-block;width:1.6em;height:1em;vertical-align:-0.15em;border:1px solid var(--border);border-radius:3px" });
@@ -67,7 +71,16 @@ export function initTriShade(root) {
     label: "Triangle with draggable corners and a draggable point x, painted by barycentric interpolation",
     draw(s) {
       const { pts, x, selected: i, mode } = state;
-      paint(s);
+      if (mode === "areas") {
+        s.poly(pts, { fill: s.color("surface") });
+        for (let n = 0; n < 3; n++) {
+          // the piece opposite p_n, in the colour of p_n
+          const piece = [x, pts[(n + 1) % 3], pts[(n + 2) % 3]];
+          s.poly(piece, { fill: withAlpha(seriesColor(n), 0.45), stroke: s.color("surface"), width: 2 });
+          if (Math.abs(triArea(...piece)) > 0.07) s.text(centroid(piece), sub("A", n), { size: 14 });
+        }
+        pts.forEach((p, n) => s.line(x, p, { stroke: seriesColor(n), width: 1.25, dash: [4, 3] }));
+      } else paint(s);
       if (mode === "one") {
         const j = (i + 1) % 3, k = (i + 2) % 3;
         for (const v of [0.25, 0.5, 0.75]) {
@@ -107,10 +120,11 @@ export function initTriShade(root) {
 
   attachPolygonHandles(stage, state, { bounds: VIEW, onChange: update, margin: 0.02 });
   const modes = choiceGroup("Show",
-    [{ value: "blend", label: "Blend of three colours" }, { value: "one", label: "One coordinate" }], state.mode,
+    [{ value: "areas", label: "Areas" }, { value: "blend", label: "Blend of three colours" },
+      { value: "one", label: "One coordinate" }], state.mode,
     (v) => { state.mode = v; update(); });
   root.append(el("div", { class: "controls" }, modes.node),
     el("div", { class: "fig-split" }, box, side),
-    el("p", { class: "hint" }, "Drag the corners or the point x. In the second view, click a corner to select its coordinate."));
+    el("p", { class: "hint" }, "Drag the corners or the point x. In the last view, click a corner to select its coordinate."));
   update();
 }
