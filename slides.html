@@ -132,26 +132,34 @@
   </div>
 </section>
 
-<section class="slide text two" id="standard" data-part="0 · Background" data-more="#background">
-  <h2>Segment and triangle, as usually written</h2>
+<section class="slide side" id="lerp" data-notes="bars readout" data-part="0 · Background" data-more="#background" style="--text-w: 460px">
+  <h2>Segment: linear interpolation</h2>
   <div class="slide-body">
-    <div>
-      <p><strong>Segment: linear interpolation</strong></p>
+    <div class="slide-text">
       <div class="tex block">f(x)=(1-t)\,f(a)+t\,f(b),\qquad t=\frac{x-a}{b-a}</div>
-      <p>The weights <span class="tex">1-t</span> and <span class="tex">t</span> are the only ones
-        with <span class="tex">\lambda_a+\lambda_b=1</span> and
-        <span class="tex">\lambda_a a+\lambda_b b=x</span>.</p>
-    </div>
-    <div>
-      <p><strong>Triangle: barycentric coordinates</strong> (Möbius, 1827)</p>
-      <div class="tex block">\mathbf x=\sum_{i=0}^{2}\lambda_i\,\mathbf p_i,\qquad \sum_{i=0}^{2}\lambda_i=1,\qquad \lambda_i=\frac{A_i}{A}</div>
       <ul>
-        <li>linear in <span class="tex">\mathbf x</span>; one at
-          <span class="tex">\mathbf p_i</span>, zero at the other corners;</li>
-        <li>positive inside;</li>
-        <li>linear interpolation along each side.</li>
+        <li>The only weights with <span class="tex">\lambda_a+\lambda_b=1</span> and
+          <span class="tex">\lambda_a a+\lambda_b b=x</span>.</li>
+        <li>The weight of an end point is the share of the piece on the <em>other</em> side
+          of <span class="tex">x</span>.</li>
       </ul>
     </div>
+    <figure class="fig" data-figure="lerp"></figure>
+  </div>
+</section>
+
+<section class="slide side" id="trishade" data-notes="bars readout" data-part="0 · Background" data-more="#background" style="--text-w: 460px; --fig-zoom: 0.85">
+  <h2>Triangle: barycentric coordinates</h2>
+  <div class="slide-body">
+    <div class="slide-text">
+      <div class="tex block">\mathbf x=\sum_{i=0}^{2}\lambda_i\,\mathbf p_i,\quad \sum_{i=0}^{2}\lambda_i=1,\quad \lambda_i=\frac{A_i}{A}</div>
+      <ul>
+        <li>Möbius, 1827. Linear in <span class="tex">\mathbf x</span>; one at
+          <span class="tex">\mathbf p_i</span>, zero on the opposite side; positive inside.</li>
+        <li>On each side: linear interpolation.</li>
+      </ul>
+    </div>
+    <figure class="fig" data-figure="trishade"></figure>
   </div>
 </section>
 
@@ -174,8 +182,6 @@
           <td>any polygon, never negative; computed numerically</td></tr>
       </tbody>
     </table>
-    <p>The first three are the cases <span class="tex">p=0,1,2</span> of one family (Floater,
-      Hormann, Kós). Others: maximum entropy, local barycentric, Green coordinates.</p>
   </div>
 </section>
 
@@ -190,6 +196,52 @@
       </ul>
     </div>
     <figure class="fig" data-figure="gbc"></figure>
+  </div>
+</section>
+
+<section class="slide text" id="wachspress-forms" data-part="0 · Background" data-more="#background-wachspress">
+  <h2>The Wachspress coordinates in several forms</h2>
+  <div class="slide-body">
+    <table class="compare">
+      <thead><tr><th></th><th>Weight of <span class="tex">\mathbf p_i</span></th><th>Remarks</th></tr></thead>
+      <tbody>
+        <tr><th>Wachspress, 1975</th><td><span class="tex">\lambda_i=k_i\prod_{j\ne i-1,i}l_j\,/\,q</span></td>
+          <td>edge lines <span class="tex">l_j</span>, adjoint <span class="tex">q</span> of degree <span class="tex">n-3</span></td></tr>
+        <tr><th>Areas</th><td><span class="tex">C_i/(A_{i-1}A_i)</span></td>
+          <td>Meyer et al.; only the two neighbours</td></tr>
+        <tr><th>Angles</th><td><span class="tex">(\cot\gamma_{i-1}+\cot\beta_i)/r_i^2</span></td>
+          <td>the two angles at <span class="tex">\mathbf p_i</span></td></tr>
+        <tr><th>Distances</th><td><span class="tex">\det(\mathbf n_{i-1},\mathbf n_i)/(h_{i-1}h_i)</span></td>
+          <td>Warren et al.; any dimension</td></tr>
+        <tr><th>Polar dual</th><td>area of a triangle of the dual polygon</td>
+          <td>Ju et al.; the sum is twice the dual area</td></tr>
+        <tr><th>Without division</th><td><span class="tex">C_i\prod_{j\ne i-1,i}A_j</span></td>
+          <td>valid on the boundary; shows the degrees</td></tr>
+        <tr><th>Canonical forms</th><td>form of the wedge at <span class="tex">\mathbf p_i</span></td>
+          <td>the paper; the sum is the form of the polygon</td></tr>
+      </tbody>
+    </table>
+    <p>All rows give the same <span class="tex">\lambda_i=w_i/\sum_k w_k</span>.</p>
+  </div>
+</section>
+
+<section class="slide text" id="gbc-constructions" data-part="0 · Background" data-more="#background-constructions">
+  <h2>General ways to construct coordinates</h2>
+  <div class="slide-body">
+    <ol class="steps">
+      <li><strong>A formula with free parameters</strong> (Floater, Hormann, Kós):
+        <span class="tex">w_i=\dfrac{c_{i+1}A_{i-1}-c_iB_i+c_{i-1}A_i}{A_{i-1}A_i}</span>;
+        <span class="tex">c_i=r_i^{\,p}</span> with <span class="tex">p=0,1,2</span> gives Wachspress,
+        mean value, discrete harmonic.</li>
+      <li><strong>A closed polygon around the point</strong>, edge <span class="tex">i</span>
+        perpendicular to <span class="tex">\mathbf p_i-\mathbf x</span>:
+        <span class="tex">w_i=L_i/r_i</span>. Edge distances <span class="tex">1/r_i,\ 1,\ r_i</span>
+        give the same three.</li>
+      <li><strong>An average over directions</strong>: mean value coordinates, Gordon–Wixom;
+        works for curved boundaries.</li>
+      <li><strong>An equation or an optimisation problem</strong>: harmonic, maximum entropy,
+        local barycentric coordinates.</li>
+    </ol>
   </div>
 </section>
 

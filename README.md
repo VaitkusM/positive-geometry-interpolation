@@ -28,7 +28,9 @@ marked "Added illustration".
 |---|--------|-------|
 | — | Teaser | the canonical function of a pentagon over the whole plane (sign and size), its pole lines and adjoint conic, and a draggable point with its coordinates |
 | Map | Map of the topics | seventeen topics of the page and the relations between them; select a box for details |
-| 0 | Four kinds of coordinates *(added background)* | Wachspress, mean value, discrete harmonic and harmonic coordinates on a convex and on a non-convex polygon |
+| 0a | Linear interpolation *(added background)* | the usual form on a segment; each weight is the share of the piece on the other side of x |
+| 0b | Triangle *(added background)* | three corner colours blended by barycentric coordinates; level lines of one coordinate |
+| 0c | Four kinds of coordinates *(added background)* | Wachspress, mean value, discrete harmonic and harmonic coordinates on a convex and on a non-convex polygon |
 | 1 | Segment | linear interpolation as a ratio of two poles (Shepard form) |
 | 2 | Triangle | area coordinates = ratio-of-poles form |
 | 3 | Canonical function | 3D graph over polygons and regions with curved sides |

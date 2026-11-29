@@ -244,3 +244,21 @@ export function threePointWeights(pts, x, p) {
     return (c[k] * A[j] - c[i] * triArea(x, pts[j], pts[k]) + c[j] * A[i]) / (A[j] * A[i]);
   });
 }
+
+/**
+ * Wachspress weights in the "global" polynomial form
+ *     ŵ_i = C_i · Π_{j ≠ i−1, i} A_j(x),
+ * the area weights C_i / (A_{i−1} A_i) multiplied by the product of all A_j.
+ * No division: the form is valid on the boundary of the polygon as well, and
+ * it shows that the coordinates are rational of degree n − 2 over n − 3 (the
+ * sum Σ ŵ_i is, up to a constant factor, the adjoint polynomial of Section 6).
+ */
+export function wachspressGlobalWeights(pts, x) {
+  const n = pts.length;
+  const A = pts.map((p, i) => triArea(x, p, pts[(i + 1) % n]));
+  return pts.map((p, i) => {
+    let w = triArea(pts[mod(i - 1, n)], p, pts[(i + 1) % n]);
+    for (let j = 0; j < n; j++) if (j !== i && j !== mod(i - 1, n)) w *= A[j];
+    return w;
+  });
+}

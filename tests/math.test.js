@@ -339,6 +339,65 @@ Deno.test("Section 0: harmonic coordinates on a grid: exact cases, linear precis
   if (inner < 500) throw new Error("too few grid points inside");
 });
 
+Deno.test("Section 0: the forms of the Wachspress weights agree; the global form holds on the boundary and sums to the adjoint", async () => {
+  const { wachspressGlobalWeights, wachspressCotWeights, threePointWeights, normalise } = await import("../js/math/barycentric.js");
+  const { triArea, lerp, signedArea } = await import("../js/math/polygon.js");
+  const rand = rng(77);
+  for (let n = 3; n <= 8; n++) {
+    for (let trial = 0; trial < 10; trial++) {
+      const pts = randomPolygon(n, rand), x = randomInside(pts, rand);
+      const lines = edgeLines(pts), h = lines.map((l) => lineDist(l, x));
+      const ref = wachspress(pts, x);
+      // distances to the edges: det(n_{i−1}, n_i) / (h_{i−1} h_i), half the area weight
+      const dist = pts.map((_, i) => det2(lines[mod(i - 1, n)].n, lines[i].n) / (h[mod(i - 1, n)] * h[i]));
+      const area = threePointWeights(pts, x, 0);
+      dist.forEach((w, i) => close(2 * w, area[i], 1e-9, "distance form"));
+      // polar dual: twice the area of the triangle (0, d_{i−1}, d_i)
+      const d = polarDual(pts, x);
+      dist.forEach((w, i) => close(w, det2(d[mod(i - 1, n)], d[i]), 1e-9, "dual triangle"));
+      close(dist.reduce((a, b) => a + b, 0), 2 * signedArea(d), 1e-9, "dual area");
+      for (const w of [dist, area, wachspressCotWeights(pts, x), wachspressGlobalWeights(pts, x)]) {
+        normalise(w).forEach((v, i) => close(v, ref[i], 1e-9, "normalised form"));
+      }
+      // Wachspress' own form: k_i Π_{j≠i−1,i} l_j / q with q the adjoint and k_i = q(p_i) / Π l_j(p_i)
+      const prodAt = (y, i) => lines.reduce((p, l, j) => (j === i || j === mod(i - 1, n) ? p : p * lineDist(l, y)), 1);
+      pts.forEach((p, i) => close(polygonAdjoint(pts, p) / prodAt(p, i) * prodAt(x, i) / polygonAdjoint(pts, x), ref[i], 1e-8, "adjoint form"));
+      // the sum of the global weights is a constant multiple of the adjoint
+      const y = randomInside(pts, rand);
+      const sum = (z) => wachspressGlobalWeights(pts, z).reduce((a, b) => a + b, 0);
+      close(sum(x) / polygonAdjoint(pts, x), sum(y) / polygonAdjoint(pts, y), 1e-8, "sum of global weights / adjoint");
+      // on an edge the global form gives linear interpolation between its end points, at a vertex the Lagrange property
+      const e = Math.floor(rand() * n), t = 0.1 + 0.8 * rand();
+      const onEdge = normalise(wachspressGlobalWeights(pts, lerp(pts[e], pts[(e + 1) % n], t)));
+      onEdge.forEach((v, i) => close(v, i === e ? 1 - t : i === (e + 1) % n ? t : 0, 1e-9, "on an edge"));
+      normalise(wachspressGlobalWeights(pts, pts[e])).forEach((v, i) => close(v, i === e ? 1 : 0, 1e-9, "at a vertex"));
+    }
+  }
+});
+
+Deno.test("Section 0: a closed polygon with edges perpendicular to the spokes gives weights with linear precision", () => {
+  // choose any distances ρ_i > 0; the lines y · u_i = ρ_i bound a polygon around x; w_i = (signed edge length) / r_i
+  const rand = rng(5);
+  for (let trial = 0; trial < 40; trial++) {
+    const n = 3 + Math.floor(rand() * 5), pts = randomPolygon(n, rand), x = randomInside(pts, rand);
+    const r = pts.map((p) => Math.hypot(p[0] - x[0], p[1] - x[1]));
+    const u = pts.map((p, i) => [(p[0] - x[0]) / r[i], (p[1] - x[1]) / r[i]]);
+    const rho = pts.map(() => 0.5 + rand());
+    const v = u.map((a, i) => {
+      const j = (i + 1) % n, b = u[j], dd = det2(a, b);
+      return [(rho[i] * b[1] - rho[j] * a[1]) / dd, (a[0] * rho[j] - b[0] * rho[i]) / dd];
+    });
+    const w = u.map((a, i) => {
+      const prev = v[mod(i - 1, n)];
+      return ((v[i][0] - prev[0]) * -a[1] + (v[i][1] - prev[1]) * a[0]) / r[i];
+    });
+    let sx = 0, sy = 0;
+    w.forEach((wi, i) => { sx += wi * (pts[i][0] - x[0]); sy += wi * (pts[i][1] - x[1]); });
+    close(sx, 0, 1e-9, "linear precision, x");
+    close(sy, 0, 1e-9, "linear precision, y");
+  }
+});
+
 /* ---------------- later developments & 3D ---------------- */
 
 Deno.test("3D: simple polyhedra, Wachspress coordinates and dual volume", async () => {
