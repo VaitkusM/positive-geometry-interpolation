@@ -134,6 +134,63 @@ Deno.test("polygons: canonical function = 2 x area of the polar dual", () => {
   }
 });
 
+Deno.test("Section 1: Shepard's interpolation (Figure 1b)", async () => {
+  const { shepardWeights, shepard } = await import("../js/math/shepard.js");
+  const rand = rng(1968);
+  for (const p of [0.5, 1, 2, 3.5, 6]) {
+    for (let trial = 0; trial < 6; trial++) {
+      const n = 3 + Math.floor(5 * rand());
+      const pts = Array.from({ length: n }, () => [4 * rand() - 2, 4 * rand() - 2]), fs = pts.map(() => rand());
+      const x = [4 * rand() - 2, 4 * rand() - 2], lam = shepardWeights(pts, x, p);
+      close(lam.reduce((a, b) => a + b, 0), 1, 1e-12, "partition of unity");
+      if (Math.min(...lam) <= 0) throw new Error("weights should be positive");
+      // the formula itself
+      const w = pts.map((q) => Math.hypot(q[0] - x[0], q[1] - x[1]) ** -p), W = w.reduce((a, b) => a + b, 0);
+      lam.forEach((l, i) => close(l, w[i] / W, 1e-10, "inverse distance weights"));
+      const F = shepard(pts, fs, x, p);
+      if (F < Math.min(...fs) - 1e-12 || F > Math.max(...fs) + 1e-12) throw new Error("value outside the range of the data");
+      close(shepard(pts, fs.map(() => 0.7), x, p), 0.7, 1e-12, "constants are reproduced");
+      // interpolation: at a data point, and in the limit
+      pts.forEach((q, i) => {
+        close(shepard(pts, fs, q, p), fs[i], 1e-12, "value at a data point");
+        close(shepard(pts, fs, [q[0] + 1e-7, q[1]], p), fs[i], p < 1 ? 2e-3 : 1e-5, "limit at a data point");
+      });
+      // far away: the mean of the data
+      close(shepard(pts, fs, [1e7, 3e6], p), fs.reduce((a, b) => a + b, 0) / n, 1e-5, "mean far away");
+      // no linear precision: the average of the data points is not x
+      const back = shepard(pts, pts, x, p);
+      if (Math.hypot(back[0] - x[0], back[1] - x[1]) < 1e-6) throw new Error("Shepard weights should not have linear precision");
+    }
+  }
+  // the behaviour at a data point, on a line: F − f_i is of the size |x − x_i|^p
+  const xs = [-2.3, -1.1, 0.1, 1.2, 2.4], fs = [0.7, 1.6, 0.4, 1.3, 0.9];
+  const quotient = (p, i, h) => (shepard(xs, fs, xs[i] + h, p) - fs[i]) / h;
+  for (let i = 0; i < xs.length; i++) {
+    // p > 1: slope zero (a flat spot)
+    for (const p of [1.5, 2, 4]) {
+      close(quotient(p, i, 1e-6), 0, 1e-2, "flat spot, from the right");
+      close(quotient(p, i, -1e-6), 0, 1e-2, "flat spot, from the left");
+    }
+    // p = 1: a corner, with the slopes ±c, c = Σ_{j≠i} (f_j − f_i) / |x_j − x_i|
+    const c = xs.reduce((a, x, j) => (j === i ? a : a + (fs[j] - fs[i]) / Math.abs(x - xs[i])), 0);
+    close(quotient(1, i, 1e-7), c, 1e-4, "corner, slope from the right");
+    close(quotient(1, i, -1e-7), -c, 1e-4, "corner, slope from the left");
+    // p < 1: the difference quotient grows without bound (a cusp)
+    if (!(Math.abs(quotient(0.5, i, 1e-8)) > 100 * Math.abs(quotient(0.5, i, 1e-4)) * 0.5)) throw new Error("cusp for p < 1");
+  }
+  // two points on a line, p = 1: linear interpolation between them, and only for p = 1
+  const a = -1.2, b = 1.4;
+  for (const x of [-1, -0.3, 0.5, 1.3]) {
+    const lam = shepardWeights([a, b], x, 1);
+    close(lam[0], (b - x) / (b - a), 1e-12, "λ_a");
+    close(lam[1], (x - a) / (b - a), 1e-12, "λ_b");
+    if (Math.abs(shepardWeights([a, b], x, 2)[0] - (b - x) / (b - a)) < 1e-3) throw new Error("p = 2 is not linear interpolation");
+  }
+  // the vertices of a polygon as data points: points of an edge are sent strictly inside
+  const pent = regularPolygon(5), mid = [(pent[0][0] + pent[1][0]) / 2, (pent[0][1] + pent[1][1]) / 2];
+  if (!pointInConvex(pent, shepard(pent, pent, mid, 2), 1e-3)) throw new Error("image of an edge point should lie inside");
+});
+
 Deno.test("Section 0: coordinates as a map into a simplex (Figure 0d)", async () => {
   const { coordinateRange, meanValue } = await import("../js/math/barycentric.js");
   const { triArea } = await import("../js/math/polygon.js");

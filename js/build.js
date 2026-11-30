@@ -17,6 +17,7 @@ import { initSurface } from "./figures/surface.js";
 import { initResidue } from "./figures/residue.js";
 import { initWachspress } from "./figures/wachspress.js";
 import { initWheel } from "./figures/wheel.js";
+import { initShepard } from "./figures/shepard.js";
 import { initWedgeSum } from "./figures/wedgesum.js";
 import { initAdjoint } from "./figures/adjoint.js";
 import { initLineSpace } from "./figures/linespace.js";
@@ -65,6 +66,7 @@ export const FIGURES = {
   residue: initResidue,
   wachspress: initWachspress,
   wheel: initWheel,
+  shepard: initShepard,
   simplexmap: initSimplexMap,
   wedgesum: initWedgeSum,
   adjoint: initAdjoint,

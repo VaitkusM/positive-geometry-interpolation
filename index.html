@@ -807,6 +807,73 @@
     the same form of the formula gives polynomial and rational interpolation on a line. That
     case, and its relation to residues and contour integrals, is taken up in
     <a href="#later-contour">Section 8.2</a>.</p>
+
+  <h3 id="shepard">Shepard’s interpolation <span class="badge alt">Added background</span></h3>
+  <p>Shepard introduced the weights with poles for data that are scattered in the plane,
+    without a segment, a triangle or a polygon to hold them. Given points
+    <span class="tex">\mathbf x_1,\dots,\mathbf x_n</span> with values
+    <span class="tex">f_1,\dots,f_n</span>, in any dimension, his interpolant is</p>
+  <div class="tex block">F(\mathbf x)=\sum_i\lambda_i(\mathbf x)\,f_i,\qquad
+    \lambda_i(\mathbf x)=\frac{w_i(\mathbf x)}{\sum_k w_k(\mathbf x)},\qquad
+    w_i(\mathbf x)=\frac{1}{|\mathbf x-\mathbf x_i|^{p}},</div>
+  <p>with an exponent <span class="tex">p&gt;0</span>; the method is also called
+    <em>inverse distance weighting</em>. The properties that follow from the form alone
+    are those found above for the segment:</p>
+  <ul>
+    <li>The weights <span class="tex">\lambda_i</span> are positive and sum to one, so
+      <span class="tex">F</span> is an average of the data. It reproduces constant data, and
+      its values lie between the smallest and the largest data value.</li>
+    <li>As <span class="tex">\mathbf x</span> approaches <span class="tex">\mathbf x_i</span>, the
+      weight <span class="tex">w_i</span> outgrows all others, so
+      <span class="tex">\lambda_i\to1</span> and <span class="tex">F\to f_i</span>: the data are
+      interpolated.</li>
+    <li>Far away from the data all distances are nearly equal, the weights tend to
+      <span class="tex">1/n</span>, and <span class="tex">F</span> tends to the mean of the
+      data.</li>
+  </ul>
+  <p>The exponent decides how <span class="tex">F</span> behaves at the data points. Near
+    <span class="tex">\mathbf x_i</span> the difference <span class="tex">F-f_i</span> is of the size
+    <span class="tex">|\mathbf x-\mathbf x_i|^{p}</span>. For <span class="tex">p&gt;1</span> the
+    interpolant is therefore differentiable at the data points, but with gradient zero: every
+    data point sits on a <em>flat spot</em>, whatever the data. For <span class="tex">p=1</span>
+    there is a corner, and for <span class="tex">p&lt;1</span> a cusp. When
+    <span class="tex">p</span> is an even whole number, <span class="tex">|\mathbf x-\mathbf x_i|^{p}</span>
+    is a polynomial and <span class="tex">F</span> is a rational function;
+    <span class="tex">p=2</span> is the usual choice.</p>
+  <p>On a line with two data points <span class="tex">a&lt;b</span> and
+    <span class="tex">p=1</span>, the weights between the points are
+    <span class="tex">1/(x-a)</span> and <span class="tex">1/(b-x)</span>, and Shepard’s formula
+    is the barycentric form of linear interpolation from the beginning of this section.
+    This case is an exception. In
+    general the weighted average of the data points themselves,
+    <span class="tex">\sum_i\lambda_i(\mathbf x)\,\mathbf x_i</span>, is not
+    <span class="tex">\mathbf x</span>: the weights do not have the linear precision of
+    Section 0. In the picture of Figure 0d, they map a polygon into the simplex, but not
+    above the point it came from. Figure 1b shows the three situations: data on a line,
+    scattered points in the plane, and the vertices of a polygon used as data points.</p>
+
+  <figure class="fig" data-figure="shepard" id="fig-shepard">
+    <figcaption><strong>Figure 1b.</strong> <span class="badge alt">Added illustration</span>
+      Shepard’s interpolation. <em>Data on a line:</em> the interpolant (thick), the straight
+      lines between neighbouring data points (dashed), the mean of the data (dotted), and
+      below them the weight of each data point. <em>Scattered points in the plane:</em> the
+      plane shaded by the interpolated value, or by the weight of the selected point.
+      <em>Vertices of a polygon:</em> each point of the polygon is sent to the average of
+      the vertices with its Shepard weights. A grid in the polygon (faint) and its image
+      (blue) differ; with Wachspress coordinates they coincide.</figcaption>
+  </figure>
+
+  <p>What has to change to obtain linear precision in the plane is the place of the poles.
+    Shepard’s weight of a point has its pole at that point alone. The weights of
+    Sections 2 and 3 have their poles on <em>lines</em>: the weight of a vertex is infinite
+    on the two edge lines that meet there, and it is a product of two inverse distances to
+    lines in place of one inverse distance to a point. Variants of Shepard’s method keep
+    the poles at the points and repair the other defects: Franke and Nielson, and Renka,
+    let every data point act only in a neighbourhood and replace the data values by local
+    quadratic fits, so that quadratic functions are reproduced. Gordon and
+    Wixom analysed the method in several variables. With signs, weights of the form
+    <span class="tex">(-1)^i/(x-x_i)</span> on a line give Berrut’s rational interpolant
+    (<a href="#later-contour">Section 8.2</a>).</p>
 </section>
 
 <!-- ================================================================== -->
@@ -3146,7 +3213,7 @@
     <li>J. Warren. Barycentric coordinates for convex polytopes. <em>Advances in Computational
       Mathematics</em> 6(1):97–108, 1996.</li>
   </ol>
-  <p><strong>Background (Section 0)</strong></p>
+  <p><strong>Background (Section 0, and Shepard’s interpolation in Section 1)</strong></p>
   <ol class="refs" start="9">
     <li>A. F. Möbius. <em>Der barycentrische Calcul</em>. J. A. Barth, Leipzig, 1827.</li>
     <li>E. L. Wachspress. <em>A Rational Finite Element Basis</em>. Academic Press, 1975.</li>
@@ -3199,9 +3266,17 @@
       <em>Computer Aided Geometric Design</em> 43:200–210, 2016.</li>
     <li>P. Salvi. A multi-sided generalization of the C<sup>0</sup> Coons patch.
       <a href="https://arxiv.org/abs/2002.11347">arXiv:2002.11347</a>, 2020.</li>
+    <li>D. Shepard. A two-dimensional interpolation function for irregularly-spaced data.
+      <em>Proceedings of the 1968 23rd ACM National Conference</em>, 517–524, 1968.</li>
+    <li>W. J. Gordon, J. A. Wixom. Shepard’s method of “metric interpolation” to bivariate and
+      multivariate interpolation. <em>Mathematics of Computation</em> 32(141):253–264, 1978.</li>
+    <li>R. Franke, G. Nielson. Smooth interpolation of large sets of scattered data.
+      <em>International Journal for Numerical Methods in Engineering</em> 15(11):1691–1704, 1980.</li>
+    <li>R. J. Renka. Multivariate interpolation of large sets of scattered data.
+      <em>ACM Transactions on Mathematical Software</em> 14(2):139–148, 1988.</li>
   </ol>
   <p><strong>Further sources (added remarks in Section 5, and Section 8)</strong></p>
-  <ol class="refs" start="35">
+  <ol class="refs" start="39">
     <li>K. Kohn, R. Piene, K. Ranestad, F. Rydell, B. Shapiro, R. Sinn, M.-Ş. Sorea, S. Telen.
       Adjoints and canonical forms of polypols. <em>Documenta Mathematica</em> 30:275–346, 2025.
       <a href="https://arxiv.org/abs/2108.11747">arXiv:2108.11747</a></li>

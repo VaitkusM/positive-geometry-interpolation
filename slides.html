@@ -359,6 +359,25 @@
   </div>
 </section>
 
+<section class="slide side dense" id="shepard" data-part="1 · The pattern" data-more="#shepard" style="--text-w: 400px; --fig-zoom: 0.74">
+  <h2>Shepard’s interpolation: poles at points</h2>
+  <div class="slide-body">
+    <div class="slide-text">
+      <div class="tex block">F(\mathbf x)=\frac{\sum_i w_i(\mathbf x)\,f_i}{\sum_k w_k(\mathbf x)},\qquad w_i=\frac{1}{|\mathbf x-\mathbf x_i|^{p}}</div>
+      <ul>
+        <li>Scattered data, any dimension; no polygon needed.</li>
+        <li>Positive weights with sum one; interpolation because the weights blow up.</li>
+        <li><span class="tex">p&gt;1</span>: flat spot at every data point.
+          <span class="tex">p=1</span>: corner. <span class="tex">p&lt;1</span>: cusp.</li>
+        <li>Two points on a line, <span class="tex">p=1</span>: linear interpolation.</li>
+        <li>Otherwise no linear precision. For that, the poles have to lie on lines
+          (next slides).</li>
+      </ul>
+    </div>
+    <figure class="fig" data-figure="shepard"></figure>
+  </div>
+</section>
+
 <section class="slide side" id="triangle" data-part="1 · The pattern" data-more="#triangle" style="--text-w: 440px">
   <h2>The same trick on a triangle</h2>
   <div class="slide-body">

@@ -38,6 +38,7 @@ marked "Added illustration".
 | 0h | Three applications *(added background)* | deforming a shape with a cage (mean value or Wachspress coordinates), flattening a mesh by convex combinations (uniform, mean value, cotangent weights), and pasting a piece into an image with mean value coordinates |
 | 0i | S-patch *(added background)* | a Bézier simplex over a polygon with 3 to 6 sides, depth 1 to 3: blending functions, control net, boundary curves, de Casteljau's last step; control points can be raised and lowered |
 | 1 | Segment | linear interpolation as a ratio of two poles (Shepard form) |
+| 1b | Shepard's interpolation *(added background)* | inverse distance weighting with an exponent p: data on a line (flat spots, corners, cusps), scattered points in the plane, and the vertices of a polygon as data points (no linear precision) |
 | 2 | Triangle | area coordinates = ratio-of-poles form |
 | 2b | Wachspress weights *(added illustration)* | a weight with poles on the two edges at its vertex, the sum with poles on the whole boundary, and their ratio |
 | 3 | Canonical function | 3D graph over polygons and regions with curved sides |
