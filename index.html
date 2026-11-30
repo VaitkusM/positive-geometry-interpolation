@@ -545,7 +545,7 @@
     reads <span class="tex">\int_0^{2\pi}w\,(\mathbf q-\mathbf x)\,d\theta=\mathbf 0</span>. And <span class="tex">g</span> should take the
     value of <span class="tex">f</span> at the boundary: when <span class="tex">\mathbf x</span> approaches a boundary point, the
     weight, divided by its integral, has to concentrate at that point. The kernels that correspond to the coordinates of
-    the table above are these.</p>
+    the table above are these; Figure 0f below shows the first four.</p>
   <table class="compare">
     <thead>
       <tr><th></th><th>Weight per unit angle, <span class="tex">w(\mathbf x,\theta)</span></th><th>Remarks</th></tr>
@@ -595,8 +595,23 @@
     polygons inscribed in a smooth convex curve and refine them. Kosinka and Bartoň proved
     that the Wachspress interpolants of the polygons converge to the interpolant of the
     kernel, and that every kernel with these properties is a limit of coordinates of
-    polygons. <a href="#later-meanvalue">Figure 14</a> shows the convergence for the
-    Wachspress coordinates and the circle.</p>
+    polygons. Figure 0f shows the convergence for all four kernels, and
+    <a href="#later-meanvalue">Figure 14</a> for the Wachspress coordinates and the circle.</p>
+  <figure class="fig" data-figure="kernels" id="fig-kernels">
+    <figcaption><strong>Figure 0f.</strong> <span class="badge alt">Added illustration</span>
+      Four kernels on an ellipse. Left: the band along the boundary shows the weight of each
+      boundary point, measured along the ray from <span class="tex">\mathbf x</span>; where the weight is negative
+      the band lies inside the boundary. The dashed rays mark four directions
+      <span class="tex">\theta</span>. Right: the same weight as a function of <span class="tex">\theta</span>. With an inscribed polygon,
+      the dots are its coordinates divided by the angles that belong to the vertices; they
+      approach the curve as the number of vertices grows. The closed curve around
+      <span class="tex">\mathbf x</span> is the curve with the support function <span class="tex">g</span> that replaces the polygon of
+      recipe 2: the boundary of the polar dual for the Wachspress kernel, a circle for the
+      mean value kernel, and for the discrete harmonic kernel a curve that can have cusps,
+      between which its length counts as negative. For a circle the Poisson kernel is drawn
+      as well; the Gordon–Wixom kernel coincides with it. In all cases the weight and the
+      curve are reduced to a common size, so only their shapes can be compared.</figcaption>
+  </figure>
   <p>Some properties carry over from polygons and some are new. The Wachspress kernel needs
     a convex boundary. The mean value interpolant also works in domains that are not convex,
     where a ray can cross the boundary several times and the crossings are counted with

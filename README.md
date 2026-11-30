@@ -33,6 +33,7 @@ marked "Added illustration".
 | 0c | Four kinds of coordinates *(added background)* | Wachspress, mean value, discrete harmonic and harmonic coordinates on a convex and on a non-convex polygon |
 | 0d | Forms of the Wachspress weight *(added background)* | areas, angles, distances to the edges, polar dual and adjoint form for one vertex; all give the same coordinate |
 | 0e | General constructions *(added background)* | the three-point formula and the polygon around the point, both with the exponent p (Wachspress, mean value, discrete harmonic), averaging over rays with the projection onto a circle around the point (Floater's derivation of the mean value coordinates), and Gordon–Wixom chords |
+| 0f | Kernels for curved boundaries *(added background)* | the Wachspress, mean value, discrete harmonic and Gordon–Wixom kernels on an ellipse, as a band along the boundary and as a function of the direction; convergence of the coordinates of inscribed polygons; the closed curve around the point |
 | 1 | Segment | linear interpolation as a ratio of two poles (Shepard form) |
 | 2 | Triangle | area coordinates = ratio-of-poles form |
 | 2b | Wachspress weights *(added illustration)* | a weight with poles on the two edges at its vertex, the sum with poles on the whole boundary, and their ratio |
@@ -133,6 +134,7 @@ js/math/              pure mathematics, no DOM — the part worth reusing
   barycentric.js        coordinates as ratios of forms, classic formulas, polar dual,
                         mean value and discrete harmonic coordinates, the three-point family
   harmonic.js           harmonic coordinates of a polygon, solved on a grid (finite differences)
+  transfinite.js        kernels for a curved boundary (an ellipse): Wachspress, mean value, discrete harmonic, Gordon–Wixom, Poisson
   polytope3d.js         simple polyhedra from face planes, 3D Wachspress, 3D dual
   pushforward.js        inverse bilinear map (complex roots), push-forward of the square's form
   splines.js            multivariate (cone) splines of a polygon, adjoint as an operator, B-splines

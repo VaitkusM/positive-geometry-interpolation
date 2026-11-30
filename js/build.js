@@ -50,6 +50,7 @@ import { initLerp } from "./figures/lerp.js";
 import { initTriShade } from "./figures/trishade.js";
 import { initWForms } from "./figures/wforms.js";
 import { initConstructions } from "./figures/constructions.js";
+import { initKernels } from "./figures/kernels.js";
 import { initWPoles } from "./figures/wpoles.js";
 
 export const FIGURES = {
@@ -94,6 +95,7 @@ export const FIGURES = {
   trishade: initTriShade,
   wforms: initWForms,
   constructions: initConstructions,
+  kernels: initKernels,
   wpoles: initWPoles,
 };
 

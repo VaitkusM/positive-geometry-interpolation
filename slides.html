@@ -242,6 +242,35 @@
   </div>
 </section>
 
+<section class="slide side dense" id="transfinite" data-part="0 · Background" data-more="#background-transfinite" style="--text-w: 440px; --fig-zoom: 0.8">
+  <h2>Curved boundaries: transfinite interpolation</h2>
+  <div class="slide-body">
+    <div class="slide-text">
+      <p>Data <span class="tex">f</span> on the whole boundary; a <strong>kernel</strong> <span class="tex">w(\mathbf x,\theta)</span> in
+        place of the coordinates:
+        <span class="tex">g(\mathbf x)=\dfrac{\int w\,f(\mathbf q(\theta))\,d\theta}{\int w\,d\theta}</span>.</p>
+      <table class="compare compact">
+        <thead><tr><th></th><th>Weight per unit angle</th></tr></thead>
+        <tbody>
+          <tr><th>Wachspress</th><td><span class="tex">\kappa\rho^2/h^3</span></td></tr>
+          <tr><th>Mean value</th><td><span class="tex">1/\rho</span></td></tr>
+          <tr><th>Discrete harmonic</th><td><span class="tex">(\rho+\rho'')/\rho</span></td></tr>
+          <tr><th>Gordon–Wixom</th><td><span class="tex">\tilde\rho/(\rho+\tilde\rho)</span></td></tr>
+          <tr><th>Harmonic</th><td>Poisson kernel</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>First three: <span class="tex">w=(g+g'')/\rho</span> with <span class="tex">g=\rho^{\,p-1}</span>; <span class="tex">g</span> is the support function
+          of the closed curve around <span class="tex">\mathbf x</span> (recipe 2).</li>
+        <li>Coordinates of inscribed polygons converge to the kernels.</li>
+        <li>Total weight: twice the area (Wachspress) or the perimeter (mean value) of the
+          polar dual.</li>
+      </ul>
+    </div>
+    <figure class="fig" data-figure="kernels"></figure>
+  </div>
+</section>
+
 <!-- ============================ part 1 ============================ -->
 <section class="slide divider" id="part-pattern" data-part="1 · The pattern" data-more="#segment" data-title="Part 1 · The pattern">
   <p class="kicker">Part 1</p>

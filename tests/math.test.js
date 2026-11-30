@@ -1792,3 +1792,50 @@ Deno.test("Section 0: on the unit disc the Gordon–Wixom interpolant is harmoni
     close(gw, poisson, 1e-9, "Gordon–Wixom = Poisson integral on the disc");
   }
 });
+
+Deno.test("Section 0, Figure 0f: the sampled kernels are normalised, have linear precision, and are the limit of polygon coordinates", async () => {
+  const { sampleKernel, kernelWeight, supportCurve, inscribedPolygon, coordinateDensity, ellipseRho } =
+    await import("../js/math/transfinite.js");
+  const { threePointWeights, normalise, directionAverage } = await import("../js/math/barycentric.js");
+  const kinds = ["wachspress", "meanvalue", "discreteharmonic", "chords"];
+  for (const [a, b, x] of [[1.4, 1, [0.5, -0.3]], [1, 1, [0.35, 0.4]], [1.2, 1, [-0.7, 0.2]]]) {
+    for (const kind of kinds) {
+      const K = sampleKernel(a, b, x, kind, 1440), d = (2 * Math.PI) / 1440;
+      close(K.k.reduce((s, v) => s + v * d, 0), 1, 1e-12, "normalised");
+      close(K.moment[0], x[0], 1e-6, "linear precision, x");
+      close(K.moment[1], x[1], 1e-6, "linear precision, y");
+      if (kind === "chords") close(K.total, Math.PI, 1e-9, "Gordon–Wixom: total weight π");
+      // polygon coordinates, rescaled to a weight per unit angle, approach the kernel
+      let previous = Infinity;
+      for (const n of [24, 96]) {
+        const pts = inscribedPolygon(a, b, n);
+        const lam = kind === "chords" ? directionAverage(pts, x, "chords", 24)
+          : normalise(threePointWeights(pts, x, { wachspress: 0, meanvalue: 1, discreteharmonic: 2 }[kind]));
+        const worst = Math.max(...coordinateDensity(pts, x, lam).map(([t, v]) =>
+          Math.abs(v - kernelWeight(a, b, x, kind, t) / K.total)));
+        if (!(worst < 0.6 * previous)) throw new Error(`no convergence for ${kind}: ${previous} -> ${worst}`);
+        previous = worst;
+      }
+      if (previous > 0.02) throw new Error(`polygon with 96 vertices too far from the kernel (${kind}): ${previous}`);
+    }
+    // the curve of recipe 2: its length element is (g + g'') dθ, so its signed length is ∫ w ρ dθ
+    for (const kind of ["wachspress", "meanvalue"]) {
+      const curve = supportCurve(a, b, x, kind, 2880);
+      let length = 0;
+      curve.forEach((p, i) => { const q = curve[(i + 1) % curve.length]; length += Math.hypot(q[0] - p[0], q[1] - p[1]); });
+      const K = sampleKernel(a, b, x, kind, 1440);
+      close(length, K.w.reduce((s, v, i) => s + v * K.rho[i] * (2 * Math.PI) / 1440, 0), 1e-4, "length of the curve of recipe 2");
+    }
+    close(Math.hypot(...supportCurve(a, b, x, "meanvalue", 8)[3]), 1, 1e-12, "mean value: the unit circle");
+    // on a circle the Gordon–Wixom kernel is the Poisson kernel
+    if (a === b) {
+      const f = (t) => { const r = ellipseRho(a, b, x, t), q = [x[0] + r * Math.cos(t), x[1] + r * Math.sin(t)]; return q[0] ** 3 - 0.4 * q[1] + q[0] * q[1]; };
+      const P = sampleKernel(a, b, x, "harmonic", 1440), G = sampleKernel(a, b, x, "chords", 1440);
+      close(P.total, 1, 1e-9, "the Poisson kernel integrates to one");
+      const gp = P.k.reduce((s, v, i) => s + v * f(P.theta[i]) * d1440, 0), gg = G.k.reduce((s, v, i) => s + v * f(G.theta[i]) * d1440, 0);
+      close(gp, gg, 1e-9, "Gordon–Wixom = harmonic on a circle");
+      P.k.forEach((v, i) => close(v, G.k[i], 1e-9, "the two kernels agree direction by direction"));
+    }
+  }
+});
+const d1440 = (2 * Math.PI) / 1440;
