@@ -1693,3 +1693,102 @@ Deno.test("Section 0: projection onto a circle around x; the arc integrals sum t
     }
   }
 });
+
+Deno.test("Section 0: kernels for curved boundaries (transfinite interpolation) on ellipses and circles", async () => {
+  const { threePointWeights, normalise } = await import("../js/math/barycentric.js");
+  const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
+  const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
+  const f = (y) => y[0] * y[0] + 0.3 * y[0] * y[1] - 0.5 * y[1] + Math.sin(2 * y[0]);
+  const cases = [[1.5, 1, [0.4, -0.2]], [1, 1, [0.5, 0.3]], [2, 0.7, [1.2, 0.1]], [1, 1, [0, 0]]];
+  for (const [a, b, x] of cases) {
+    // the ellipse c(t) = (a cos t, b sin t), and its polar form about x: c = x + ρ(θ) (cos θ, sin θ)
+    const c = (t) => [a * Math.cos(t), b * Math.sin(t)], c1 = (t) => [-a * Math.sin(t), b * Math.cos(t)];
+    const c2 = (t) => [-a * Math.cos(t), -b * Math.sin(t)];
+    const rho = (th) => {
+      const u = [Math.cos(th), Math.sin(th)];
+      const A = u[0] * u[0] / (a * a) + u[1] * u[1] / (b * b), B = 2 * (x[0] * u[0] / (a * a) + x[1] * u[1] / (b * b));
+      const C = x[0] * x[0] / (a * a) + x[1] * x[1] / (b * b) - 1;
+      return (-B + Math.sqrt(B * B - 4 * A * C)) / (2 * A);
+    };
+    // the family w = (g + g'') / ρ with g = ρ^(p−1); g'' by a central difference
+    const kernel = (p, th) => {
+      const h = 1e-3, g = (t) => rho(t) ** (p - 1);
+      return (g(th) + (g(th + h) - 2 * g(th) + g(th - h)) / (h * h)) / rho(th);
+    };
+    for (let k = 0; k < 40; k++) {
+      const t = 0.1 + 0.157 * k, d = [c(t)[0] - x[0], c(t)[1] - x[1]], r = Math.hypot(...d), th = Math.atan2(d[1], d[0]);
+      const speed = Math.hypot(...c1(t)), kappa = cross(c1(t), c2(t)) / speed ** 3, h = cross(d, c1(t)) / speed;
+      const dtheta = cross(d, c1(t)) / (r * r);                       // dθ/dt
+      const warren = cross(c1(t), c2(t)) / cross(d, c1(t)) ** 2;      // Wachspress kernel per unit t (Warren et al.)
+      const mv = cross(d, c1(t)) / r ** 3;                            // mean value kernel per unit t
+      close(kappa / (h * h) * speed / warren, 1, 1e-12, "Wachspress kernel = κ / h² per unit length");
+      close(kappa * r * r / h ** 3 / (warren / dtheta), 1, 1e-12, "Wachspress kernel = κ ρ² / h³ per unit angle");
+      close(kernel(0, th) / (warren / dtheta), 1, 1e-5, "p = 0 is the Wachspress kernel");
+      close(h / r ** 3 * speed / mv, 1, 1e-12, "mean value kernel = h / ρ³ per unit length");
+      close(mv / dtheta * r, 1, 1e-12, "mean value kernel = 1 / ρ per unit angle");
+    }
+    const N = 4000, circle = a === b;
+    const interpolant = {};
+    for (const p of [0, 1, 2, 1.5]) {
+      let s = 0, sx = 0, sy = 0, sf = 0, min = Infinity;
+      for (let k = 0; k < N; k++) {
+        const th = ((k + 0.5) * 2 * Math.PI) / N, w = kernel(p, th), r = rho(th), u = [Math.cos(th), Math.sin(th)];
+        s += w; sx += w * r * u[0]; sy += w * r * u[1]; sf += w * f([x[0] + r * u[0], x[1] + r * u[1]]);
+        min = Math.min(min, w);
+      }
+      close(sx / s, 0, 1e-6, "linear precision of the kernel, x");
+      close(sy / s, 0, 1e-6, "linear precision of the kernel, y");
+      interpolant[p] = sf / s;
+      if (p <= 1 || circle) assert(min > 0, "the kernel is positive");
+      // the coordinates of an inscribed polygon with many vertices give nearly the same interpolant
+      const n = 800, pts = [];
+      for (let k = 0; k < n; k++) {
+        const th = (k * 2 * Math.PI) / n, r = rho(th);
+        pts.push([x[0] + r * Math.cos(th), x[1] + r * Math.sin(th)]);
+      }
+      const lam = normalise(threePointWeights(pts, x, p));
+      close(lam.reduce((q, l, i) => q + l * f(pts[i]), 0), sf / s, 1e-3, "polygon coordinates converge to the kernel");
+      // total weight = twice the mixed area of the curve with support function g and the dual region
+      if (p === 0 || p === 1) {
+        // the dual region about x has the support function 1/ρ; its boundary is the curve y(θ) with y·u = 1/ρ
+        let area = 0, perimeter = 0;
+        const gd = (t) => 1 / rho(t), hh = 1e-3;
+        for (let k = 0; k < N; k++) {
+          const th = ((k + 0.5) * 2 * Math.PI) / N, el = gd(th) + (gd(th + hh) - 2 * gd(th) + gd(th - hh)) / (hh * hh);
+          area += 0.5 * gd(th) * el * (2 * Math.PI / N); perimeter += el * (2 * Math.PI / N);
+        }
+        close(s * (2 * Math.PI / N) / (p === 0 ? 2 * area : perimeter), 1, 1e-9, "total weight: twice the area, or the perimeter, of the dual");
+        if (circle) { // the dual of the unit disc about x is an ellipse with semi-axes 1/(1−r²) and 1/√(1−r²)
+          const r2 = x[0] * x[0] + x[1] * x[1];
+          close(area, Math.PI / (1 - r2) ** 1.5, 1e-5, "area of the dual ellipse");
+        }
+      }
+    }
+    // on a circle the discrete harmonic kernel is the Wachspress kernel; on these ellipses it changes sign
+    if (circle) close(interpolant[2], interpolant[0], 1e-6, "discrete harmonic = Wachspress on a circle");
+    else {
+      let min = Infinity;
+      for (let k = 0; k < N; k++) min = Math.min(min, kernel(2, ((k + 0.5) * 2 * Math.PI) / N));
+      assert(min < 0, "the discrete harmonic kernel is negative somewhere");
+    }
+  }
+});
+
+Deno.test("Section 0: on the unit disc the Gordon–Wixom interpolant is harmonic (the Poisson integral)", () => {
+  const f = (y) => y[0] * y[0] * y[0] - 0.4 * y[1] + y[0] * y[1];          // boundary data, not harmonic as written
+  for (const x of [[0.3, 0.2], [-0.6, 0.5], [0, 0], [0.1, -0.85]]) {
+    const exit = (th) => { // distance from x to the unit circle in the direction θ
+      const b = x[0] * Math.cos(th) + x[1] * Math.sin(th);
+      return -b + Math.sqrt(b * b + 1 - x[0] * x[0] - x[1] * x[1]);
+    };
+    const N = 2000;
+    let gw = 0, poisson = 0;
+    for (let k = 0; k < N; k++) {
+      const th = ((k + 0.5) * 2 * Math.PI) / N, r = exit(th), back = exit(th + Math.PI);
+      gw += (back / (r + back)) * f([x[0] + r * Math.cos(th), x[1] + r * Math.sin(th)]) / (N / 2);
+      const y = [Math.cos(th), Math.sin(th)], d2 = (y[0] - x[0]) ** 2 + (y[1] - x[1]) ** 2;
+      poisson += ((1 - x[0] * x[0] - x[1] * x[1]) / d2) * f(y) / N;
+    }
+    close(gw, poisson, 1e-9, "Gordon–Wixom = Poisson integral on the disc");
+  }
+});

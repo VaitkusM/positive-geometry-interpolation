@@ -480,7 +480,8 @@
   <div class="tex block">g(\mathbf x)=\int_0^{2\pi}\frac{f(\mathbf q(\theta))}{\rho(\theta)}\,d\theta\Bigm/\int_0^{2\pi}\frac{d\theta}{\rho(\theta)} .</div>
   <p>It reproduces linear functions and is defined for a curved boundary as well. For a
     polygon with data that are linear along each edge, it gives the mean value coordinates
-    again.</p>
+    again. Interpolants of this kind are the subject of the
+    <a href="#background-transfinite">last part of this section</a>.</p>
   <p>Gordon and Wixom had earlier proposed a different average: over all lines through
     <span class="tex">\mathbf x</span>, of the linear interpolation between the two boundary points on the line.
     Applied to a polygon, it gives a further set of coordinates, which differ from the mean
@@ -527,6 +528,90 @@
     to the vertices and do not interpolate, so they are not barycentric coordinates in the
     sense above. Wachspress and mean value coordinates also exist for polyhedra in space. The
     survey of Floater and the book edited by Hormann and Sukumar treat all of these.</p>
+
+  <h3 id="background-transfinite">Curved boundaries: transfinite interpolation</h3>
+  <p>So far the data were finitely many values at the vertices of a polygon. The data can
+    also be a function <span class="tex">f</span> given on the whole boundary of a domain, and the boundary can be
+    curved. Interpolation of such data is called <em>transfinite</em>, because it matches
+    <span class="tex">f</span> at infinitely many points. The term is due to Gordon and Hall, who used it for methods such as
+    the Coons patch, which fills a four-sided region from its four boundary curves. In place
+    of the coordinates <span class="tex">\lambda_i(\mathbf x)</span>, one for each vertex, there is now a weight for
+    each boundary point, called a <em>kernel</em>, and the sum over the vertices becomes an
+    integral over the boundary. In the notation of recipe 3, with the boundary point
+    <span class="tex">\mathbf q(\theta)=\mathbf x+\rho(\theta)\,\mathbf u(\theta)</span> seen from <span class="tex">\mathbf x</span> in
+    the direction <span class="tex">\theta</span>,</p>
+  <div class="tex block">g(\mathbf x)=\int_0^{2\pi}w(\mathbf x,\theta)\,f(\mathbf q(\theta))\,d\theta\Bigm/\int_0^{2\pi}w(\mathbf x,\theta)\,d\theta .</div>
+  <p>The requirements are those for polygons. The weight should be positive. Linear precision
+    reads <span class="tex">\int_0^{2\pi}w\,(\mathbf q-\mathbf x)\,d\theta=\mathbf 0</span>. And <span class="tex">g</span> should take the
+    value of <span class="tex">f</span> at the boundary: when <span class="tex">\mathbf x</span> approaches a boundary point, the
+    weight, divided by its integral, has to concentrate at that point. The kernels that correspond to the coordinates of
+    the table above are these.</p>
+  <table class="compare">
+    <thead>
+      <tr><th></th><th>Weight per unit angle, <span class="tex">w(\mathbf x,\theta)</span></th><th>Remarks</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Wachspress</th>
+        <td><span class="tex">\dfrac{\kappa\,\rho^2}{h^3}</span></td>
+        <td><span class="tex">\kappa</span> is the curvature of the boundary at <span class="tex">\mathbf q</span> and <span class="tex">h</span> the distance from
+          <span class="tex">\mathbf x</span> to the tangent there. Per unit length of the boundary the weight is
+          <span class="tex">\kappa/h^2</span>. Positive in convex domains (Warren, Schaefer, Hirani and Desbrun).</td></tr>
+      <tr><th>Mean value</th>
+        <td><span class="tex">\dfrac{1}{\rho}</span></td>
+        <td>Per unit length of the boundary the weight is <span class="tex">h/\rho^3</span>. This is the interpolant
+          of recipe 3 (Ju, Schaefer and Warren; Dyken and Floater).</td></tr>
+      <tr><th>Discrete harmonic</th>
+        <td><span class="tex">\dfrac{\rho+\rho''}{\rho}</span></td>
+        <td><span class="tex">\rho''</span> is the second derivative with respect to <span class="tex">\theta</span>. The weight can be
+          negative, already in an ellipse.</td></tr>
+      <tr><th>Gordon–Wixom</th>
+        <td><span class="tex">\dfrac{\tilde\rho}{\rho+\tilde\rho}</span></td>
+        <td><span class="tex">\tilde\rho</span> is the distance to the boundary in the opposite direction; this is
+          the average over chords of recipe 3. For convex domains.</td></tr>
+      <tr><th>Harmonic</th>
+        <td>no formula in general</td>
+        <td>The solution of Laplace’s equation with the boundary values <span class="tex">f</span>. Its kernel is
+          the Poisson kernel of the domain; for the unit disc the weight per unit length is
+          <span class="tex">(1-|\mathbf x|^2)/\bigl(2\pi\,|\mathbf q-\mathbf x|^2\bigr)</span>.</td></tr>
+    </tbody>
+  </table>
+  <p>The first three rows are the continuous version of recipes 1 and 2. For any function
+    <span class="tex">g(\theta)</span> with period <span class="tex">2\pi</span>, the weight <span class="tex">w=(g+g'')/\rho</span> has linear precision:
+    <span class="tex">w\,(\mathbf q-\mathbf x)=(g+g'')\,\mathbf u</span>, and integrating by parts twice, with
+    <span class="tex">\mathbf u''=-\mathbf u</span>, shows that the integral of this vector is zero. If
+    <span class="tex">g+g''</span> is positive, then <span class="tex">g</span> is the support function of a closed convex curve around
+    <span class="tex">\mathbf x</span>: the curve touched by the lines perpendicular to the directions
+    <span class="tex">\mathbf u(\theta)</span> at the distances <span class="tex">g(\theta)</span>, and <span class="tex">(g+g'')\,d\theta</span> is its element of
+    length. This curve takes the place of the closed polygon of recipe 2. The choice
+    <span class="tex">g=\rho^{\,p-1}</span> gives the three kernels for <span class="tex">p=0,1,2</span>: for <span class="tex">p=0</span> the curve is the
+    boundary of the polar dual of the domain about <span class="tex">\mathbf x</span>, and for <span class="tex">p=1</span> it is the unit
+    circle of Figure 0e. Schaefer, Ju and Warren, and independently Belyaev, obtained the
+    three kernels from one construction; the discrete harmonic kernel first appears there.</p>
+  <p>Polygons and curved domains are related in both directions. If the domain is a polygon
+    and <span class="tex">f</span> is linear along each edge, the mean value and the Gordon–Wixom integrals give
+    the coordinates of Figure 0e. For the Wachspress kernel the curve of recipe 2 is then the
+    polar dual polygon, whose edges belong to the vertices, so that only the values of
+    <span class="tex">f</span> at the vertices enter, with the Wachspress coordinates. In the other direction, take
+    polygons inscribed in a smooth convex curve and refine them. Kosinka and Bartoň proved
+    that the Wachspress interpolants of the polygons converge to the interpolant of the
+    kernel, and that every kernel with these properties is a limit of coordinates of
+    polygons. <a href="#later-meanvalue">Figure 14</a> shows the convergence for the
+    Wachspress coordinates and the circle.</p>
+  <p>Some properties carry over from polygons and some are new. The Wachspress kernel needs
+    a convex boundary. The mean value interpolant also works in domains that are not convex,
+    where a ray can cross the boundary several times and the crossings are counted with
+    alternating signs; Dyken and Floater prove under a condition on the boundary that it
+    still interpolates, and extend it to data that include derivatives. On a circle the discrete harmonic kernel is equal
+    to the Wachspress kernel, as for polygons inscribed in a circle. The Gordon–Wixom
+    interpolant on a disc is the harmonic one, which is why its authors called it
+    pseudo-harmonic.</p>
+  <p>Surface patches with more than four sides are a related use. They interpolate boundary
+    curves over a polygonal domain, which is transfinite interpolation in the original
+    sense, and some of them use Wachspress coordinates of the domain as parameters (Salvi).</p>
+  <p>For this page the kernels matter in Section 8.3. The total weight
+    <span class="tex">\int_0^{2\pi}w\,d\theta</span> of the Wachspress kernel is twice the area of the polar dual of
+    the domain, and that of the mean value kernel is the perimeter of the polar dual; the
+    first is the continuous counterpart of the canonical function of a polygon.</p>
 
   <p class="pattern"><strong>Where this page goes from here.</strong> All coordinates in the
     table are a weight divided by the sum of the weights. Sections 1–3 rewrite the segment,
@@ -2725,6 +2810,13 @@
     tangent plane). For the unit circle this is
     <span class="tex">1/(1-\mathbf v\cdot\mathbf x)^2</span>, and its integral over the circle is again
     <span class="tex">2\pi/(1-|\mathbf x|^2)^{3/2}</span>.</p>
+  <p>In the notation of <a href="#background-transfinite">Section 0</a> the two normalisers are
+    cases of one formula. The kernel <span class="tex">w=(g+g'')/\rho</span> has the total weight
+    <span class="tex">\int_0^{2\pi}(g+g'')\,\rho^{-1}\,d\theta</span>. The function <span class="tex">1/\rho</span> is the support function
+    of the dual region, so this integral is twice the mixed area of the dual region and the
+    curve with the support function <span class="tex">g</span>. For <span class="tex">g=1/\rho</span>, the Wachspress kernel, the curve is
+    the boundary of the dual itself and the result is twice its area. For <span class="tex">g=1</span>, the mean
+    value kernel, the curve is the unit circle and the result is the perimeter of the dual.</p>
 
   <figure class="fig" data-figure="smooth">
     <figcaption><strong>Figure 14.</strong> <span class="badge">Later development</span>
@@ -2915,9 +3007,23 @@
     <li>M. Budninskiy, B. Liu, Y. Tong, M. Desbrun. Power coordinates: a geometric construction
       of barycentric coordinates on convex polytopes. <em>ACM Transactions on Graphics</em>
       35(6), article 241, 2016.</li>
+    <li>S. A. Coons. <em>Surfaces for Computer-Aided Design of Space Forms</em>. Technical
+      Report MAC-TR-41, MIT Project MAC, 1967.</li>
+    <li>W. J. Gordon, C. A. Hall. Transfinite element methods: blending-function interpolation
+      over arbitrary curved element domains. <em>Numerische Mathematik</em> 21(2):109–129, 1973.</li>
+    <li>A. Belyaev. On transfinite barycentric coordinates. <em>Symposium on Geometry
+      Processing</em>, 89–99, 2006.</li>
+    <li>C. Dyken, M. S. Floater. Transfinite mean value interpolation. <em>Computer Aided
+      Geometric Design</em> 26(1):117–134, 2009.</li>
+    <li>J. Kosinka, M. Bartoň. Convergence of Wachspress coordinates: from polygons to curved
+      domains. <em>Advances in Computational Mathematics</em> 41(3):489–505, 2015.</li>
+    <li>J. Kosinka, M. Bartoň. Convergence of barycentric coordinates to barycentric kernels.
+      <em>Computer Aided Geometric Design</em> 43:200–210, 2016.</li>
+    <li>P. Salvi. A multi-sided generalization of the C<sup>0</sup> Coons patch.
+      <a href="https://arxiv.org/abs/2002.11347">arXiv:2002.11347</a>, 2020.</li>
   </ol>
   <p><strong>Further sources (added remarks in Section 5, and Section 8)</strong></p>
-  <ol class="refs" start="28">
+  <ol class="refs" start="35">
     <li>K. Kohn, R. Piene, K. Ranestad, F. Rydell, B. Shapiro, R. Sinn, M.-Ş. Sorea, S. Telen.
       Adjoints and canonical forms of polypols. <em>Documenta Mathematica</em> 30:275–346, 2025.
       <a href="https://arxiv.org/abs/2108.11747">arXiv:2108.11747</a></li>

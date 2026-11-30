@@ -18,8 +18,8 @@ with poles on the boundary of the domain.
 The page is written for a mixed audience (geometric modelling people who have
 not met positive geometries, and mathematicians / physicists who have not met
 barycentric coordinates) and contains more than twenty interactive figures. Section 0 is added
-background (the classical formulas in their usual form and the common generalised barycentric
-coordinates); Sections 1–7 follow
+background (the classical formulas in their usual form, the common generalised barycentric
+coordinates, and their versions for curved boundaries, the transfinite interpolants); Sections 1–7 follow
 the 2019 paper; material published since then is collected in Section 8 and marked
 "Later development" on the page, and figures that go beyond the paper's own are
 marked "Added illustration".
