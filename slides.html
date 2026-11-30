@@ -424,23 +424,56 @@
   <p>A rule that assigns to a region a function with poles on its whole boundary.</p>
 </section>
 
-<section class="slide text" id="positive" data-part="2 · Positive geometries" data-more="#positive">
-  <h2>Positive geometries <span class="muted small">(Arkani-Hamed, Bai, Lam 2017)</span></h2>
+<section class="slide text two" id="positive" data-part="2 · Positive geometries" data-more="#positive">
+  <h2>Positive geometries: the definition <span class="muted small">(Arkani-Hamed, Bai, Lam 2017)</span></h2>
   <div class="slide-body">
-    <p class="big">A region <span class="tex">X_{\ge0}</span> with a unique rational
-      <strong>canonical form</strong> <span class="tex">\Omega(X_{\ge0})=C\,dx\,dy</span>. Its
-      <strong>canonical function</strong> <span class="tex">C</span> is singled out by two rules:</p>
-    <ul class="big">
-      <li><strong>Poles on the boundary, and only there.</strong> Near each boundary piece
-        <span class="tex">C</span> grows like 1/distance (a simple pole).</li>
-      <li><strong>Recursion.</strong> Multiply by the distance to a boundary piece. What is left
-        on that piece, the <em>residue</em>, is the canonical function of the piece itself. The
-        recursion ends at points, with <span class="tex">\pm1</span>.</li>
-    </ul>
-    <p>So the canonical function of a polygon is fixed by those of its edges, and those of the
-      edges by their end points.</p>
-    <p class="muted small">Origin: particle scattering. For certain theories the amplitudes are canonical forms
-      of positive geometries such as the amplituhedron.</p>
+    <div>
+      <p><strong>Setting.</strong></p>
+      <ul>
+        <li><span class="tex">X</span>: an irreducible complex projective variety of complex
+          dimension <span class="tex">D</span>, given by real equations;
+          <span class="tex">X(\mathbb R)</span> its real part.</li>
+        <li><span class="tex">X_{\ge0}\subset X(\mathbb R)</span>: a non-empty, oriented, closed
+          semialgebraic set. Its interior <span class="tex">X_{&gt;0}</span> is an open oriented
+          real submanifold of dimension <span class="tex">D</span>, and
+          <span class="tex">X_{\ge0}</span> is the closure of
+          <span class="tex">X_{&gt;0}</span>.</li>
+        <li><span class="tex">\partial X_{\ge0}=X_{\ge0}\setminus X_{&gt;0}</span>;
+          <span class="tex">\partial X</span> is its Zariski closure in <span class="tex">X</span>,
+          and <span class="tex">C_1,\dots,C_r</span> are the irreducible components of
+          <span class="tex">\partial X</span> of dimension <span class="tex">D-1</span>.</li>
+        <li><span class="tex">C_{i,\ge0}</span>: the closure of the interior of
+          <span class="tex">C_i\cap\partial X_{\ge0}</span> in <span class="tex">C_i(\mathbb R)</span>.
+          The pairs <span class="tex">(C_i,C_{i,\ge0})</span> are the
+          <strong>boundary components</strong>.</li>
+      </ul>
+      <p class="small muted">Uniqueness needs that <span class="tex">X</span> has no non-zero
+        holomorphic <span class="tex">D</span>-forms. The paper usually also assumes
+        <span class="tex">X</span> normal.</p>
+    </div>
+    <div>
+      <p><strong>Definition.</strong> <span class="tex">(X,X_{\ge0})</span> is a
+        <strong>positive geometry</strong> of dimension <span class="tex">D</span> if:</p>
+      <ul>
+        <li><span class="tex">D=0</span>: <span class="tex">X</span> is a single point,
+          <span class="tex">X_{\ge0}=X</span>, and the 0-form
+          <span class="tex">\Omega(X,X_{\ge0})</span> is <span class="tex">\pm1</span>, depending
+          on the orientation.</li>
+        <li><span class="tex">D&gt;0</span>, <strong>(P1)</strong>: every boundary component
+          <span class="tex">(C,C_{\ge0})</span> is a positive geometry of dimension
+          <span class="tex">D-1</span>.</li>
+        <li><span class="tex">D&gt;0</span>, <strong>(P2)</strong>: there exists a unique
+          non-zero rational <span class="tex">D</span>-form
+          <span class="tex">\Omega(X,X_{\ge0})</span> on <span class="tex">X</span>, the
+          <strong>canonical form</strong>, with</li>
+      </ul>
+      <div class="tex block">\operatorname{Res}_{C}\,\Omega(X,X_{\ge0})=\Omega(C,C_{\ge0})</div>
+      <p>along every boundary component <span class="tex">C</span>, and no singularities
+        elsewhere.</p>
+      <p class="pattern">In this talk: <span class="tex">X=\mathbb P^1</span> or
+        <span class="tex">\mathbb P^2</span>, <span class="tex">X_{\ge0}</span> a segment or a
+        polygon, <span class="tex">\Omega=C\,dx\,dy</span>.</p>
+    </div>
   </div>
 </section>
 
