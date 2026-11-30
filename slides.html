@@ -64,8 +64,8 @@
       <p class="kicker">Interactive slides · companion to an IGS 2019 poster paper</p>
       <h1>Positive Geometries for Barycentric Interpolation</h1>
       <p class="byline">Márton Vaitkus, Budapest University of Technology and Economics</p>
-      <p class="big">Barycentric coordinates are ratios of functions that become infinite on the
-        boundary. Positive geometries say where these functions come from.</p>
+      <p class="big">Barycentric coordinates are ratios of functions with poles on the boundary.
+        Positive geometries explain these functions.</p>
     </div>
     <!-- the teaser of the page: the canonical function of a pentagon over the whole plane -->
     <figure class="fig hero-fig" data-figure="hero" data-aspect="0.95"></figure>
@@ -78,15 +78,13 @@
   <h2>The argument in five steps</h2>
   <div class="slide-body">
     <ol class="steps big">
-      <li><strong>Rewrite</strong> the classical formulas: each weight is a function with poles near
-        its own vertex, divided by a function with poles on the whole boundary.</li>
-      <li><strong>The denominator</strong> is the <em>canonical function</em> of the domain, which
-        positive geometries attach to a region by one rule.</li>
-      <li><strong>The numerators</strong> are canonical functions too, of an infinite wedge at
-        each vertex. That the weights sum to one then needs no computation.</li>
-      <li><strong>The adjoint</strong> is the polynomial that appears over a common denominator.</li>
-      <li><strong>How far does it reach?</strong> Three open problems of the paper, and what has
-        been published since 2019.</li>
+      <li><strong>Rewrite</strong> the classical formulas: a weight with poles at its vertex,
+        over a sum with poles on the whole boundary.</li>
+      <li><strong>The denominator</strong>: the <em>canonical function</em> of the domain.</li>
+      <li><strong>The numerators</strong>: canonical functions of wedges, so the weights sum
+        to one.</li>
+      <li><strong>The adjoint</strong>: the polynomial over the common denominator.</li>
+      <li><strong>How far does it reach?</strong> Three open problems; work since 2019.</li>
     </ol>
   </div>
 </section>
@@ -103,31 +101,28 @@
 <section class="slide divider" id="part-background" data-part="0 · Background" data-more="#background" data-title="Background">
   <p class="kicker">Background</p>
   <h2>Interpolation with barycentric coordinates</h2>
-  <p>What it is used for, the classical formulas as they are usually written, and the common
-    generalised barycentric coordinates. Not part of the 2019 paper.</p>
+  <p>Uses, the classical formulas, and the common generalised coordinates. Not part of the
+    2019 paper.</p>
 </section>
 
 <section class="slide text two" id="uses" data-part="0 · Background" data-more="#background">
   <h2>What interpolation is used for</h2>
   <div class="slide-body">
     <div>
-      <p>Data are known at a few points and are extended by a weighted average:</p>
+      <p>Data at a few points, extended by a weighted average:</p>
       <div class="tex block">f(\mathbf x)=\sum_i\lambda_i(\mathbf x)\,f_i</div>
-      <p>The weights depend on the position, not on the data. The data can be numbers,
-        colours, points or vectors.</p>
-      <p><strong>The question:</strong> how to choose the weight functions
-        <span class="tex">\lambda_i</span>.</p>
+      <ul>
+        <li>The weights depend on the position, not on the data.</li>
+        <li>Data: numbers, colours, points, vectors.</li>
+      </ul>
+      <p><strong>The question:</strong> how to choose the <span class="tex">\lambda_i</span>.</p>
     </div>
     <ul>
-      <li><strong>Triangles:</strong> colours and normals in rendering; linear finite
-        elements.</li>
-      <li><strong>Polygonal elements</strong> in simulation (Wachspress’ original aim).</li>
-      <li><strong>Mesh parameterisation:</strong> each vertex as an average of its
-        neighbours.</li>
-      <li><strong>Cage deformation:</strong> a point moves to
-        <span class="tex">\sum_i\lambda_i\,\mathbf p_i'</span> when the cage vertices move.</li>
-      <li><strong>Image editing:</strong> spreading boundary differences into a pasted
-        region.</li>
+      <li><strong>Triangles:</strong> shading; linear finite elements.</li>
+      <li><strong>Polygonal elements</strong> in simulation (Wachspress).</li>
+      <li><strong>Mesh parameterisation:</strong> a vertex as an average of its neighbours.</li>
+      <li><strong>Cage deformation:</strong> <span class="tex">\mathbf x\mapsto\sum_i\lambda_i\,\mathbf p_i'</span>.</li>
+      <li><strong>Image editing:</strong> spreading boundary differences.</li>
       <li><strong>Multi-sided surface patches.</strong></li>
     </ul>
   </div>
@@ -141,8 +136,8 @@
       <ul>
         <li>The only weights with <span class="tex">\lambda_a+\lambda_b=1</span> and
           <span class="tex">\lambda_a a+\lambda_b b=x</span>.</li>
-        <li>The weight of an end point is the share of the piece on the <em>other</em> side
-          of <span class="tex">x</span>.</li>
+        <li>Weight of an end point: the share of the piece on the <em>other</em> side of
+          <span class="tex">x</span>.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="lerp"></figure>
@@ -194,16 +189,14 @@
   <div class="slide-body">
     <div class="slide-text">
       <p><span class="tex">\lambda_i\ge0</span>, <span class="tex">\sum_i\lambda_i=1</span>:
-        <span class="tex">\lambda(\mathbf x)</span> is a point of the simplex with
-        <span class="tex">n</span> corners <span class="tex">\mathbf e_i</span>.</p>
+        <span class="tex">\lambda(\mathbf x)</span> is a point of the simplex with corners
+        <span class="tex">\mathbf e_i</span>.</p>
       <div class="tex block">\pi:\ \mathbf e_i\mapsto\mathbf p_i,\qquad \pi\bigl(\lambda(\mathbf x)\bigr)=\mathbf x</div>
       <ul>
-        <li>Linear precision: the polygon is lifted into the simplex, and
-          <span class="tex">\pi</span> maps it back.</li>
+        <li>Linear precision: <span class="tex">\pi</span> maps the lifted polygon back.</li>
         <li>Vertices go to corners, edges to edges.</li>
-        <li>Over <span class="tex">\mathbf x</span>: a polytope of dimension
-          <span class="tex">n-3</span> of all non-negative coordinates. Coordinates choose one
-          point of it.</li>
+        <li>Over <span class="tex">\mathbf x</span>: all non-negative coordinates, a polytope of
+          dimension <span class="tex">n-3</span>. Coordinates pick one point.</li>
         <li>Quadrilateral: a segment between the two triangulations.</li>
       </ul>
     </div>
@@ -245,19 +238,18 @@
   <div class="slide-body">
     <div class="slide-text">
       <ol class="steps">
-        <li><strong>A formula with free parameters</strong> (Floater, Hormann, Kós):
+        <li><strong>Formula with free parameters</strong> (Floater, Hormann, Kós):
           <span class="tex">w_i=\dfrac{c_{i+1}A_{i-1}-c_iB_i+c_{i-1}A_i}{A_{i-1}A_i}</span>;
           <span class="tex">c_i=r_i^{\,p}</span>, <span class="tex">p=0,1,2</span>: Wachspress, mean
           value, discrete harmonic.</li>
-        <li><strong>A closed polygon around the point</strong>, edge <span class="tex">i</span>
-          perpendicular to <span class="tex">\mathbf p_i-\mathbf x</span> at the distance
-          <span class="tex">c_i/r_i</span>: <span class="tex">w_i=L_i/r_i</span>. The same
-          coordinates as 1.</li>
-        <li><strong>An average over directions</strong>: mean value (rays, or the projection
-          onto a circle around <span class="tex">\mathbf x</span>), Gordon–Wixom (chords); works
-          for curved boundaries.</li>
-        <li><strong>An equation or an optimisation problem</strong>: harmonic, maximum entropy,
-          local barycentric coordinates.</li>
+        <li><strong>Closed polygon around <span class="tex">\mathbf x</span></strong>: edge
+          <span class="tex">i</span> perpendicular to <span class="tex">\mathbf p_i-\mathbf x</span>
+          at distance <span class="tex">c_i/r_i</span>; <span class="tex">w_i=L_i/r_i</span>.
+          Same coordinates as 1.</li>
+        <li><strong>Average over directions</strong>: mean value (rays, circle), Gordon–Wixom
+          (chords). Also for curved boundaries.</li>
+        <li><strong>Equation or optimisation</strong>: harmonic, maximum entropy, local
+          coordinates.</li>
       </ol>
     </div>
     <figure class="fig" data-figure="constructions"></figure>
@@ -268,8 +260,8 @@
   <h2>Curved boundaries: transfinite interpolation</h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>Data <span class="tex">f</span> on the whole boundary; a <strong>kernel</strong> <span class="tex">w(\mathbf x,\theta)</span> in
-        place of the coordinates:
+      <p>Data <span class="tex">f</span> on the boundary; a <strong>kernel</strong> <span class="tex">w(\mathbf x,\theta)</span> replaces
+        the coordinates:
         <span class="tex">g(\mathbf x)=\dfrac{\int w\,f(\mathbf q(\theta))\,d\theta}{\int w\,d\theta}</span>.</p>
       <table class="compare compact">
         <thead><tr><th></th><th>Weight per unit angle</th></tr></thead>
@@ -282,8 +274,8 @@
         </tbody>
       </table>
       <ul>
-        <li>First three: <span class="tex">w=(g+g'')/\rho</span> with <span class="tex">g=\rho^{\,p-1}</span>; <span class="tex">g</span> is the support function
-          of the closed curve around <span class="tex">\mathbf x</span> (recipe 2).</li>
+        <li>First three: <span class="tex">w=(g+g'')/\rho</span>, <span class="tex">g=\rho^{\,p-1}</span> the support function
+          of the curve of recipe 2.</li>
         <li>Coordinates of inscribed polygons converge to the kernels.</li>
         <li>Total weight: twice the area (Wachspress) or the perimeter (mean value) of the
           polar dual.</li>
@@ -298,15 +290,12 @@
   <div class="slide-body">
     <div class="slide-text">
       <ul>
-        <li><strong>Cage:</strong> a point keeps its coordinates and moves to
-          <span class="tex">\sum_i\lambda_i\,\mathbf p_i'</span>.</li>
-        <li><strong>Mesh:</strong> boundary on a circle; each inner vertex is the average of
-          its neighbours, <span class="tex">\mathbf u_i=\sum_j\lambda_{ij}\,\mathbf u_j</span>.</li>
-        <li><strong>Image:</strong> the differences on the boundary of the pasted piece are
-          interpolated and added.</li>
+        <li><strong>Cage:</strong> <span class="tex">\mathbf x\mapsto\sum_i\lambda_i\,\mathbf p_i'</span>.</li>
+        <li><strong>Mesh:</strong> boundary on a circle; inner vertices
+          <span class="tex">\mathbf u_i=\sum_j\lambda_{ij}\,\mathbf u_j</span>.</li>
+        <li><strong>Image:</strong> boundary differences are interpolated and added.</li>
       </ul>
-      <p class="small muted">The coordinates are computed once and applied to positions or
-        colours.</p>
+      <p class="small muted">Coordinates computed once, applied to positions or colours.</p>
     </div>
     <figure class="fig" data-figure="uses"></figure>
   </div>
@@ -316,11 +305,9 @@
   <h2>S-patches: Bézier simplices over a polygon</h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>Bézier curve: binomial terms of <span class="tex">((1-t)+t)^d</span>. Simplex with <span class="tex">n</span> corners: multinomial
-        terms</p>
+      <p>Bézier curve: terms of <span class="tex">((1-t)+t)^d</span>. Simplex with <span class="tex">n</span> corners:</p>
       <div class="tex block">B^d_{\mathbf i}(\lambda)=\frac{d!}{i_1!\cdots i_n!}\,\lambda_1^{\,i_1}\cdots\lambda_n^{\,i_n}</div>
-      <p><strong>S-patch</strong> (Loop, DeRose): insert the coordinates of a polygon with
-        <span class="tex">n</span> sides,</p>
+      <p><strong>S-patch</strong> (Loop, DeRose): insert the coordinates of a polygon:</p>
       <div class="tex block">\mathbf S(\mathbf x)=\sum_{|\mathbf i|=d}B^d_{\mathbf i}(\lambda(\mathbf x))\,\mathbf P_{\mathbf i}</div>
       <ul>
         <li><span class="tex">\binom{n+d-1}{d}</span> control points; convex hull; de Casteljau.</li>
@@ -344,15 +331,13 @@
   <h2>Interpolation on a segment, written with poles</h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>Linear interpolation, divided above and below by <span class="tex">(x-a)(b-x)</span>:</p>
+      <p>Linear interpolation, divided by <span class="tex">(x-a)(b-x)</span>:</p>
       <div class="tex block">f(x)=\frac{\dfrac{1}{x-a}\,f(a)+\dfrac{1}{b-x}\,f(b)}{\dfrac{1}{x-a}+\dfrac{1}{b-x}}</div>
       <ul>
-        <li>Each data value is weighted by a function with a <strong>pole at its own
-          point</strong>.</li>
-        <li>The denominator has simple poles at both ends:
+        <li>Each weight has a <strong>pole at its own point</strong>.</li>
+        <li>Denominator: simple poles at both ends,
           <span class="tex">\frac{1}{x-a}+\frac{1}{b-x}=\frac{b-a}{(x-a)(b-x)}</span>.</li>
-        <li>Interpolation happens <em>because</em> the weights blow up, as in Shepard
-          interpolation.</li>
+        <li>Interpolation <em>because</em> the weights blow up (Shepard).</li>
       </ul>
     </div>
     <figure class="fig" data-figure="segment"></figure>
@@ -365,13 +350,12 @@
     <div class="slide-text">
       <div class="tex block">F(\mathbf x)=\frac{\sum_i w_i(\mathbf x)\,f_i}{\sum_k w_k(\mathbf x)},\qquad w_i=\frac{1}{|\mathbf x-\mathbf x_i|^{p}}</div>
       <ul>
-        <li>Scattered data, any dimension; no polygon needed.</li>
-        <li>Positive weights with sum one; interpolation because the weights blow up.</li>
-        <li><span class="tex">p&gt;1</span>: flat spot at every data point.
-          <span class="tex">p=1</span>: corner. <span class="tex">p&lt;1</span>: cusp.</li>
+        <li>Scattered data, any dimension, no polygon.</li>
+        <li>Positive weights with sum one.</li>
+        <li><span class="tex">p&gt;1</span>: flat spots. <span class="tex">p=1</span>: corners.
+          <span class="tex">p&lt;1</span>: cusps.</li>
         <li>Two points on a line, <span class="tex">p=1</span>: linear interpolation.</li>
-        <li>Otherwise no linear precision. For that, the poles have to lie on lines
-          (next slides).</li>
+        <li>Otherwise no linear precision: that needs poles on lines.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="shepard"></figure>
@@ -382,16 +366,15 @@
   <h2>The same trick on a triangle</h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p><span class="tex">\lambda_i=A_i/A</span>, with <span class="tex">A_i</span> the area of the
-        small triangle opposite <span class="tex">\mathbf p_i</span>. Divide by
-        <span class="tex">A_0A_1A_2</span>:</p>
+      <p><span class="tex">\lambda_i=A_i/A</span>, <span class="tex">A_i</span>: area opposite
+        <span class="tex">\mathbf p_i</span>. Divide by <span class="tex">A_0A_1A_2</span>:</p>
       <div class="tex block">f(\mathbf x)=\frac{\dfrac{f(\mathbf p_0)}{A_1A_2}+\dfrac{f(\mathbf p_1)}{A_2A_0}+\dfrac{f(\mathbf p_2)}{A_0A_1}}{\dfrac{A}{A_0A_1A_2}}</div>
       <ul>
-        <li>Each <span class="tex">A_i</span> is linear in <span class="tex">\mathbf x</span> and
-          vanishes on the side opposite <span class="tex">\mathbf p_i</span>.</li>
-        <li>The weight of <span class="tex">\mathbf p_0</span> has poles on the
-          <strong>two sides that meet at</strong> <span class="tex">\mathbf p_0</span>.</li>
-        <li>The denominator has poles on all three sides.</li>
+        <li><span class="tex">A_i</span> is linear and vanishes on the side opposite
+          <span class="tex">\mathbf p_i</span>.</li>
+        <li>Weight of <span class="tex">\mathbf p_0</span>: poles on the
+          <strong>two sides through</strong> <span class="tex">\mathbf p_0</span>.</li>
+        <li>Denominator: poles on all three sides.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="triangle"></figure>
@@ -402,16 +385,14 @@
   <h2>Convex polygons: Wachspress coordinates</h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>Generalised barycentric coordinates: <span class="tex">\lambda_i\ge0</span>,
-        <span class="tex">\sum_i\lambda_i=1</span>,
+      <p><span class="tex">\lambda_i\ge0</span>, <span class="tex">\sum_i\lambda_i=1</span>,
         <span class="tex">\sum_i\lambda_i\,\mathbf p_i=\mathbf x</span>. Wachspress’ rational
         choice:</p>
       <div class="tex block">\lambda_i=\frac{w_i}{\sum_k w_k},\qquad w_i(\mathbf x)=\frac{C_i}{A_{i-1}(\mathbf x)\,A_i(\mathbf x)}</div>
-      <p class="pattern"><strong>The common pattern.</strong> A weight has poles on the part of
-        the boundary through its vertex; the sum of the weights has poles on the whole
-        boundary.</p>
-      <p>Open: why these functions, and why does their sum behave so well? Positive
-        geometries answer both.</p>
+      <p class="pattern"><strong>The pattern.</strong> A weight has poles on the boundary
+        through its vertex; the sum has poles on the whole boundary.</p>
+      <p>Why these functions? Why does the sum behave so well? Positive geometries answer
+        both.</p>
     </div>
     <figure class="fig" data-figure="wpoles"></figure>
   </div>
@@ -496,16 +477,14 @@
   <div class="slide-body">
     <div class="slide-text">
       <ul>
-        <li>Sample <span class="tex">C</span> along a line at distance
-          <span class="tex">\varepsilon</span> from an edge: it grows like
-          <span class="tex">1/\varepsilon</span>.</li>
-        <li><span class="tex">\varepsilon\,C</span> converges to the canonical function of the
+        <li>At distance <span class="tex">\varepsilon</span> from an edge,
+          <span class="tex">C</span> grows like <span class="tex">1/\varepsilon</span>.</li>
+        <li><span class="tex">\varepsilon\,C</span> tends to the canonical function of the
           edge, <span class="tex">\dfrac{L}{s(L-s)}</span>.</li>
-        <li>One more residue, at the ends of the edge: <span class="tex">+1</span> and
+        <li>Residues at the ends of the edge: <span class="tex">+1</span> and
           <span class="tex">-1</span>.</li>
       </ul>
-      <p class="pattern">For interpolation: the construction on a polygon restricts to linear
-        interpolation along each edge.</p>
+      <p class="pattern">On each edge the construction reduces to linear interpolation.</p>
     </div>
     <figure class="fig" data-figure="residue"></figure>
   </div>
@@ -514,11 +493,11 @@
 <section class="slide text" id="additivity" data-part="2 · Positive geometries" data-more="#positive">
   <h2>Additivity and further examples</h2>
   <div class="slide-body">
-    <p><strong>Additivity.</strong> Cut a region into pieces: the canonical forms of the pieces
-      add up. The poles at the cut have opposite residues and cancel:</p>
+    <p><strong>Additivity.</strong> Cut a region: the canonical forms of the pieces add up,
+      and the poles at the cut cancel.</p>
     <div class="tex block">\underbrace{\frac{1}{x-a}+\frac{1}{c-x}}_{[a,c]}+\underbrace{\frac{1}{x-c}+\frac{1}{b-x}}_{[c,b]}
       =\frac{1}{x-a}+\frac{1}{b-x}.</div>
-    <p>Hence convex polygons and polytopes are positive geometries: triangulate and add.</p>
+    <p>So convex polygons and polytopes are positive geometries: triangulate and add.</p>
     <div class="two-col">
       <div>
         <p><strong>Generalised simplices</strong> — constant numerator</p>
@@ -545,23 +524,21 @@
 <section class="slide divider" id="part-coordinates" data-part="3 · Ratios of canonical forms" data-more="#coordinates" data-title="Part 3 · Ratios of canonical forms">
   <p class="kicker">Part 3</p>
   <h2>Barycentric coordinates as ratios of canonical forms</h2>
-  <p>The denominators were canonical functions of the whole domain. The numerators are
-    canonical functions as well.</p>
+  <p>The denominators were canonical functions. So are the numerators.</p>
 </section>
 
 <section class="slide text" id="recipe" data-part="3 · Ratios of canonical forms" data-more="#coordinates">
   <h2>The recipe for the weight of a vertex</h2>
   <div class="slide-body">
     <ol class="steps big">
-      <li><strong>Keep</strong> only the pieces of the boundary that meet at the vertex.</li>
-      <li><strong>Close them up</strong> with one extra side, infinitely far away as seen from
-        the evaluation point: the point or line <span class="tex">x^*</span> dual to
-        <span class="tex">x</span>. It adds no pole at any finite point.</li>
-      <li><strong>Divide</strong> the canonical function of this region by that of the whole
-        shape.</li>
+      <li><strong>Keep</strong> the boundary pieces through the vertex.</li>
+      <li><strong>Close them up</strong> with one side at infinity as seen from
+        <span class="tex">x</span>: the point or line <span class="tex">x^*</span> dual to
+        <span class="tex">x</span>. No new finite pole.</li>
+      <li><strong>Divide</strong> by the canonical function of the whole shape.</li>
     </ol>
-    <p><strong>Segment.</strong> The half line from <span class="tex">a</span> has canonical
-      function <span class="tex">1/(x-a)</span>, and</p>
+    <p><strong>Segment.</strong> Half line from <span class="tex">a</span>:
+      <span class="tex">1/(x-a)</span>.</p>
     <div class="tex block">\lambda_a(x)=\frac{\Omega([a,x^*])}{\Omega([a,b])}
       =\frac{1}{x-a}\cdot\frac{(x-a)(b-x)}{b-a}=\frac{b-x}{b-a}.</div>
   </div>
@@ -589,24 +566,25 @@
   <h2>Why the weights sum to one</h2>
   <div class="slide-body">
     <div>
-      <p>The claim is <span class="tex">\sum_i w_i=C_P</span>. But the wedges are not a
-        subdivision: each contains the whole polygon, and they overlap.</p>
-      <p><strong>First answer: cancelling poles.</strong> Projectively, every wedge is a triangle
-        with a third side <span class="tex">\mathbf x^*</span> at infinity. In the sum these poles
-        at infinity cancel, like the poles at a cut. The wedges form a
-        <em>signed triangulation</em> of <span class="tex">P</span>.</p>
-      <p class="pattern">The partition of unity is the statement that the pieces of a tiling
-        add up to the whole.</p>
+      <p>Claim: <span class="tex">\sum_i w_i=C_P</span>. But the wedges overlap, and each
+        contains <span class="tex">P</span>.</p>
+      <p><strong>First answer: cancelling poles.</strong></p>
+      <ul>
+        <li>Each wedge is a triangle with a side <span class="tex">\mathbf x^*</span> at
+          infinity.</li>
+        <li>In the sum the poles at infinity cancel, like poles at a cut.</li>
+        <li>The wedges are a <em>signed triangulation</em> of <span class="tex">P</span>.</li>
+      </ul>
+      <p class="pattern">Partition of unity: the pieces of a tiling add up to the whole.</p>
     </div>
     <div>
-      <p><strong>Second answer: the polar dual.</strong> Replace every edge line by the point</p>
+      <p><strong>Second answer: the polar dual.</strong> Edge line to point:</p>
       <div class="tex block">\mathbf d_k=\frac{\mathbf n_k}{h_k(\mathbf x)}</div>
       <p>The <span class="tex">\mathbf d_k</span> span the <strong>polar dual</strong>
-        <span class="tex">P^*_{\mathbf x}</span>, and the wedges become triangles that tile it:</p>
+        <span class="tex">P^*_{\mathbf x}</span>; the wedges become triangles that tile it:</p>
       <div class="tex block">\operatorname{Area}(\mathbf 0,\mathbf d_{i-1},\mathbf d_i)=\frac{w_i}{2},\qquad
         C_P(\mathbf x)=2\operatorname{Area}(P^*_{\mathbf x})</div>
-      <p class="small muted">This recovers Wachspress coordinates as ratios of polar dual
-        volumes (Ju, Schaefer, Warren, Desbrun). In dimension <span class="tex">d</span>:
+      <p class="small muted">Ju, Schaefer, Warren, Desbrun. Dimension <span class="tex">d</span>:
         <span class="tex">C_P=d!\operatorname{Vol}(P^*_{\mathbf x})</span>.</p>
     </div>
   </div>
@@ -652,8 +630,8 @@
   <h2>One dimension up <span class="badge alt">Added illustration</span></h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>In a <em>simple</em> polyhedron three face planes meet at a vertex and bound an
-        infinite cone, which takes the place of the wedge:</p>
+      <p><em>Simple</em> polyhedron: three face planes at a vertex bound a cone, in place of
+        the wedge.</p>
       <div class="tex block">w_v=\frac{|\det(\mathbf n_a,\mathbf n_b,\mathbf n_c)|}{h_a\,h_b\,h_c},\qquad \lambda_v=\frac{w_v}{C_P}</div>
       <div class="tex block">C_P=\sum_v w_v=3!\,\operatorname{Vol}(P^*_{\mathbf x})</div>
     </div>
@@ -667,13 +645,12 @@
     <div class="slide-text">
       <div class="tex block">C_P(\mathbf x)=\frac{\operatorname{adj}_P(\mathbf x)}{h_0(\mathbf x)\,h_1(\mathbf x)\cdots h_{n-1}(\mathbf x)}</div>
       <ul>
-        <li>Degree <span class="tex">n-3</span>: the parts of highest degree cancel (the poles
-          at infinity again).</li>
-        <li>Two non-adjacent edge lines cross outside the polygon; there the numerator
-          must vanish.</li>
-        <li>There are <span class="tex">n(n-3)/2</span> such points, exactly as many as fix a
-          curve of degree <span class="tex">n-3</span>.</li>
-        <li>The adjoint curve never enters the polygon.</li>
+        <li>Degree <span class="tex">n-3</span>: the top-degree parts cancel (poles at
+          infinity).</li>
+        <li>Zero where two non-adjacent edge lines cross.</li>
+        <li><span class="tex">n(n-3)/2</span> such points: exactly enough to fix a curve of
+          degree <span class="tex">n-3</span>.</li>
+        <li>The adjoint curve stays outside the polygon.</li>
       </ul>
       <p class="small muted">Wachspress; Warren’s definition through triangulations.</p>
     </div>
@@ -685,17 +662,15 @@
 <section class="slide text" id="open" data-part="4 · Open problems" data-more="#open" data-title="Part 4 · Three open problems of the paper">
   <h2>Three open problems of the paper</h2>
   <div class="slide-body">
-    <p class="big">Positive geometries exist well beyond polytopes. How far does the recipe
-      reach?</p>
+    <p class="big">Positive geometries go beyond polytopes. How far does the recipe reach?</p>
     <ol class="steps big">
-      <li><strong>Line space.</strong> Can barycentric coordinates for <em>lines</em> be defined
-        as ratios of canonical forms on the Grassmannian <span class="tex">G(2,4)</span>?</li>
-      <li><strong>Mean value coordinates.</strong> They are not rational. Is there a
-        “canonical function” of a disc, and a wider class of geometries with non-rational
-        forms?</li>
-      <li><strong>Splines and integral geometry.</strong> The dual-volume integral is the
-        Laplace transform of an indicator function, as in the theory of simplex, box and cone
-        splines. One theory for splines and barycentric interpolants?</li>
+      <li><strong>Line space.</strong> Coordinates for <em>lines</em> as ratios of canonical
+        forms on the Grassmannian <span class="tex">G(2,4)</span>?</li>
+      <li><strong>Mean value coordinates.</strong> Not rational. A “canonical function” of a
+        disc? Geometries with non-rational forms?</li>
+      <li><strong>Splines and integral geometry.</strong> The dual volume is a Laplace
+        transform of an indicator function, as for simplex, box and cone splines. One
+        theory for both?</li>
     </ol>
   </div>
 </section>
@@ -705,17 +680,16 @@
   <div class="slide-body">
     <div class="slide-text">
       <ul>
-        <li>Lines in 3D form a four-dimensional space, the Grassmannian
+        <li>Lines in 3D: a four-dimensional space, the Grassmannian
           <span class="tex">G(2,4)</span>.</li>
         <li>Plücker coordinates <span class="tex">p_{ij}</span>: six numbers up to scale, with
           <span class="tex">p_{12}p_{34}-p_{13}p_{24}+p_{14}p_{23}=0</span>.</li>
-        <li>The part with positive Plücker coordinates is a positive geometry.</li>
-        <li>The role of the triangle: the <em>tetrahedral line complex</em>. The six edge lines
-          of a tetrahedron take the place of the vertices and form the pattern of an
-          octahedron.</li>
+        <li>Positive Plücker coordinates: a positive geometry.</li>
+        <li>In place of the triangle: the <em>tetrahedral line complex</em>. The six edge
+          lines of a tetrahedron are the vertices, in the pattern of an octahedron.</li>
       </ul>
-      <p class="update">As of November 2026 we found no published construction of barycentric
-        coordinates in line space.</p>
+      <p class="update">No published construction of barycentric coordinates in line space
+        found (November 2026).</p>
     </div>
     <figure class="fig" data-figure="linespace"></figure>
   </div>
@@ -726,14 +700,14 @@
   <div class="slide-body">
     <div class="slide-text">
       <ul>
-        <li>A disc is not a positive geometry: its boundary has no corners, so the recursion
-          never arrives at points.</li>
-        <li>Still, there is a natural function singular along a conic:</li>
+        <li>A disc is not a positive geometry: no corners, so the recursion never reaches
+          points.</li>
+        <li>Still, a natural function singular on the circle:</li>
       </ul>
       <div class="tex block">C\;\propto\;\frac{1}{(1-x^2-y^2)^{3/2}}</div>
       <ul>
-        <li>It is a dual volume: the polar dual of a disc is an ellipse.</li>
-        <li>It is not rational, and grows like <span class="tex">1/h^{3/2}</span> at distance
+        <li>A dual volume: the polar dual of a disc is an ellipse.</li>
+        <li>Not rational; grows like <span class="tex">1/h^{3/2}</span> at distance
           <span class="tex">h</span> from the circle, not like <span class="tex">1/h</span>.</li>
       </ul>
     </div>
@@ -747,28 +721,26 @@
   <div class="slide-body">
     <table class="compare">
       <tbody>
-        <tr><th>Curved boundaries</th><td>Polypols are positive geometries; Wachspress’ conjecture
-          on the adjoint is false in general (Kohn et al.; Brüser 2026).</td></tr>
-        <tr><th>Mixed Hodge theory</th><td>Existence and uniqueness of canonical forms from
-          topology: rank and genus (Brown, Dupont 2025).</td></tr>
-        <tr><th>Dual volumes</th><td>Canonical functions as Laplace transforms of measures;
-          non-rational transforms of curved regions (Gao–Lam–Xue; Mazzucchelli–Raman;
-          Shapiro).</td></tr>
-        <tr><th>Splines, toric geometry</th><td>The denominator of a canonical function is the
-          Laplace transform of a spline; the adjoint is a differential operator.</td></tr>
-        <tr><th>One variable</th><td>The barycentric formula of approximation theory, residues
-          and Hermite’s contour integral.</td></tr>
-        <tr><th>Tropical geometry</th><td>The dual volume as the integral of a piecewise linear
-          function; coordinates between Wachspress and maximum entropy.</td></tr>
+        <tr><th>Curved boundaries</th><td>Polypols are positive geometries; Wachspress’
+          conjecture on the adjoint fails (Kohn et al.; Brüser 2026).</td></tr>
+        <tr><th>Mixed Hodge theory</th><td>Existence and uniqueness from topology: rank and
+          genus (Brown, Dupont 2025).</td></tr>
+        <tr><th>Dual volumes</th><td>Laplace transforms of measures; non-rational for curved
+          regions (Gao–Lam–Xue; Mazzucchelli–Raman; Shapiro).</td></tr>
+        <tr><th>Splines, toric geometry</th><td>Denominator: Laplace transform of a spline.
+          Adjoint: a differential operator.</td></tr>
+        <tr><th>One variable</th><td>The barycentric formula, residues, Hermite’s contour
+          integral.</td></tr>
+        <tr><th>Tropical geometry</th><td>Dual volume as the integral of a piecewise linear
+          function; between Wachspress and maximum entropy.</td></tr>
         <tr><th>Mean value coordinates</th><td>Area versus perimeter of one dual polygon.</td></tr>
         <tr><th>Push-forwards</th><td>The bilinear patch computes the canonical function of a
           quadrilateral.</td></tr>
-        <tr><th>Line space</th><td>What is known about the canonical form of the positive
-          Grassmannian.</td></tr>
+        <tr><th>Line space</th><td>What is known about the positive Grassmannian.</td></tr>
       </tbody>
     </table>
-    <p class="small muted">Nothing in this part is in the 2019 paper. The summaries are ours;
-      please consult the cited papers for the precise statements.</p>
+    <p class="small muted">Not in the 2019 paper. The summaries are ours; see the cited papers
+      for the precise statements.</p>
   </div>
 </section>
 
@@ -780,8 +752,8 @@
       <ul>
         <li>Quasi-regular rational polypols are positive geometries (Kohn et al.).</li>
         <li>The adjoint passes through the <em>residual points</em>.</li>
-        <li>Wachspress’ conjecture, that the adjoint of a regular polycon stays outside it, is
-          <strong>false</strong>: Brüser (2026), three ellipses.</li>
+        <li>Wachspress’ conjecture (the adjoint of a regular polycon stays outside) is
+          <strong>false</strong>: Brüser 2026, three ellipses.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="polycon"></figure>
@@ -798,8 +770,8 @@
       <ul>
         <li><span class="tex">Q=1-x^2-y^2</span>, adjoint <span class="tex">D=1+2y</span>.</li>
         <li><span class="tex">W_O</span> is the wedge recipe of Part 3.</li>
-        <li>The others are not canonical forms of sub-regions in any obvious way, and depend on
-          the arbitrary position of <span class="tex">M</span>.</li>
+        <li>The others: not canonical forms of sub-regions in an obvious way; they depend
+          on the position of <span class="tex">M</span>.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="pizzabasis"></figure>
@@ -810,28 +782,27 @@
   <h2>Why a canonical form exists: mixed Hodge theory <span class="badge">Later development</span></h2>
   <div class="slide-body">
     <div>
-      <p><strong>Brown, Dupont (2025).</strong> A region whose boundary lies on
-        <span class="tex">Y\subset X</span> is a class in the relative homology group
-        <span class="tex">H_n(X,Y)</span>. Its mixed Hodge structure supplies two numbers:</p>
+      <p><strong>Brown, Dupont (2025).</strong> A region with boundary on
+        <span class="tex">Y\subset X</span> is a class in <span class="tex">H_n(X,Y)</span>. Its
+        mixed Hodge structure gives two numbers:</p>
       <div class="tex block">\operatorname{cr}=h^{0,0},\qquad g=\sum_{p&gt;0}h^{-p,0}</div>
       <div class="tex block">\dim\Omega^n_{\log}(X\setminus Y)=\operatorname{cr}+g</div>
       <ul>
-        <li>The <strong>combinatorial rank</strong> counts the canonical forms that exist.</li>
-        <li>The <strong>genus</strong> counts the ways in which they fail to be unique.</li>
-        <li>Genus zero: the canonical form is the only logarithmic form with residue
-          <span class="tex">\pm1</span> at the corners of the region and 0 at the others.</li>
+        <li><strong>Combinatorial rank:</strong> how many canonical forms exist.</li>
+        <li><strong>Genus:</strong> how far they are from unique.</li>
+        <li>Genus zero: the only logarithmic form with residue <span class="tex">\pm1</span> at
+          the corners of the region and 0 at the others.</li>
       </ul>
     </div>
     <div>
-      <p><strong>Proved in this setting:</strong> additivity, residues (for boundary
-        pieces of genus zero), push-forwards, products.</p>
-      <p><strong>Polygons.</strong> With edge functions <span class="tex">f_i</span>:</p>
+      <p><strong>Proved:</strong> additivity, residues (boundary pieces of genus zero),
+        push-forwards, products.</p>
+      <p><strong>Polygons</strong>, edge functions <span class="tex">f_i</span>:</p>
       <div class="tex block">\varpi_P=-\sum_i d\log f_i\wedge d\log f_{i+1}</div>
-      <p>One term per corner: this is the wedge decomposition of Part 3, and the Wachspress
-        coordinate of a vertex is the share of its corner.</p>
-      <p class="small muted">Hodge theory does not address positivity inside the domain; for
-        that the adjoint remains the tool. Genus zero is sufficient but not necessary
-        (Koefler, Pavlov, Sinn).</p>
+      <p>One term per corner: the wedges of Part 3. The Wachspress coordinate of a vertex is
+        the share of its corner.</p>
+      <p class="small muted">No statement on positivity inside; for that the adjoint remains
+        the tool. Genus zero is sufficient, not necessary (Koefler, Pavlov, Sinn).</p>
     </div>
   </div>
 </section>
@@ -841,12 +812,11 @@
   <div class="slide-body">
     <div class="slide-text">
       <ul>
-        <li><span class="tex">\varepsilon=0</span>: a nodal cubic. The teardrop has one corner;
-          the residue of its form along the boundary has a simple pole at each end, the form
-          of a segment.</li>
-        <li><span class="tex">\varepsilon&gt;0</span>: a smooth cubic of genus one. The residue is
-          finite all the way round: it is the holomorphic form of the curve.</li>
-        <li>That form has become the ambiguity, and the oval has no canonical form.</li>
+        <li><span class="tex">\varepsilon=0</span>: nodal cubic. The teardrop has one corner;
+          the residue along its boundary has a simple pole at each end, like a segment.</li>
+        <li><span class="tex">\varepsilon&gt;0</span>: smooth cubic, genus one. The residue is
+          finite all the way round: the holomorphic form of the curve.</li>
+        <li>That form is the ambiguity: the oval has no canonical form.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="hodgecubic"></figure>
@@ -867,15 +837,14 @@
   <h2>Dual volumes become measures <span class="badge">Later development</span></h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>Take the polar dual <span class="tex">P^*</span> about the origin, once and for all:</p>
+      <p>Polar dual <span class="tex">P^*</span> about the origin, once and for all:</p>
       <div class="tex block">C(\mathbf x)=2\int_{P^*}\frac{\mu(\mathbf y)\,d\mathbf y}{(1+\mathbf x\cdot\mathbf y)^{3}}</div>
       <ul>
-        <li>Polygon: <span class="tex">\mu\equiv1</span>, the dual-volume formula.</li>
-        <li>Disc cut by a line: the same formula with a density
-          <span class="tex">0\le\mu\le1</span> on the dual region (Mazzucchelli, Raman 2025).</li>
-        <li>For the unit disc the transform is
-          <span class="tex">2\pi(1-u^2-v^2)^{-3/2}</span>: algebraic, not rational
-          (Shapiro 2026).</li>
+        <li>Polygon: <span class="tex">\mu\equiv1</span>, the dual volume.</li>
+        <li>Disc cut by a line: a density <span class="tex">0\le\mu\le1</span>
+          (Mazzucchelli, Raman 2025).</li>
+        <li>Unit disc: <span class="tex">2\pi(1-u^2-v^2)^{-3/2}</span>, algebraic but not
+          rational (Shapiro 2026).</li>
       </ul>
     </div>
     <figure class="fig" data-figure="dualmeasure"></figure>
@@ -886,15 +855,14 @@
   <h2>The cone over the dual polygon <span class="badge alt">Added remark</span></h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>Write <span class="tex">h_i(\mathbf x)=\langle \mathbf a_i,(1,\mathbf x)\rangle</span>.
-        The vectors <span class="tex">\mathbf a_i</span> span a cone
-        <span class="tex">C\subset\mathbb R^3</span>, and</p>
-      <div class="tex block">C_P(\mathbf x)=\mathcal L\big[\mathbf 1_C\big](1,\mathbf x)</div>
+      <p><span class="tex">h_i(\mathbf x)=\langle \mathbf a_i,(1,\mathbf x)\rangle</span>. The
+        <span class="tex">\mathbf a_i</span> span a cone <span class="tex">K\subset\mathbb R^3</span>:</p>
+      <div class="tex block">C_P(\mathbf x)=\mathcal L\big[\mathbf 1_K\big](1,\mathbf x)</div>
       <ul>
-        <li>The canonical function is the Laplace transform of the indicator function of the
-          cone: the third open problem.</li>
-        <li>The cone does not depend on <span class="tex">\mathbf x</span>. The point only
-          chooses the cutting plane; the cut is the dual polygon.</li>
+        <li>The canonical function is the Laplace transform of the indicator function of
+          the cone: open problem 3.</li>
+        <li>The cone does not depend on <span class="tex">\mathbf x</span>. The point chooses
+          the cutting plane; the cut is the dual polygon.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="conecut"></figure>
@@ -905,14 +873,14 @@
   <h2>Splines and the Laplace transform <span class="badge alt">Added remark</span></h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p><span class="tex">T</span>: the multivariate spline (truncated power) of the vectors
-        <span class="tex">\mathbf a_i</span>, a second function on the same cone.</p>
-      <div class="tex block">\mathcal L\big[\mathbf 1_C\big](1,\mathbf x)=\frac{\operatorname{adj}_P(\mathbf x)}{\prod_i h_i(\mathbf x)}</div>
+      <p><span class="tex">T</span>: the multivariate spline (truncated power) of the
+        <span class="tex">\mathbf a_i</span>, on the same cone <span class="tex">K</span>.</p>
+      <div class="tex block">\mathcal L\big[\mathbf 1_K\big](1,\mathbf x)=\frac{\operatorname{adj}_P(\mathbf x)}{\prod_i h_i(\mathbf x)}</div>
       <div class="tex block">\mathcal L\big[T\big](1,\mathbf x)=\frac{1}{\prod_i h_i(\mathbf x)}</div>
       <ul>
         <li>Uniform density on the dual polygon: the canonical function.</li>
         <li>Spline density: its denominator alone.</li>
-        <li>The adjoint is the ratio of the two measurements.</li>
+        <li>The adjoint: the ratio of the two.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="splinedual"></figure>
@@ -923,16 +891,14 @@
   <h2>The adjoint as a differential operator <span class="badge alt">Added remark</span></h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>Under the Laplace transform, multiplying by
-        <span class="tex">\langle\mathbf u,\mathbf a\rangle</span> is differentiating in the
-        direction <span class="tex">\mathbf a</span>, and</p>
+      <p>Laplace transform: multiplying by <span class="tex">\langle\mathbf u,\mathbf a\rangle</span>
+        is differentiating in the direction <span class="tex">\mathbf a</span>.</p>
       <div class="tex block">D_{\mathbf a_k}T_{\{\mathbf a_i\}}=T_{\{\mathbf a_i\}\setminus\mathbf a_k}</div>
-      <div class="tex block">\operatorname{adj}(\partial)\,T=\sum_\sigma \mathbf 1_{\operatorname{cone}(\sigma)}=\mathbf 1_C</div>
+      <div class="tex block">\operatorname{adj}(\partial)\,T=\sum_\sigma \mathbf 1_{\operatorname{cone}(\sigma)}=\mathbf 1_K</div>
       <ul>
         <li>Each derivative removes one vector.</li>
-        <li>The spline is a tent-like function of degree <span class="tex">n-3</span> on the
-          dual polygon; the adjoint is the operator of order <span class="tex">n-3</span> that
-          flattens it to the constant one.</li>
+        <li>The spline: a tent of degree <span class="tex">n-3</span> on the dual polygon.
+          The adjoint, an operator of order <span class="tex">n-3</span>, flattens it to 1.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="splineladder"></figure>
@@ -943,13 +909,13 @@
   <h2>One variable: B-splines and poles <span class="badge alt">Added remark</span></h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>The B-spline <span class="tex">M</span> with knots <span class="tex">t_0,\dots,t_n</span>
-        is the density whose transform has a pole at every knot:</p>
+      <p>B-spline <span class="tex">M</span> with knots <span class="tex">t_0,\dots,t_n</span>:
+        its transform has a pole at every knot.</p>
       <div class="tex block">\int M(y)\,\frac{dy}{(x-y)^{n+1}}=\frac{1}{\prod_{i=0}^{n}(x-t_i)}</div>
       <div class="tex block">\frac{1}{\prod_i (x-t_i)}=\sum_i\frac{c_i}{x-t_i},\qquad c_i=\prod_{j\ne i}\frac{1}{t_i-t_j}</div>
       <ul>
-        <li>The partial-fraction coefficients <span class="tex">c_i</span> are the weights of
-          Lagrange’s barycentric formula.</li>
+        <li>The <span class="tex">c_i</span> are the weights of Lagrange’s barycentric
+          formula.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="bsplinepoles"></figure>
@@ -962,14 +928,14 @@
     <div class="slide-text">
       <ul>
         <li>Both functions on the cone are Duistermaat–Heckman measures.</li>
-        <li>The spline belongs to a torus acting on <span class="tex">\mathbb C^n</span>: its
-          moment map is <span class="tex">\mathbf z\mapsto\sum_k\tfrac12|z_k|^2\,\mathbf a_k</span>,
-          and the fixed-point formula gives
+        <li>Spline: a torus acting on <span class="tex">\mathbb C^n</span> with moment map
+          <span class="tex">\mathbf z\mapsto\sum_k\tfrac12|z_k|^2\,\mathbf a_k</span>; the
+          fixed-point formula gives
           <span class="tex">1/\prod_k\langle\mathbf u,\mathbf a_k\rangle</span>.</li>
-        <li>The value of the spline is the volume of the fibre polytope
+        <li>Its value: the volume of the fibre polytope
           <span class="tex">\{\mathbf t\ge0:\ \sum_k t_k\mathbf a_k=\mathbf v\}</span>.</li>
-        <li>Crossing a diagonal of the dual polygon changes the shape of the fibre: this is why
-          the spline changes its formula there.</li>
+        <li>The fibre changes shape across a diagonal of the dual polygon; there the spline
+          changes its formula.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="fibre"></figure>
@@ -981,12 +947,11 @@
   <div class="slide-body">
     <div class="slide-text">
       <ul>
-        <li>In toric geometry the canonical function is a volume that geometers and physicists
-          minimise:</li>
+        <li>In toric geometry the canonical function is a volume to be minimised:</li>
       </ul>
       <div class="tex block">\operatorname{vol}(\mathbf b)=\frac{\pi^3}{27}\,C_P(\mathbf x)</div>
       <ul>
-        <li>The minimum is the Santaló point: there the centroid of the dual polygon is
+        <li>Minimum: the Santaló point, where the centroid of the dual polygon is
           <span class="tex">\mathbf x</span>.</li>
       </ul>
     </div>
@@ -998,15 +963,15 @@
   <h2>More nodes on a line: the barycentric formula <span class="badge alt">Added remark</span></h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>Nodes <span class="tex">t_0&lt;\dots&lt;t_n</span>, node polynomial
+      <p>Nodes <span class="tex">t_0&lt;\dots&lt;t_n</span>,
         <span class="tex">\ell(x)=\prod_j(x-t_j)</span>:</p>
       <div class="tex block">\lambda_j(x)=\frac{c_j}{x-t_j}\Big/\sum_k\frac{c_k}{x-t_k},\qquad c_j=\frac{1}{\ell'(t_j)}</div>
       <ul>
         <li><span class="tex">\sum_k c_k/(x-t_k)=1/\ell(x)</span>: the weights are the residues
           of <span class="tex">1/\ell</span>.</li>
-        <li>Lift the nodes to the moment curve: the <span class="tex">\lambda_j</span> are the
+        <li>Nodes lifted to the moment curve: the <span class="tex">\lambda_j</span> are the
           simplex coordinates of <span class="tex">(x,x^2,\dots,x^n)</span>.</li>
-        <li>The curve touches the simplex at the vertices only, so beyond two nodes some
+        <li>The curve meets the simplex only at the vertices: beyond two nodes some
           coordinate is negative.</li>
       </ul>
     </div>
@@ -1021,8 +986,8 @@
       <div class="tex block">\omega=\frac{\ell(x)}{\ell(t)}\,\frac{g(t)\,dt}{x-t}</div>
       <ul>
         <li>Poles: the nodes and the point <span class="tex">x</span>.</li>
-        <li>If <span class="tex">g</span> has degree at most <span class="tex">n</span>, there
-          is no pole at infinity and the residues sum to zero:</li>
+        <li><span class="tex">g</span> of degree at most <span class="tex">n</span>: no pole at
+          infinity, so the residues sum to zero.</li>
       </ul>
       <div class="tex block">\sum_j\lambda_j(x)\,g(t_j)=g(x)</div>
     </div>
@@ -1068,8 +1033,8 @@
   <div class="slide-body">
     <div class="slide-text">
       <div class="tex block">f(x)-p(x)=\frac{1}{2\pi i}\oint_\Gamma\frac{\ell(x)}{\ell(t)}\,\frac{f(t)}{t-x}\,dt</div>
-      <p>For a rational <span class="tex">f</span> with poles <span class="tex">\pi_k</span> and
-        residues <span class="tex">\rho_k</span>:</p>
+      <p>Rational <span class="tex">f</span>, poles <span class="tex">\pi_k</span>, residues
+        <span class="tex">\rho_k</span>:</p>
       <div class="tex block">f(x)-p(x)=\sum_k\rho_k\,\frac{\ell(x)}{\ell(\pi_k)\,(x-\pi_k)}</div>
       <p class="small">Small inside the level curve of <span class="tex">|\ell|</span> through
         the pole; outside it, Runge’s phenomenon.</p>
@@ -1084,8 +1049,8 @@
     <div class="slide-text">
       <div class="tex block">C_P(\mathbf x)=\frac{1}{2\pi}\int_{-\infty}^{\infty}\frac{ds}{\prod_{j=0}^{3}\,(c_j-i\,s\,k_j)}</div>
       <ul>
-        <li>Closing the contour above or below gives the two triangulations; that they agree
-          is Cauchy’s theorem (Arkani-Hamed, Bai, Lam).</li>
+        <li>Closing the contour above or below: the two triangulations. They agree by
+          Cauchy’s theorem (Arkani-Hamed, Bai, Lam).</li>
       </ul>
     </div>
     <figure class="fig" data-figure="quadcontour"></figure>
@@ -1100,7 +1065,7 @@
       <div class="tex block">T_x(t)=\max\big((x-a)\,t,\ (x-b)\,t\big)</div>
       <div class="tex block">\int_{-\infty}^{\infty}e^{-T_x}\,dt=\frac{1}{x-a}+\frac{1}{b-x}</div>
       <ul>
-        <li>One arm of the V for each end point; a pole arises when an arm becomes flat.</li>
+        <li>One arm of the V per end point; a pole when an arm becomes flat.</li>
         <li>Rounded V: the area is a Beta function, the simplest stringy integral.</li>
       </ul>
     </div>
@@ -1114,17 +1079,17 @@
     <div class="slide-text">
       <div class="tex block">T_{\mathbf x}(\mathbf t)=\max_i\langle\mathbf x-\mathbf p_i,\mathbf t\rangle,\qquad C_P(\mathbf x)=\int_{\mathbb R^2}e^{-T_{\mathbf x}}\,d\mathbf t</div>
       <ul>
-        <li><span class="tex">\{T_{\mathbf x}\le1\}</span> is the dual polygon;
-          <span class="tex">\lambda_i</span> is the share of the cone where
+        <li><span class="tex">\{T_{\mathbf x}\le1\}</span>: the dual polygon.
+          <span class="tex">\lambda_i</span>: the share of the cone where
           <span class="tex">\mathbf p_i</span> attains the maximum.</li>
-        <li>Smoothing the maximum,
-          <span class="tex">F_\varepsilon=\varepsilon\log\sum_i e^{\langle\mathbf x-\mathbf p_i,\mathbf t\rangle/\varepsilon}</span>,
-          gives the stringy integral of Arkani-Hamed, He and Lam with
+        <li>Smoothed maximum
+          <span class="tex">F_\varepsilon=\varepsilon\log\sum_i e^{\langle\mathbf x-\mathbf p_i,\mathbf t\rangle/\varepsilon}</span>:
+          the stringy integral of Arkani-Hamed, He and Lam,
           <span class="tex">\alpha'=\varepsilon</span>.</li>
-        <li>The shares stay barycentric coordinates for every
-          <span class="tex">\varepsilon</span>: Wachspress for
-          <span class="tex">\varepsilon\to0</span>, maximum entropy for
-          <span class="tex">\varepsilon\to\infty</span>.</li>
+        <li>The shares are barycentric coordinates for every
+          <span class="tex">\varepsilon</span>: Wachspress
+          (<span class="tex">\varepsilon\to0</span>) to maximum entropy
+          (<span class="tex">\varepsilon\to\infty</span>).</li>
       </ul>
     </div>
     <figure class="fig" data-figure="tropical"></figure>
@@ -1155,10 +1120,10 @@
     <div class="slide-text">
       <div class="tex block">w_a=s^{\lambda_a},\quad u=s^{\tau}:\qquad \max_a\,(\lambda_a+a\,\tau)</div>
       <ul>
-        <li>For <span class="tex">s\to\infty</span> only the terms on the upper hull of the
+        <li><span class="tex">s\to\infty</span>: only the terms on the upper hull of the
           points <span class="tex">(a,\lambda_a)</span> count.</li>
-        <li>One piece of the limit for each upper edge; for patches, a regular control
-          surface (Garcia-Puente, Sottile, Zhu).</li>
+        <li>One piece of the limit per upper edge. For patches: a regular control surface
+          (Garcia-Puente, Sottile, Zhu).</li>
       </ul>
     </div>
     <figure class="fig" data-figure="bezierlimit"></figure>
@@ -1169,14 +1134,14 @@
   <h2>Mean value coordinates: area versus perimeter <span class="badge">Later development</span></h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>Both normalisers are measured on the same dual polygon (after Schaefer, Ju, Warren):</p>
+      <p>Both normalisers on the same dual polygon (after Schaefer, Ju, Warren):</p>
       <div class="tex block">\sum_i w_i^{\mathrm{W}}=\sum_i\frac{L_i}{r_i}=2\operatorname{Area}(P^*_{\mathbf x})</div>
       <div class="tex block">\sum_i w_i^{\mathrm{MV}}=\sum_i L_i=\operatorname{Perimeter}(P^*_{\mathbf x})</div>
       <ul>
         <li><span class="tex">L_i</span>: length of the dual edge of
           <span class="tex">\mathbf p_i</span>;
           <span class="tex">r_i=|\mathbf p_i-\mathbf x|</span>.</li>
-        <li>On a triangle the two sets of coordinates coincide.</li>
+        <li>Triangle: the two coincide.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="meanvalue"></figure>
@@ -1187,16 +1152,16 @@
   <h2>The smooth limit: the disc <span class="badge">Later development</span></h2>
   <div class="slide-body">
     <div class="slide-text">
-      <p>For the unit disc and a point at distance <span class="tex">r</span> from the centre,
-        the dual is an ellipse:</p>
+      <p>Unit disc, point at distance <span class="tex">r</span> from the centre: the dual is
+        an ellipse.</p>
       <div class="tex block">2\operatorname{Area}=\frac{2\pi}{(1-r^2)^{3/2}},\qquad \operatorname{Perimeter}=\frac{4\,E(r)}{1-r^2}</div>
       <ul>
-        <li>The disc function of open problem 2 is the continuous limit of the
-          <em>Wachspress</em> normaliser.</li>
-        <li>The mean value analogue is an elliptic integral.</li>
-        <li>Wachspress coordinates of inscribed regular polygons converge to the smooth
-          kernel <span class="tex">1/(1-\mathbf v\cdot\mathbf x)^2</span> (Warren, Schaefer,
-          Hirani, Desbrun).</li>
+        <li>The disc function of open problem 2: the limit of the <em>Wachspress</em>
+          normaliser.</li>
+        <li>Mean value analogue: an elliptic integral.</li>
+        <li>Wachspress coordinates of inscribed regular polygons tend to the kernel
+          <span class="tex">1/(1-\mathbf v\cdot\mathbf x)^2</span> (Warren, Schaefer, Hirani,
+          Desbrun).</li>
       </ul>
     </div>
     <figure class="fig" data-figure="smooth"></figure>
@@ -1209,9 +1174,9 @@
     <div class="slide-text">
       <div class="tex block">C_{\text{quad}}(\mathbf x)=\!\!\sum_{B(u,v)=\mathbf x}\!\!\frac{1}{u(1-u)\,v(1-v)\,\det\!\big(\partial_uB,\partial_vB\big)}</div>
       <ul>
-        <li>The bilinear patch <span class="tex">B</span> carries the unit square onto the
-          quadrilateral; both preimages of <span class="tex">\mathbf x</span> must be kept.</li>
-        <li>Each term contains a square root; only the sum is rational.</li>
+        <li>The bilinear patch <span class="tex">B</span> maps the unit square onto the
+          quadrilateral; keep both preimages of <span class="tex">\mathbf x</span>.</li>
+        <li>Each term has a square root; only the sum is rational.</li>
       </ul>
     </div>
     <figure class="fig" data-figure="quad"></figure>
@@ -1223,15 +1188,14 @@
   <div class="slide-body">
     <div class="tex block">\Omega\big(G_{\ge0}(2,4)\big)=\frac{da\,db\,dc\,dd}{b\,c\,(ad-bc)},\qquad p_{12}=1,\;p_{23}=c,\;p_{34}=ad-bc,\;p_{14}=b .</div>
     <ul>
-      <li><strong>Four facets.</strong> The poles are where a cyclically consecutive
-        Plücker coordinate vanishes; <span class="tex">p_{13}</span> and
-        <span class="tex">p_{24}</span> cannot vanish inside. The symmetry is cyclic, not that
-        of a tetrahedron.</li>
-      <li><strong>The octahedron is a moment-map image.</strong> The six numbers
-        <span class="tex">p_{ij}/\sum p_{kl}</span> look like barycentric coordinates, but they
-        map a four-dimensional region onto a three-dimensional one: a point of the octahedron
-        does not determine a line.</li>
-      <li><strong>A first adjoint in line space.</strong> Pavlov and Ranestad (2025): one more
+      <li><strong>Four facets.</strong> Poles where a cyclically consecutive Plücker
+        coordinate vanishes; <span class="tex">p_{13}</span> and <span class="tex">p_{24}</span>
+        cannot vanish inside. Cyclic symmetry, not that of a tetrahedron.</li>
+      <li><strong>The octahedron is a moment-map image.</strong> The numbers
+        <span class="tex">p_{ij}/\sum p_{kl}</span> look like barycentric coordinates, but
+        map four dimensions onto three: a point of the octahedron does not determine a
+        line.</li>
+      <li><strong>A first adjoint in line space.</strong> Pavlov, Ranestad (2025): one more
         hyperplane cuts out a “positive pentahedron” with a unique adjoint,
         <span class="tex">\sum\max(c_{ij},0)\,p_{ij}</span>. Loosely, the step from a triangle
         to a quadrilateral.</li>
@@ -1246,13 +1210,13 @@
   <h2>Summary</h2>
   <div class="slide-body">
     <ul class="big">
-      <li>Linear, triangular and Wachspress interpolation share one pattern: a weight with
-        poles at its vertex, over a function with poles on the whole boundary.</li>
-      <li>The denominator is the <strong>canonical function</strong> of the domain; the
-        numerators are canonical functions of <strong>wedges</strong>.</li>
-      <li>Partition of unity is additivity of canonical forms, or a tiling of the
+      <li>Segment, triangle, Wachspress: one pattern. A weight with poles at its vertex, over
+        a function with poles on the whole boundary.</li>
+      <li>Denominator: the <strong>canonical function</strong> of the domain. Numerators:
+        canonical functions of <strong>wedges</strong>.</li>
+      <li>Partition of unity: additivity of canonical forms, or a tiling of the
         <strong>polar dual</strong>.</li>
-      <li>The <strong>adjoint</strong> is the numerator over the common denominator; it must stay
+      <li>The <strong>adjoint</strong>: the numerator over the common denominator. It stays
         outside the domain.</li>
       <li>Open: curved domains, non-rational coordinates, line space.</li>
     </ul>

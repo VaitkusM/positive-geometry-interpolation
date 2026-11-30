@@ -1885,13 +1885,13 @@
     form, <span class="tex">h_i(\mathbf x)=\langle \mathbf a_i,(1,\mathbf x)\rangle</span> with
     <span class="tex">\mathbf a_i=(-\mathbf n_i\!\cdot\!\mathbf p_i,\;\mathbf n_i)\in\mathbb R^3</span>. The
     vectors <span class="tex">\mathbf a_0,\dots,\mathbf a_{n-1}</span> span a cone
-    <span class="tex">C</span> in three dimensions. Cutting this cone by a plane gives the dual
+    <span class="tex">K</span> in three dimensions. Cutting this cone by a plane gives the dual
     polygon: the points <span class="tex">(1-\mathbf x\!\cdot\!\mathbf w,\;\mathbf w)</span> of
-    <span class="tex">C</span> are those with <span class="tex">\mathbf w\in P^*_{\mathbf x}</span>.
+    <span class="tex">K</span> are those with <span class="tex">\mathbf w\in P^*_{\mathbf x}</span>.
     The Laplace transform of a function <span class="tex">f</span> on the cone is
     <span class="tex">\mathcal L f(\mathbf u)=\int e^{-\langle\mathbf u,\mathbf v\rangle}f(\mathbf v)\,d\mathbf v</span>.
     In these terms the dual-volume formula of Section 5 reads</p>
-  <div class="tex block">C_P(\mathbf x)=\mathcal L\big[\mathbf 1_C\big](1,\mathbf x),</div>
+  <div class="tex block">C_P(\mathbf x)=\mathcal L\big[\mathbf 1_K\big](1,\mathbf x),</div>
   <p>the Laplace transform of the function that is one on the cone and zero outside. This is
     the “Laplace transform of indicator functions” that the third open problem of Section 7
     refers to. The cone does not depend on <span class="tex">\mathbf x</span>; the point
@@ -1932,7 +1932,7 @@
   </ul>
   <p>The last item connects the spline with the canonical function. Evaluated at <span class="tex">\mathbf u=(1,\mathbf x)</span>, the
     two functions on the cone give the two halves of the canonical function:</p>
-  <div class="tex block">\mathcal L\big[\mathbf 1_C\big](1,\mathbf x)=\frac{\operatorname{adj}_P(\mathbf x)}{\prod_i h_i(\mathbf x)},
+  <div class="tex block">\mathcal L\big[\mathbf 1_K\big](1,\mathbf x)=\frac{\operatorname{adj}_P(\mathbf x)}{\prod_i h_i(\mathbf x)},
     \qquad\qquad \mathcal L\big[T\big](1,\mathbf x)=\frac{1}{\prod_i h_i(\mathbf x)} .</div>
   <p>On the dual polygon, where <span class="tex">\tau_{\mathbf x}(\mathbf w)=T(1-\mathbf x\!\cdot\!\mathbf w,\mathbf w)</span>
     is the spline restricted to the slice, the same two statements are</p>
@@ -1952,10 +1952,10 @@
   <div class="tex block">\operatorname{adj}(\mathbf u)=\sum_{\sigma}|\det\sigma|\prod_{k\notin\sigma}\langle\mathbf u,\mathbf a_k\rangle
     \qquad\Longrightarrow\qquad
     \operatorname{adj}(\partial)\,T=\sum_{\sigma}|\det\sigma|\prod_{k\notin\sigma}D_{\mathbf a_k}T
-    =\sum_\sigma \mathbf 1_{\operatorname{cone}(\sigma)}=\mathbf 1_C .</div>
+    =\sum_\sigma \mathbf 1_{\operatorname{cone}(\sigma)}=\mathbf 1_K .</div>
   <p>Each product of derivatives removes all vectors except the three of
     <span class="tex">\sigma</span>, and what is left is the indicator function of one
-    triangular cone; the triangular cones tile <span class="tex">C</span>. In words: the spline
+    triangular cone; the triangular cones tile <span class="tex">K</span>. In words: the spline
     is a tent-like function on the dual polygon, built from polynomials of degree
     <span class="tex">n-3</span>, and the adjoint is the differential operator of the same
     order <span class="tex">n-3</span> that flattens it to the constant one. This gives the
@@ -1997,18 +1997,18 @@
     </thead>
     <tbody>
       <tr><th>Canonical function</th><td><span class="tex">C_P=\operatorname{adj}_P/\prod h_i</span></td>
-        <td>the indicator function <span class="tex">\mathbf 1_C</span></td></tr>
+        <td>the indicator function <span class="tex">\mathbf 1_K</span></td></tr>
       <tr><th>Denominator</th><td><span class="tex">1/\prod h_i</span></td>
         <td>the spline <span class="tex">T</span></td></tr>
       <tr><th>Numerator</th><td>the adjoint polynomial</td>
         <td>the differential operator that turns <span class="tex">T</span> into
-          <span class="tex">\mathbf 1_C</span></td></tr>
+          <span class="tex">\mathbf 1_K</span></td></tr>
       <tr><th>Partition of unity</th><td><span class="tex">\sum_i w_i=C_P</span></td>
         <td>the cones over the triangles <span class="tex">\mathbf 0\,\mathbf d_{i-1}\mathbf d_i</span>
-          tile <span class="tex">C</span></td></tr>
+          tile <span class="tex">K</span></td></tr>
       <tr><th>Linear precision</th><td><span class="tex">\sum_i w_i\,(1,\mathbf p_i)=C_P\,(1,\mathbf x)</span></td>
-        <td>Stokes’ theorem on <span class="tex">C</span>: a derivative of
-          <span class="tex">\mathbf 1_C</span> is a sum over the faces of the cone</td></tr>
+        <td>Stokes’ theorem on <span class="tex">K</span>: a derivative of
+          <span class="tex">\mathbf 1_K</span> is a sum over the faces of the cone</td></tr>
       <tr><th>Relation to a simplex</th><td>a polygon with <span class="tex">n</span> sides is a
           plane <em>section</em> of an <span class="tex">(n-1)</span>-simplex; restricting
           <span class="tex">1/(s_0\cdots s_{n-1})</span> to it gives
@@ -2145,10 +2145,10 @@
     the vertices of <span class="tex">P</span> have integer coordinates. The cone over
     <span class="tex">P</span> then defines an affine toric variety <span class="tex">Y</span> of
     complex dimension three, whose polynomial functions are spanned by the monomials with
-    exponents in the lattice points of the dual cone <span class="tex">C</span>. The moment map
-    of <span class="tex">Y</span> has image <span class="tex">C</span>, and since
+    exponents in the lattice points of the dual cone <span class="tex">K</span>. The moment map
+    of <span class="tex">Y</span> has image <span class="tex">K</span>, and since
     <span class="tex">Y</span> is toric its Duistermaat–Heckman measure is uniform: it is the
-    indicator function <span class="tex">\mathbf 1_C</span>. So the canonical function
+    indicator function <span class="tex">\mathbf 1_K</span>. So the canonical function
     <span class="tex">C_P(\mathbf x)</span>, its Laplace transform at
     <span class="tex">(1,\mathbf x)</span>, is a volume attached to <span class="tex">Y</span> and
     to the direction <span class="tex">(1,\mathbf x)</span> in the torus: up to
@@ -2208,7 +2208,7 @@
     one inside the other. For integer vectors <span class="tex">\mathbf a_k</span>, the torus
     orbit of the point <span class="tex">(1,\dots,1)</span> in <span class="tex">\mathbb C^n</span>
     closes up to a three-dimensional toric variety <span class="tex">Y_A</span> with moment cone
-    <span class="tex">C</span>. The volume function of <span class="tex">\mathbb C^n</span> is
+    <span class="tex">K</span>. The volume function of <span class="tex">\mathbb C^n</span> is
     <span class="tex">1/\prod\langle\mathbf u,\mathbf a_k\rangle</span>, that of
     <span class="tex">Y_A</span> is <span class="tex">\operatorname{adj}(\mathbf u)/\prod\langle\mathbf u,\mathbf a_k\rangle</span>,
     and their ratio, the adjoint, is the class of <span class="tex">Y_A</span> in the

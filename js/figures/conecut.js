@@ -2,7 +2,7 @@
  * conecut.js — Figure 12b (added remark): the cone over the dual polygon.
  *
  * The edge normals of a polygon, written as vectors a_i = (−n_i·p_i, n_i) in
- * three dimensions (math/splines.js), span a cone C that does NOT depend on
+ * three dimensions (math/splines.js), span a cone K that does NOT depend on
  * the evaluation point x. The point x only chooses a cutting plane
  *     ⟨(1, x), v⟩ = 1,
  * and the cut is the dual polygon P*_x. The Laplace transform of the indicator
