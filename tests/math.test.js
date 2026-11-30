@@ -273,6 +273,13 @@ Deno.test("Section 5: the poles of the wedge functions at infinity cancel (Figur
       }
     }
   }
+  // the area element near the line at infinity: with u = 1/x, v = y/x the Jacobian of (x, y) by (u, v) is −1/u³
+  for (const [u, v] of [[0.3, 0.7], [-0.2, 1.4], [0.05, -0.6]]) {
+    const X = (uu, vv) => [1 / uu, vv / uu], e = 1e-6;
+    const du = [(X(u + e, v)[0] - X(u - e, v)[0]) / (2 * e), (X(u + e, v)[1] - X(u - e, v)[1]) / (2 * e)];
+    const dv = [(X(u, v + e)[0] - X(u, v - e)[0]) / (2 * e), (X(u, v + e)[1] - X(u, v - e)[1]) / (2 * e)];
+    close(du[0] * dv[1] - du[1] * dv[0], -1 / u ** 3, 1e-5, "dx dy = −du dv / u³");
+  }
   // the segment: x/(x − a) → 1, x/(b − x) → −1, and x² times the sum has a finite limit
   const a = -1, b = 1, X = 1e6;
   close(X / (X - a), 1, 1e-5);
