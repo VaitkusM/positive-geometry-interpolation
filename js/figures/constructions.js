@@ -13,33 +13,91 @@
  *              touches the unit circle), p = 2 discrete harmonic.
  *   "rays"     the average over all directions around x of the boundary data,
  *              with weight 1 / (distance to the boundary): mean value coordinates.
+ *              With the option "circle" the boundary is projected onto a circle
+ *              around x (Floater's derivation): the unit vectors over the arc
+ *              between p_k and p_{k+1} add up to m_k = tan(α_k/2) (e_k + e_{k+1}),
+ *              all m_k sum to zero, and collecting the terms with e_i gives the
+ *              mean value weight of the selected vertex i.
  *   "chords"   Gordon and Wixom: the average over all lines through x of the
  *              linear interpolation along the chord.
  */
 
 import { Stage, seriesColor, withAlpha } from "../ui/stage.js";
-import { el, fmt, sub, makeBars, choiceGroup, slider } from "../ui/widgets.js";
+import { el, fmt, sub, makeBars, choiceGroup, slider, checkbox } from "../ui/widgets.js";
 import { centroid, mod, triArea } from "../math/polygon.js";
-import { spokePolygon, threePointWeights, normalise, meanValue, directionAverage, rayExit, combine } from "../math/barycentric.js";
+import { spokePolygon, threePointWeights, normalise, meanValue, directionAverage, rayExit, combine, circleProjection } from "../math/barycentric.js";
 import { defaultPolygon, attachPolygonHandles } from "./common.js";
 
 const VIEW = { xmin: -1.75, xmax: 1.75, ymin: -1.5, ymax: 1.5 };
 const RAYS = 60;      // rays drawn in the "rays" view (the numbers use an accurate integral)
+const CIRCLE = 0.5;   // radius at which the circle around x is drawn (its size does not enter the coordinates)
 const CHORDS = 24;    // chords drawn in the "chords" view
 
 const rgbOf = (hex) => { const v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
 
 export function initConstructions(root) {
-  const state = { pts: defaultPolygon(5), x: [0.2, -0.1], view: "formula", p: 0, selected: 0 };
+  const state = { pts: defaultPolygon(5), x: [0.2, -0.1], view: "formula", p: 0, selected: 0, circle: true };
   const box = el("div", { class: "fig-main" }), side = el("div", { class: "fig-side" });
   const readout = el("div", { class: "readout", "aria-live": "polite" });
   const updateBars = makeBars(side);
   side.append(readout);
 
   /** Colour of a boundary point on edge e at parameter s: the colours of its two end points, mixed. */
-  function boundaryColour(e, s) {
+  function boundaryColour(e, s, alpha = 1) {
     const a = rgbOf(seriesColor(e)), b = rgbOf(seriesColor((e + 1) % state.pts.length));
-    return `rgb(${[0, 1, 2].map((k) => Math.round((1 - s) * a[k] + s * b[k])).join(",")})`;
+    return `rgba(${[0, 1, 2].map((k) => Math.round((1 - s) * a[k] + s * b[k])).join(",")},${alpha})`;
+  }
+
+  /** Arrow from the world point `from` along the world vector `vec`. */
+  function arrow(s, from, vec, color, width) {
+    const len = Math.hypot(vec[0], vec[1]);
+    if (len < 1e-9) return;
+    const to = [from[0] + vec[0], from[1] + vec[1]];
+    const d = [vec[0] / len, vec[1] / len], h = Math.min((6 + 2 * width) * s.pixel, 0.6 * len), w = 0.45 * h;
+    const base = [to[0] - h * d[0], to[1] - h * d[1]];
+    s.line(from, base, { stroke: s.color("surface"), width: width + 2.5 });
+    s.line(from, base, { stroke: color, width });
+    s.poly([to, [base[0] - w * d[1], base[1] + w * d[0]], [base[0] + w * d[1], base[1] - w * d[0]]],
+      { fill: color, stroke: s.color("surface"), width: 1 });
+  }
+
+  /** The "rays" view with the boundary projected onto a circle around x. */
+  function drawCircle(s) {
+    const { pts, x } = state, n = pts.length, i = state.selected, j = mod(i - 1, n);
+    const cp = circleProjection(pts, x);
+    const on = (u, k = 1) => [x[0] + CIRCLE * k * u[0], x[1] + CIRCLE * k * u[1]];
+    // each boundary point is joined to its image on the circle
+    for (let k = 0; k < RAYS; k++) {
+      const t = ((k + 0.5) * 2 * Math.PI) / RAYS, h = rayExit(pts, x, t), u = [Math.cos(t), Math.sin(t)];
+      s.line(on(u), [x[0] + h.rho * u[0], x[1] + h.rho * u[1]], { stroke: boundaryColour(h.edge, h.s, 0.45), width: 1 });
+    }
+    pts.forEach((q) => s.line(x, q, { stroke: s.color("axis"), width: 1, dash: [4, 4] }));
+    // the circle, with the colours of the boundary points that are projected onto it
+    const N = 180, step = (2 * Math.PI) / N;
+    for (let k = 0; k < N; k++) {
+      const h = rayExit(pts, x, (k + 0.5) * step);
+      s.line(on([Math.cos(k * step), Math.sin(k * step)]), on([Math.cos((k + 1.15) * step), Math.sin((k + 1.15) * step)]),
+        { stroke: boundaryColour(h.edge, h.s), width: 5 });
+    }
+    // m_k: the sum of the unit vectors over the arc between p_k and p_{k+1}
+    cp.arc.forEach((m, k) => {
+      if (k !== i && k !== j) arrow(s, x, [CIRCLE * m[0], CIRCLE * m[1]], s.color("ink-2"), 1.5);
+    });
+    // the two arcs at the selected vertex: m_k = tan(α_k/2) (e_k + e_{k+1}), drawn as a parallelogram
+    for (const k of n > 2 ? [j, i] : []) {
+      const a = on(cp.e[k], cp.tan[k]), b = on(cp.e[(k + 1) % n], cp.tan[k]), tip = on(cp.arc[k]);
+      s.poly([a, tip, b], { stroke: s.color("ink"), width: 1.25, dash: [4, 3], open: true });
+    }
+    // the two parts of the selected direction e_i, one from each of the two arcs
+    const far = Math.max(cp.tan[j], cp.tan[i]);
+    s.line(x, on(cp.e[i], far), { stroke: seriesColor(i), width: 4 });
+    for (const k of [j, i]) {
+      const m = cp.arc[k];
+      arrow(s, x, [CIRCLE * m[0], CIRCLE * m[1]], s.color("ink"), 2.5);
+      s.text(on(m, 1.16), sub("m", k), { size: 13, halo: true });
+    }
+    for (const k of [j, i]) s.knob(on(cp.e[i], cp.tan[k]), seriesColor(i), 3.5);
+    cp.e.forEach((u, k) => s.knob(on(u), seriesColor(k), k === i ? 5.5 : 4));
   }
 
   const stage = new Stage(box, {
@@ -80,6 +138,8 @@ export function initConstructions(root) {
           s.line(at(sp.v[mod(i - 1, n)]), at(sp.v[i]),
             { stroke: seriesColor(i), width: 3.5, dash: sp.lengths[i] < 0 ? [6, 5] : null });
         }
+      } else if (view === "rays" && state.circle) {
+        drawCircle(s);
       } else if (view === "rays") {
         const hits = [];
         for (let k = 0; k < RAYS; k++) hits.push(rayExit(pts, x, ((k + 0.5) * 2 * Math.PI) / RAYS));
@@ -104,7 +164,7 @@ export function initConstructions(root) {
       s.poly(pts, { stroke: s.color("ink"), width: 2 });
       const c = centroid(pts);
       pts.forEach((q, e) => {
-        const chosen = view === "formula" && e === state.selected;
+        const chosen = (view === "formula" || (view === "rays" && state.circle)) && e === state.selected;
         s.knob(q, seriesColor(e), chosen ? 8 : 6);
         const d = [q[0] - c[0], q[1] - c[1]], l = Math.hypot(...d);
         s.text(q, sub("p", e), { dx: (19 * d[0]) / l, dy: (-19 * d[1]) / l, size: 14, weight: chosen ? 700 : 500 });
@@ -120,6 +180,7 @@ export function initConstructions(root) {
   function update() {
     const { pts, x, view, p } = state;
     pSlider.node.style.display = view === "polygon" || view === "formula" ? "" : "none";
+    circleBox.node.style.display = view === "rays" ? "" : "none";
     const names = ["Wachspress", "mean value", "discrete harmonic"];
     let lam, html;
     if (view === "formula") {
@@ -153,6 +214,26 @@ export function initConstructions(root) {
         `<p>p = ${fmt(p, 2)}: ${name}.</p>` +
         `<p>Largest difference from the three-point formula with c<sub>i</sub> = r<sub>i</sub><sup>p</sup>: <b>${fmt(diff)}</b></p>` +
         (Math.min(...sp.lengths) < 0 ? `<p>A dashed edge has negative length: its coordinate is negative.</p>` : ``);
+    } else if (view === "rays" && state.circle) {
+      const n = pts.length, i = state.selected, j = mod(i - 1, n);
+      const cp = circleProjection(pts, x), deg = (a) => fmt((a * 180) / Math.PI, 1) + "°";
+      lam = normalise(cp.weights);
+      const total = cp.arc.reduce((a, m) => [a[0] + m[0], a[1] + m[1]], [0, 0]);
+      const mv = meanValue(pts, x), rays = directionAverage(pts, x, "rays", 48);
+      const zero = (v) => fmt(Math.abs(v) < 5e-7 ? 0 : v); // rounding errors are shown as 0.000
+      html = `<p>Every boundary point is moved along its ray onto a circle around x, which divides its vector from x ` +
+        `by its distance. The unit vectors over the arc between p<sub>k</sub> and p<sub>k+1</sub> add up to ` +
+        `m<sub>k</sub> = tan(α<sub>k</sub>/2) (e<sub>k</sub> + e<sub>k+1</sub>), where e<sub>k</sub> is the unit vector towards p<sub>k</sub> (arrows; ` +
+        `the circle is drawn with the radius ${fmt(CIRCLE, 1)}).</p>` +
+        `<p>The arrows of all arcs sum to zero: Σ m<sub>k</sub> = <b>(${zero(total[0])}, ${zero(total[1])})</b></p>` +
+        `<p>Selected vertex p<sub>${i}</sub>: α<sub>${j}</sub> = ${deg(cp.alpha[j])}, α<sub>${i}</sub> = ${deg(cp.alpha[i])}. ` +
+        `e<sub>${i}</sub> occurs in m<sub>${j}</sub> and in m<sub>${i}</sub> (dashed parallelograms), in total ` +
+        `tan(α<sub>${j}</sub>/2) + tan(α<sub>${i}</sub>/2) = ${fmt(cp.tan[j])} + ${fmt(cp.tan[i])} times. ` +
+        `With e<sub>${i}</sub> = (p<sub>${i}</sub> − x) / r<sub>${i}</sub> and r<sub>${i}</sub> = ${fmt(cp.r[i])}:` +
+        `<br>w<sub>${i}</sub> = ${fmt(cp.tan[j] + cp.tan[i])} / ${fmt(cp.r[i])} = <b>${fmt(cp.weights[i])}</b>, &nbsp; ` +
+        `λ<sub>${i}</sub> = <b>${fmt(lam[i])}</b></p>` +
+        `<p>Largest difference from the mean value formula: <b>${zero(Math.max(...lam.map((v, k) => Math.abs(v - mv[k]))))}</b>; ` +
+        `from the average over the rays: <b>${zero(Math.max(...lam.map((v, k) => Math.abs(v - rays[k]))))}</b></p>`;
     } else if (view === "rays") {
       lam = directionAverage(pts, x, "rays", 48);
       const mv = meanValue(pts, x);
@@ -167,7 +248,7 @@ export function initConstructions(root) {
         `<p>These are not the mean value coordinates: the largest difference is <b>${fmt(Math.max(...lam.map((v, i) => Math.abs(v - mv[i]))))}</b>.</p>`;
     }
     const back = combine(lam, pts);
-    updateBars(lam, view === "formula" ? state.selected : -1);
+    updateBars(lam, view === "formula" || (view === "rays" && state.circle) ? state.selected : -1);
     readout.innerHTML = html +
       `<p>Σ λ<sub>k</sub> = <b>${fmt(lam.reduce((a, b) => a + b, 0))}</b>, &nbsp; Σ λ<sub>k</sub> p<sub>k</sub> = ` +
       `<b>(${fmt(back[0])}, ${fmt(back[1])})</b> &nbsp;vs.&nbsp; x = (${fmt(x[0])}, ${fmt(x[1])})</p>`;
@@ -180,10 +261,12 @@ export function initConstructions(root) {
     { value: "polygon", label: "Polygon around x" },
     { value: "rays", label: "Rays" },
     { value: "chords", label: "Chords" }], state.view, (v) => { state.view = v; update(); });
+  const circleBox = checkbox("Project the boundary onto a circle around x", state.circle,
+    (v) => { state.circle = v; update(); });
   const sides = choiceGroup("Number of vertices", [3, 4, 5, 6, 7].map((v) => ({ value: v, label: String(v) })), 5,
     (v) => { state.pts = defaultPolygon(v); state.x = [0.2, -0.1]; state.selected = Math.min(state.selected, v - 1); update(); });
-  root.append(el("div", { class: "controls" }, views.node, sides.node, pSlider.node),
+  root.append(el("div", { class: "controls" }, views.node, sides.node, pSlider.node, circleBox.node),
     el("div", { class: "fig-split" }, box, side),
-    el("p", { class: "hint" }, "Drag the vertices or the point x. In the first view, click a vertex to select it."));
+    el("p", { class: "hint" }, "Drag the vertices or the point x. In the first view and in the view with the circle, click a vertex to select it."));
   update();
 }

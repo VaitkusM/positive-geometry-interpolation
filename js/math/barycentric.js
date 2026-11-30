@@ -371,3 +371,34 @@ export function directionAverage(pts, x, kind = "rays", steps = 24) {
   }
   return sum.map((v) => v / total);
 }
+
+/**
+ * The projection onto a circle around x that Floater used to derive the mean
+ * value coordinates. With e_k = (p_k − x) / r_k the unit vector towards p_k
+ * and α_k the angle at x between p_k and p_{k+1}:
+ *
+ *   arc[k] = ∫ (cos θ, sin θ) dθ over the directions between p_k and p_{k+1}
+ *          = tan(α_k / 2) (e_k + e_{k+1}),
+ *
+ * and the arcs of the whole circle sum to zero. Collecting the terms with e_i
+ * gives  Σ_i (tan(α_{i−1}/2) + tan(α_i/2)) / r_i · (p_i − x) = 0,
+ * which is the linear precision of the mean value weights.
+ * Returns { e, r, alpha, tan, arc, weights }.
+ */
+export function circleProjection(pts, x) {
+  const n = pts.length;
+  const d = pts.map((p) => [p[0] - x[0], p[1] - x[1]]);
+  const r = d.map((v) => Math.hypot(v[0], v[1]));
+  const e = d.map((v, i) => [v[0] / r[i], v[1] / r[i]]);
+  const alpha = e.map((v, i) => {
+    const u = e[(i + 1) % n];
+    return Math.atan2(v[0] * u[1] - v[1] * u[0], v[0] * u[0] + v[1] * u[1]);
+  });
+  const tan = alpha.map((a) => Math.tan(a / 2));
+  const arc = e.map((v, i) => {
+    const u = e[(i + 1) % n];
+    return [tan[i] * (v[0] + u[0]), tan[i] * (v[1] + u[1])];
+  });
+  const weights = e.map((_, i) => (tan[mod(i - 1, n)] + tan[i]) / r[i]);
+  return { e, r, alpha, tan, arc, weights };
+}

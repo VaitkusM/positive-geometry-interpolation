@@ -1660,3 +1660,36 @@ Deno.test("Bézier curves with weights s^λ: the limit consists of the pieces on
   }
   close(faceCurve(ctrl, [0, 1, 2], 0)[0], ctrl[0][0], 1e-12); close(faceCurve(ctrl, [0, 1, 2], 1)[1], ctrl[2][1], 1e-12);
 });
+
+Deno.test("Section 0: projection onto a circle around x; the arc integrals sum to zero and give the mean value weights", async () => {
+  const { circleProjection, meanValueWeights, rayExit } = await import("../js/math/barycentric.js");
+  const rand = rng(77);
+  for (let trial = 0; trial < 30; trial++) {
+    const n = 3 + Math.floor(rand() * 5), pts = randomPolygon(n, rand), x = randomInside(pts, rand);
+    const c = circleProjection(pts, x), mv = meanValueWeights(pts, x);
+    c.weights.forEach((w, i) => close(w, mv[i], 1e-12, "weights are the mean value weights"));
+    close(c.alpha.reduce((a, b) => a + b, 0), 2 * Math.PI, 1e-9, "the arcs cover the circle once");
+    close(c.arc.reduce((a, m) => a + m[0], 0), 0, 1e-9, "arc integrals sum to zero, x");
+    close(c.arc.reduce((a, m) => a + m[1], 0), 0, 1e-9, "arc integrals sum to zero, y");
+    for (let k = 0; k < n; k++) {
+      // Simpson's rule for ∫ (cos θ, sin θ) dθ over the arc, and for ∫ (q(θ) − x) / ρ(θ) dθ over
+      // the edge seen under that arc: projecting a boundary point divides q − x by its distance ρ
+      const t0 = Math.atan2(c.e[k][1], c.e[k][0]), N = 200, h = c.alpha[k] / N;
+      const unit = [0, 0], proj = [0, 0], a = pts[k], b = pts[(k + 1) % n];
+      for (let m = 0; m <= N; m++) {
+        const wgt = (m === 0 || m === N ? 1 : m % 2 ? 4 : 2) * h / 3;
+        const t = t0 + c.alpha[k] * (1e-9 + (1 - 2e-9) * m / N);
+        unit[0] += wgt * Math.cos(t); unit[1] += wgt * Math.sin(t);
+        const hit = rayExit(pts, x, t);
+        if (hit.edge !== k) throw new Error("the arc k is not the image of the edge k");
+        const q = [a[0] + hit.s * (b[0] - a[0]), a[1] + hit.s * (b[1] - a[1])];
+        proj[0] += wgt * (q[0] - x[0]) / hit.rho; proj[1] += wgt * (q[1] - x[1]) / hit.rho;
+      }
+      for (const j of [0, 1]) {
+        close(unit[j], c.arc[k][j], 1e-7, "arc integral = tan(α/2) (e_k + e_{k+1})");
+        close(proj[j], c.arc[k][j], 1e-7, "integral over the edge with weight 1/ρ");
+      }
+      close(Math.hypot(...c.arc[k]), 2 * Math.sin(c.alpha[k] / 2), 1e-12, "length of the arc integral");
+    }
+  }
+});

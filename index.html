@@ -453,7 +453,20 @@
     from the fact that the unit vectors in all directions around
     <span class="tex">\mathbf x</span> average to zero: the directions between two
     neighbouring vertices are written in terms of the directions to these two vertices, and
-    collecting terms gives the weights. Averaging over directions needs no vertices, so it
+    collecting terms gives the weights. In detail, let
+    <span class="tex">\mathbf e_i=(\mathbf p_i-\mathbf x)/r_i</span> be the unit vector towards
+    <span class="tex">\mathbf p_i</span>, a point of the unit circle around
+    <span class="tex">\mathbf x</span>. The unit vectors over the arc between
+    <span class="tex">\mathbf e_i</span> and <span class="tex">\mathbf e_{i+1}</span> add up to</p>
+  <div class="tex block">\mathbf m_i=\int_{\theta_i}^{\theta_{i+1}}(\cos\theta,\sin\theta)\,d\theta=\tan\frac{\alpha_i}{2}\,\bigl(\mathbf e_i+\mathbf e_{i+1}\bigr) ,</div>
+  <p>a vector of length <span class="tex">2\sin(\alpha_i/2)</span> along the bisector of the
+    arc. The arcs make up the whole circle, so
+    <span class="tex">\sum_i\mathbf m_i=\mathbf 0</span>. Each
+    <span class="tex">\mathbf e_i</span> occurs in two of the terms, and collecting them gives
+    <span class="tex">\sum_i\bigl(\tan\frac{\alpha_{i-1}}{2}+\tan\frac{\alpha_i}{2}\bigr)\,(\mathbf p_i-\mathbf x)/r_i=\mathbf 0</span>,
+    which is linear precision for the mean value weights. Moving a boundary point onto the
+    unit circle divides its vector from <span class="tex">\mathbf x</span> by its distance, and
+    this is where the weight one over the distance below comes from. Averaging over directions needs no vertices, so it
     also interpolates data on a curved boundary: the data value seen from
     <span class="tex">\mathbf x</span> in each direction is averaged with a weight, which is
     one over the distance to the boundary for the mean value interpolant. Gordon and Wixom
@@ -489,7 +502,14 @@
       (<span class="tex">p=1</span>, the polygon touches a circle) to the discrete harmonic
       coordinates (<span class="tex">p=2</span>), and the two views give the same coordinates
       for every <span class="tex">p</span>. <em>Rays</em> and <em>Chords</em> (recipe 3): in the first, every direction carries the
-      data of the boundary point it reaches; the second is the construction of Gordon and
+      data of the boundary point it reaches. With the option to project onto a circle, every
+      boundary point is moved along its ray onto a circle around
+      <span class="tex">\mathbf x</span>, which has the colours of the boundary; the arrows are
+      the vectors <span class="tex">\mathbf m_k</span> of the arcs, and for the selected vertex the
+      two dashed parallelograms split <span class="tex">\mathbf m_{i-1}</span> and
+      <span class="tex">\mathbf m_i</span> into their parts along the directions to the
+      vertices; the two parts along the direction to the selected vertex are marked on its
+      line. The second view is the construction of Gordon and
       Wixom, where each half of a chord has the colour of the data at the far end, as in
       Figure 0a. Recipe 4 is shown by the harmonic coordinates of Figure 0c.</figcaption>
   </figure>
