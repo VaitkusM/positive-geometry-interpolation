@@ -424,56 +424,72 @@
   <p>A rule that assigns to a region a function with poles on its whole boundary.</p>
 </section>
 
-<section class="slide text two" id="positive" data-part="2 · Positive geometries" data-more="#positive">
+<section class="slide text" id="positive" data-part="2 · Positive geometries" data-more="#positive">
   <h2>Positive geometries: the definition <span class="muted small">(Arkani-Hamed, Bai, Lam 2017)</span></h2>
   <div class="slide-body">
-    <div>
-      <p><strong>Setting.</strong></p>
-      <ul>
-        <li><span class="tex">X</span>: an irreducible complex projective variety of complex
-          dimension <span class="tex">D</span>, given by real equations;
-          <span class="tex">X(\mathbb R)</span> its real part.</li>
-        <li><span class="tex">X_{\ge0}\subset X(\mathbb R)</span>: a non-empty, oriented, closed
-          semialgebraic set. Its interior <span class="tex">X_{&gt;0}</span> is an open oriented
-          real submanifold of dimension <span class="tex">D</span>, and
-          <span class="tex">X_{\ge0}</span> is the closure of
-          <span class="tex">X_{&gt;0}</span>.</li>
-        <li><span class="tex">\partial X_{\ge0}=X_{\ge0}\setminus X_{&gt;0}</span>;
-          <span class="tex">\partial X</span> is its Zariski closure in <span class="tex">X</span>,
-          and <span class="tex">C_1,\dots,C_r</span> are the irreducible components of
-          <span class="tex">\partial X</span> of dimension <span class="tex">D-1</span>.</li>
-        <li><span class="tex">C_{i,\ge0}</span>: the closure of the interior of
-          <span class="tex">C_i\cap\partial X_{\ge0}</span> in <span class="tex">C_i(\mathbb R)</span>.
-          The pairs <span class="tex">(C_i,C_{i,\ge0})</span> are the
-          <strong>boundary components</strong>.</li>
-      </ul>
-      <p class="small muted">Uniqueness needs that <span class="tex">X</span> has no non-zero
-        holomorphic <span class="tex">D</span>-forms. The paper usually also assumes
-        <span class="tex">X</span> normal.</p>
-    </div>
-    <div>
-      <p><strong>Definition.</strong> <span class="tex">(X,X_{\ge0})</span> is a
-        <strong>positive geometry</strong> of dimension <span class="tex">D</span> if:</p>
-      <ul>
-        <li><span class="tex">D=0</span>: <span class="tex">X</span> is a single point,
-          <span class="tex">X_{\ge0}=X</span>, and the 0-form
-          <span class="tex">\Omega(X,X_{\ge0})</span> is <span class="tex">\pm1</span>, depending
-          on the orientation.</li>
-        <li><span class="tex">D&gt;0</span>, <strong>(P1)</strong>: every boundary component
-          <span class="tex">(C,C_{\ge0})</span> is a positive geometry of dimension
-          <span class="tex">D-1</span>.</li>
-        <li><span class="tex">D&gt;0</span>, <strong>(P2)</strong>: there exists a unique
-          non-zero rational <span class="tex">D</span>-form
-          <span class="tex">\Omega(X,X_{\ge0})</span> on <span class="tex">X</span>, the
-          <strong>canonical form</strong>, with</li>
-      </ul>
-      <div class="tex block">\operatorname{Res}_{C}\,\Omega(X,X_{\ge0})=\Omega(C,C_{\ge0})</div>
-      <p>along every boundary component <span class="tex">C</span>, and no singularities
-        elsewhere.</p>
-      <p class="pattern">In this talk: <span class="tex">X=\mathbb P^1</span> or
-        <span class="tex">\mathbb P^2</span>, <span class="tex">X_{\ge0}</span> a segment or a
-        polygon, <span class="tex">\Omega=C\,dx\,dy</span>.</p>
-    </div>
+    <p>A <strong>positive geometry</strong> of dimension <span class="tex">D</span> is a pair
+      <span class="tex">(X,X_{\ge0})</span>:</p>
+    <ul>
+      <li><span class="tex">X</span> is an irreducible complex projective variety of dimension
+        <span class="tex">D</span>, given by real equations;</li>
+      <li><span class="tex">X_{\ge0}\subset X(\mathbb R)</span> is a non-empty, closed, oriented
+        semialgebraic set of real dimension <span class="tex">D</span>, the closure of its
+        interior <span class="tex">X_{&gt;0}</span>.</li>
+    </ul>
+    <p>Its <strong>boundary components</strong> <span class="tex">(Y_i,Y_{i,\ge0})</span>: the
+      <span class="tex">Y_i</span> are the hypersurfaces of <span class="tex">X</span> that carry the
+      boundary <span class="tex">\partial X_{\ge0}=X_{\ge0}\setminus X_{&gt;0}</span>, and
+      <span class="tex">Y_{i,\ge0}</span> is the part of the boundary on
+      <span class="tex">Y_i</span>, with the induced orientation.</p>
+    <p>The pair has to satisfy, recursively in <span class="tex">D</span>:</p>
+    <ul>
+      <li><span class="tex">D=0</span>: <span class="tex">X=X_{\ge0}</span> is a single point, and
+        <span class="tex">\Omega(X,X_{\ge0})=\pm1</span>, depending on the orientation.</li>
+      <li><span class="tex">D&gt;0</span>, <strong>(P1)</strong>: every boundary component is a
+        positive geometry of dimension <span class="tex">D-1</span>.</li>
+      <li><span class="tex">D&gt;0</span>, <strong>(P2)</strong>: there exists a unique non-zero
+        rational <span class="tex">D</span>-form <span class="tex">\Omega(X,X_{\ge0})</span> on
+        <span class="tex">X</span>, the <strong>canonical form</strong>, such that
+        <span class="tex">\operatorname{Res}_{Y_i}\Omega(X,X_{\ge0})=\Omega(Y_i,Y_{i,\ge0})</span>
+        for every boundary component, with no singularities elsewhere.</li>
+    </ul>
+    <p class="small muted">Precisely: the <span class="tex">Y_i</span> are the irreducible components
+      of dimension <span class="tex">D-1</span> of the Zariski closure of
+      <span class="tex">\partial X_{\ge0}</span>, and <span class="tex">Y_{i,\ge0}</span> is the closure of
+      the interior of <span class="tex">Y_i\cap\partial X_{\ge0}</span> in
+      <span class="tex">Y_i(\mathbb R)</span>. The paper writes <span class="tex">C_i</span> for
+      <span class="tex">Y_i</span>; here <span class="tex">C</span> is kept for the canonical
+      function.</p>
+  </div>
+</section>
+
+<section class="slide text" id="canonical-function" data-part="2 · Positive geometries" data-more="#positive">
+  <h2>The canonical function</h2>
+  <div class="slide-body">
+    <p>In coordinates <span class="tex">\mathbf x=(x_1,\dots,x_D)</span> on a chart of
+      <span class="tex">X</span>, the canonical form is a function times the coordinate volume
+      form:</p>
+    <div class="tex block">\Omega(X,X_{\ge0})=C(\mathbf x)\;dx_1\wedge\dots\wedge dx_D .</div>
+    <p>The rational function <span class="tex">C(\mathbf x)</span> is the
+      <strong>canonical function</strong>; for a polygon <span class="tex">P</span> in the plane,
+      <span class="tex">\Omega(P)=C_P(x,y)\,dx\wedge dy</span>. The axioms, read for the
+      function:</p>
+    <ul>
+      <li><strong>Poles.</strong> <span class="tex">C(\mathbf x)</span> has a simple pole along
+        every boundary component, and no other poles.</li>
+      <li><strong>Residues.</strong> If a boundary component is <span class="tex">h=0</span> for
+        one of the coordinates <span class="tex">h</span>, then
+        <span class="tex">\lim_{h\to0}h\,C(\mathbf x)</span> is the canonical function of that
+        component in the remaining coordinates, up to the sign given by the orientation.</li>
+      <li><strong>End of the recursion.</strong> After <span class="tex">D</span> residues a
+        number remains: <span class="tex">\pm1</span>.</li>
+    </ul>
+    <p><span class="tex">C(\mathbf x)</span> depends on the coordinates: a change of coordinates
+      multiplies it by the Jacobian determinant. A <em>ratio</em> of two canonical functions
+      on the same <span class="tex">X</span> does not depend on them; barycentric coordinates
+      will be such ratios.</p>
+    <p class="pattern">Segment: <span class="tex">\Omega([a,b])=C(x)\,dx</span> with
+      <span class="tex">C(x)=\dfrac{1}{x-a}+\dfrac{1}{b-x}</span>, the denominator of Part 1.</p>
   </div>
 </section>
 
