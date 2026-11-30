@@ -82,6 +82,32 @@ export function vertexWedges(pts, x) {
 }
 
 /**
+ * The wedge function far away. Along the ray x + r·(cos θ, sin θ) the distances
+ * grow like h_k ≈ r·(n_k · e), so
+ *     r² · w(x + r e)  →  det(n_A, n_B) / ( (n_A · e)(n_B · e) )     (r → ∞),
+ * whatever x is. This is the coefficient of the pole of the wedge form on the
+ * line at infinity, as a function of the direction θ (it has period π).
+ * With n_k = (cos φ_k, sin φ_k) it equals tan(φ_B − θ) − tan(φ_A − θ).
+ */
+export function wedgeFarField(lineA, lineB, theta) {
+  const e = [Math.cos(theta), Math.sin(theta)];
+  return det2(lineA.n, lineB.n) / ((lineA.n[0] * e[0] + lineA.n[1] * e[1]) * (lineB.n[0] * e[0] + lineB.n[1] * e[1]));
+}
+
+/** The contribution tan(φ − θ) of one edge line (normal at the angle φ) to the far fields of its two wedges. */
+export const lineFarTerm = (line, theta) => Math.tan(Math.atan2(line.n[1], line.n[0]) - theta);
+
+/**
+ * Far fields of the n wedges of a polygon in the direction θ:
+ *     c_i(θ) = tan(φ_i − θ) − tan(φ_{i−1} − θ).
+ * The sum over all vertices telescopes to zero: the poles at infinity cancel.
+ */
+export function vertexFarFields(pts, theta) {
+  const lines = edgeLines(pts), n = pts.length;
+  return lines.map((l, i) => wedgeFarField(lines[mod(i - 1, n)], l, theta));
+}
+
+/**
  * Canonical function of a convex polygon. Canonical forms are additive, and
  * the vertex wedges form a (signed) triangulation of the polygon, so
  *     C_P(x) = Σ_i w_i(x).

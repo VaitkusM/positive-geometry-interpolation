@@ -42,6 +42,7 @@ marked "Added illustration".
 | 3 | Canonical function | 3D graph over polygons and regions with curved sides |
 | 4 | Residues | the residue along an edge is the canonical function of the edge |
 | 5 | Coordinates from forms | wedge / whole-shape ratio, and the polar dual polygon |
+| 5a | Why the weights sum to one *(added illustration)* | the wedge functions added one vertex at a time: their sum over the plane, their far fields as functions of the direction, and the cancellation of the poles at infinity; the same for the two half lines of a segment |
 | 5b | The wheel *(added remark)* | Wachspress weights as the spoke stresses of a wheel in equilibrium; the dual polygon as Maxwell's force diagram; comparison with mean value and discrete harmonic weights |
 | 6 | Polyhedra *(added illustration)* | the same construction in 3D, with the dual polyhedron and its pyramids |
 | 7 | Adjoint | the adjoint curve through the external intersection points |

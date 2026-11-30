@@ -134,6 +134,47 @@ Deno.test("polygons: canonical function = 2 x area of the polar dual", () => {
   }
 });
 
+Deno.test("Section 5: the poles of the wedge functions at infinity cancel (Figure 5a)", async () => {
+  const { wedgeFarField, lineFarTerm, vertexFarFields } = await import("../js/math/canonical.js");
+  const rand = rng(77);
+  for (let n = 3; n <= 8; n++) {
+    const pts = randomPolygon(n, rand), lines = edgeLines(pts), x = randomInside(pts, rand);
+    for (let trial = 0; trial < 6; trial++) {
+      const theta = 2 * Math.PI * rand(), e = [Math.cos(theta), Math.sin(theta)];
+      // stay away from the directions of the edge lines, where the far fields have poles
+      if (lines.some((l) => Math.abs(l.n[0] * e[0] + l.n[1] * e[1]) < 0.05)) continue;
+      const c = vertexFarFields(pts, theta);
+      for (let i = 0; i < n; i++) {
+        const a = lines[mod(i - 1, n)], b = lines[i];
+        close(c[i], wedgeFarField(a, b, theta), 1e-12, "far field of a wedge");
+        // tan(φ_i − θ) − tan(φ_{i−1} − θ)
+        close(c[i], lineFarTerm(b, theta) - lineFarTerm(a, theta), 1e-8, "difference of two tangents");
+        // period π: opposite directions are the same point at infinity
+        close(c[i], vertexFarFields(pts, theta + Math.PI)[i], 1e-8, "period π");
+      }
+      // the limit of r² w_i along the ray, whatever the starting point
+      const r = 1e6, far = [x[0] + r * e[0], x[1] + r * e[1]], w = vertexWedges(pts, far);
+      for (let i = 0; i < n; i++) close(r * r * w[i], c[i], 1e-4, "r² w_i far away");
+      // the far fields cancel …
+      const scale = c.reduce((s, v) => s + Math.abs(v), 0);
+      if (Math.abs(c.reduce((s, v) => s + v, 0)) > 1e-9 * scale) throw new Error("far fields should sum to zero");
+      // … and the sum of the wedge functions falls off like 1/r³: r³ C_P has a finite limit
+      const at = (rr) => rr ** 3 * polygonCanonical(pts, [x[0] + rr * e[0], x[1] + rr * e[1]]);
+      close(at(1e6), at(2e6), 1e-3, "r³ C_P converges");
+      // a partial sum of consecutive wedges keeps only the tangents of its first and last line
+      for (let k = 1; k < n; k++) {
+        const partial = c.slice(0, k).reduce((s, v) => s + v, 0);
+        close(partial, lineFarTerm(lines[k - 1], theta) - lineFarTerm(lines[n - 1], theta), 1e-7, "telescoping partial sum");
+      }
+    }
+  }
+  // the segment: x/(x − a) → 1, x/(b − x) → −1, and x² times the sum has a finite limit
+  const a = -1, b = 1, X = 1e6;
+  close(X / (X - a), 1, 1e-5);
+  close(X / (b - X), -1, 1e-5);
+  close(X * X * segmentCanonical(a, b, X), -(b - a), 1e-5, "x² C far away");
+});
+
 Deno.test("polygons: additivity under an ordinary triangulation", () => {
   const rand = rng(3);
   for (let n = 4; n <= 8; n++) {

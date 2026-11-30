@@ -1104,6 +1104,39 @@
     has poles only on the edges of the polygon, with the right residues. In the language of
     positive geometries the wedges form a <em>signed triangulation</em> of
     <span class="tex">P</span>, and additivity holds for those as well.</p>
+  <p>The cancellation can be written out. Go far away from the polygon, a distance
+    <span class="tex">r</span> in the direction <span class="tex">\theta</span>. The distance to every
+    edge line then grows in proportion to <span class="tex">r</span>:
+    <span class="tex">h_k\approx r\cos(\varphi_k-\theta)</span>, where
+    <span class="tex">\varphi_k</span> is the angle of the normal
+    <span class="tex">\mathbf n_k</span>. Each wedge function therefore falls off like
+    <span class="tex">1/r^2</span>, and</p>
+  <div class="tex block">r^2\,w_i\;\longrightarrow\;\frac{\sin(\varphi_i-\varphi_{i-1})}{\cos(\varphi_{i-1}-\theta)\,\cos(\varphi_i-\theta)}
+    =\tan(\varphi_i-\theta)-\tan(\varphi_{i-1}-\theta)\qquad(r\to\infty).</div>
+  <p>For a form in the plane, a function that falls off like <span class="tex">1/r^2</span> is a
+    simple pole on the line at infinity, and the limit above is its coefficient in the
+    direction <span class="tex">\theta</span>. Every edge line contributes one tangent, with a
+    plus sign to the wedge at one of its ends and a minus sign to the wedge at the other.
+    In the sum over all vertices each tangent appears twice with opposite signs, so the
+    sum of the wedge functions falls off faster, like <span class="tex">1/r^3</span>, and has
+    no pole at infinity. The segment shows the same in one dimension: far away
+    <span class="tex">1/(x-a)\approx 1/x</span> and <span class="tex">1/(b-x)\approx-1/x</span>, and
+    their sum falls off like <span class="tex">1/x^2</span>. Figure 5a shows both cases.</p>
+
+  <figure class="fig" data-figure="wedgesum" id="fig-wedgesum">
+    <figcaption><strong>Figure 5a.</strong> <span class="badge alt">Added illustration</span>
+      Why overlapping regions can add up. <em>Polygon:</em> the wedge functions are added one
+      vertex at a time. Left: their sum over the plane, positive in blue and negative in
+      orange, with a pole on every edge line in use. With all wedges it is the canonical
+      function of the polygon. Right: the far field
+      <span class="tex">\tan(\varphi_i-\theta)-\tan(\varphi_{i-1}-\theta)</span> of each wedge as a
+      function of the direction <span class="tex">\theta</span> (thin, in the colour of its vertex)
+      and the sum of the far fields (thick). The dashed vertical lines are the directions
+      of the edge lines. With all wedges the sum is zero. The bar shows how much of the
+      total weight at <span class="tex">\mathbf x</span> has been collected. <em>Segment:</em> the two
+      half lines, their functions and the sum.</figcaption>
+  </figure>
+
   <p><strong>Second answer: the polar dual.</strong> There is a second drawing in which the
     overlapping wedges turn into triangles that fit together without overlap. Move the origin
     to <span class="tex">\mathbf x</span> and replace every edge line <span class="tex">l_k</span> by
