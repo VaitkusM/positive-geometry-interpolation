@@ -450,34 +450,43 @@
     so the family <span class="tex">c_i=r_i^{\,p}</span> corresponds to the distances
     <span class="tex">r_i^{\,p-1}</span>.</p>
   <p><strong>3. An average over directions.</strong> Floater derived the mean value coordinates
-    from the fact that the unit vectors in all directions around
-    <span class="tex">\mathbf x</span> average to zero: the directions between two
-    neighbouring vertices are written in terms of the directions to these two vertices, and
-    collecting terms gives the weights. In detail, let
-    <span class="tex">\mathbf e_i=(\mathbf p_i-\mathbf x)/r_i</span> be the unit vector towards
-    <span class="tex">\mathbf p_i</span>, a point of the unit circle around
-    <span class="tex">\mathbf x</span>. The unit vectors over the arc between
-    <span class="tex">\mathbf e_i</span> and <span class="tex">\mathbf e_{i+1}</span> add up to</p>
-  <div class="tex block">\mathbf m_i=\int_{\theta_i}^{\theta_{i+1}}(\cos\theta,\sin\theta)\,d\theta=\tan\frac{\alpha_i}{2}\,\bigl(\mathbf e_i+\mathbf e_{i+1}\bigr) ,</div>
-  <p>a vector of length <span class="tex">2\sin(\alpha_i/2)</span> along the bisector of the
-    arc. The arcs make up the whole circle, so
-    <span class="tex">\sum_i\mathbf m_i=\mathbf 0</span>. Each
-    <span class="tex">\mathbf e_i</span> occurs in two of the terms, and collecting them gives
-    <span class="tex">\sum_i\bigl(\tan\frac{\alpha_{i-1}}{2}+\tan\frac{\alpha_i}{2}\bigr)\,(\mathbf p_i-\mathbf x)/r_i=\mathbf 0</span>,
-    which is linear precision for the mean value weights. Moving a boundary point onto the
-    unit circle divides its vector from <span class="tex">\mathbf x</span> by its distance, and
-    this is where the weight one over the distance below comes from. Averaging over directions needs no vertices, so it
-    also interpolates data on a curved boundary: the data value seen from
-    <span class="tex">\mathbf x</span> in each direction is averaged with a weight, which is
-    one over the distance to the boundary for the mean value interpolant. Gordon and Wixom
-    had earlier proposed to average, over all lines through <span class="tex">\mathbf x</span>,
-    the linear interpolation between the two boundary points on the line. Applied to a polygon,
-    the average over directions with weight one over the distance reproduces the mean value
-    coordinates, and the average of Gordon and Wixom gives a further, different set of
-    coordinates. Schaefer, Ju and
-    Warren gave one integral construction for closed curves that contains continuous
-    versions of the Wachspress, mean value and discrete harmonic coordinates; the Wachspress
-    case is taken up in Section 8.3.</p>
+    from one fact: the unit vectors in all directions around <span class="tex">\mathbf x</span> sum to zero,
+    <span class="tex">\int_0^{2\pi}\mathbf u(\theta)\,d\theta=\mathbf 0</span> with
+    <span class="tex">\mathbf u(\theta)=(\cos\theta,\sin\theta)</span>. The derivation has three steps, and the
+    <em>Rays</em> view of Figure 0e shows them.</p>
+  <p><em>Step 1: project the vertices onto the unit circle around</em> <span class="tex">\mathbf x</span>. Let
+    <span class="tex">\mathbf e_i=(\mathbf p_i-\mathbf x)/r_i</span> be the unit vector towards <span class="tex">\mathbf p_i</span> and
+    <span class="tex">\theta_i</span> its direction. The points <span class="tex">\mathbf e_i</span> divide the circle into
+    <span class="tex">n</span> arcs, and the arc from <span class="tex">\mathbf e_i</span> to <span class="tex">\mathbf e_{i+1}</span> has the angle <span class="tex">\alpha_i</span>.</p>
+  <p><em>Step 2: add up the unit vectors over one arc.</em> The result can be written in terms
+    of the two ends of the arc:</p>
+  <div class="tex block">\mathbf m_i=\int_{\theta_i}^{\theta_{i+1}}\mathbf u(\theta)\,d\theta=\tan\frac{\alpha_i}{2}\,\bigl(\mathbf e_i+\mathbf e_{i+1}\bigr) .</div>
+  <p>The vector <span class="tex">\mathbf m_i</span> points along the bisector of the arc and has the length
+    <span class="tex">2\sin(\alpha_i/2)</span>.</p>
+  <p><em>Step 3: add up the arcs.</em> The arcs make up the whole circle, so
+    <span class="tex">\sum_i\mathbf m_i=\mathbf 0</span>. Each <span class="tex">\mathbf e_i</span> occurs in two terms of this sum, those of
+    the arcs on its two sides. Collecting them and inserting
+    <span class="tex">\mathbf e_i=(\mathbf p_i-\mathbf x)/r_i</span> gives</p>
+  <div class="tex block">\sum_i\frac{\tan(\alpha_{i-1}/2)+\tan(\alpha_i/2)}{r_i}\,(\mathbf p_i-\mathbf x)=\mathbf 0 ,</div>
+  <p>which is linear precision for the mean value weights of the table above.</p>
+  <p>The same argument needs no vertices. Let <span class="tex">\mathbf q(\theta)</span> be the boundary point that
+    is seen from <span class="tex">\mathbf x</span> in the direction <span class="tex">\theta</span>, and <span class="tex">\rho(\theta)</span> its distance, so
+    that <span class="tex">\mathbf q(\theta)-\mathbf x=\rho(\theta)\,\mathbf u(\theta)</span>. Projecting
+    <span class="tex">\mathbf q(\theta)</span> onto the unit circle divides this vector by <span class="tex">\rho(\theta)</span>, and
+    therefore
+    <span class="tex">\int_0^{2\pi}\bigl(\mathbf q(\theta)-\mathbf x\bigr)/\rho(\theta)\,d\theta=\mathbf 0</span>: the
+    boundary points, each with the weight one over its distance, balance at <span class="tex">\mathbf x</span>. For
+    data <span class="tex">f</span> on the boundary, the mean value interpolant is the average with these weights,</p>
+  <div class="tex block">g(\mathbf x)=\int_0^{2\pi}\frac{f(\mathbf q(\theta))}{\rho(\theta)}\,d\theta\Bigm/\int_0^{2\pi}\frac{d\theta}{\rho(\theta)} .</div>
+  <p>It reproduces linear functions and is defined for a curved boundary as well. For a
+    polygon with data that are linear along each edge, it gives the mean value coordinates
+    again.</p>
+  <p>Gordon and Wixom had earlier proposed a different average: over all lines through
+    <span class="tex">\mathbf x</span>, of the linear interpolation between the two boundary points on the line.
+    Applied to a polygon, it gives a further set of coordinates, which differ from the mean
+    value coordinates. Schaefer, Ju and Warren gave one integral construction for closed
+    curves that contains continuous versions of the Wachspress, mean value and discrete
+    harmonic coordinates; the Wachspress case is taken up in Section 8.3.</p>
   <p><strong>4. An equation or an optimisation problem.</strong> Harmonic coordinates solve
     Laplace’s equation. <em>Maximum entropy coordinates</em> (Sukumar; Hormann and Sukumar)
     are the positive weights with partition of unity and linear precision that have the
@@ -501,17 +510,17 @@
       (<span class="tex">p=0</span>, the polar dual) through the mean value coordinates
       (<span class="tex">p=1</span>, the polygon touches a circle) to the discrete harmonic
       coordinates (<span class="tex">p=2</span>), and the two views give the same coordinates
-      for every <span class="tex">p</span>. <em>Rays</em> and <em>Chords</em> (recipe 3): in the first, every direction carries the
-      data of the boundary point it reaches. With the option to project onto a circle, every
-      boundary point is moved along its ray onto a circle around
-      <span class="tex">\mathbf x</span>, which has the colours of the boundary; the arrows are
-      the vectors <span class="tex">\mathbf m_k</span> of the arcs, and for the selected vertex the
-      two dashed parallelograms split <span class="tex">\mathbf m_{i-1}</span> and
-      <span class="tex">\mathbf m_i</span> into their parts along the directions to the
-      vertices; the two parts along the direction to the selected vertex are marked on its
-      line. The second view is the construction of Gordon and
-      Wixom, where each half of a chord has the colour of the data at the far end, as in
-      Figure 0a. Recipe 4 is shown by the harmonic coordinates of Figure 0c.</figcaption>
+      for every <span class="tex">p</span>. <em>Rays</em> (recipe 3): every direction carries the data of the boundary point it
+      reaches (colour) with the weight one over the distance (thickness). With the option to
+      project onto a circle, the view follows the three steps of the derivation above. Each
+      boundary point is moved along its ray onto a circle around <span class="tex">\mathbf x</span>, so the circle
+      takes the colours of the boundary; it is drawn smaller than the unit circle, which
+      does not change the coordinates. Each arrow is the vector <span class="tex">\mathbf m_k</span> of one arc.
+      For the selected vertex, the two dashed parallelograms split <span class="tex">\mathbf m_{i-1}</span> and
+      <span class="tex">\mathbf m_i</span> into their parts along the directions to the vertices, and the two parts
+      along the direction to the selected vertex are marked by dots on its line.
+      <em>Chords</em> (recipe 3): the construction of Gordon and Wixom, where each half of a
+      chord has the colour of the data at the far end, as in Figure 0a. Recipe 4 is shown by the harmonic coordinates of Figure 0c.</figcaption>
   </figure>
 
   <p><em>Green coordinates</em> (Lipman, Levin and Cohen-Or) use the edge normals in addition

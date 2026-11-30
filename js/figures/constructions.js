@@ -221,16 +221,17 @@ export function initConstructions(root) {
       const total = cp.arc.reduce((a, m) => [a[0] + m[0], a[1] + m[1]], [0, 0]);
       const mv = meanValue(pts, x), rays = directionAverage(pts, x, "rays", 48);
       const zero = (v) => fmt(Math.abs(v) < 5e-7 ? 0 : v); // rounding errors are shown as 0.000
-      html = `<p>Every boundary point is moved along its ray onto a circle around x, which divides its vector from x ` +
-        `by its distance. The unit vectors over the arc between p<sub>k</sub> and p<sub>k+1</sub> add up to ` +
-        `m<sub>k</sub> = tan(α<sub>k</sub>/2) (e<sub>k</sub> + e<sub>k+1</sub>), where e<sub>k</sub> is the unit vector towards p<sub>k</sub> (arrows; ` +
-        `the circle is drawn with the radius ${fmt(CIRCLE, 1)}).</p>` +
-        `<p>The arrows of all arcs sum to zero: Σ m<sub>k</sub> = <b>(${zero(total[0])}, ${zero(total[1])})</b></p>` +
-        `<p>Selected vertex p<sub>${i}</sub>: α<sub>${j}</sub> = ${deg(cp.alpha[j])}, α<sub>${i}</sub> = ${deg(cp.alpha[i])}. ` +
-        `e<sub>${i}</sub> occurs in m<sub>${j}</sub> and in m<sub>${i}</sub> (dashed parallelograms), in total ` +
-        `tan(α<sub>${j}</sub>/2) + tan(α<sub>${i}</sub>/2) = ${fmt(cp.tan[j])} + ${fmt(cp.tan[i])} times. ` +
-        `With e<sub>${i}</sub> = (p<sub>${i}</sub> − x) / r<sub>${i}</sub> and r<sub>${i}</sub> = ${fmt(cp.r[i])}:` +
-        `<br>w<sub>${i}</sub> = ${fmt(cp.tan[j] + cp.tan[i])} / ${fmt(cp.r[i])} = <b>${fmt(cp.weights[i])}</b>, &nbsp; ` +
+      html = `<p><b>1.</b> Each boundary point is moved along its ray onto a circle around x. ` +
+        `e<sub>k</sub> is the unit vector from x towards p<sub>k</sub>.</p>` +
+        `<p><b>2.</b> Each arrow m<sub>k</sub> is the sum of the unit vectors over the arc between p<sub>k</sub> and p<sub>k+1</sub>: ` +
+        `m<sub>k</sub> = tan(α<sub>k</sub>/2) (e<sub>k</sub> + e<sub>k+1</sub>).</p>` +
+        `<p><b>3.</b> The arcs make up the whole circle, so the arrows sum to zero: ` +
+        `Σ m<sub>k</sub> = <b>(${zero(total[0])}, ${zero(total[1])})</b>. ` +
+        `In this sum e<sub>${i}</sub>, for the selected vertex, occurs in m<sub>${j}</sub> and in m<sub>${i}</sub> (dashed parallelograms), with the factors` +
+        `<br>tan(α<sub>${j}</sub>/2) = ${fmt(cp.tan[j])} &nbsp;(α<sub>${j}</sub> = ${deg(cp.alpha[j])}) and ` +
+        `tan(α<sub>${i}</sub>/2) = ${fmt(cp.tan[i])} &nbsp;(α<sub>${i}</sub> = ${deg(cp.alpha[i])}).` +
+        `<br>Since e<sub>${i}</sub> = (p<sub>${i}</sub> − x) / r<sub>${i}</sub> with r<sub>${i}</sub> = ${fmt(cp.r[i])}, the weight of p<sub>${i}</sub> is` +
+        `<br>w<sub>${i}</sub> = (${fmt(cp.tan[j])} + ${fmt(cp.tan[i])}) / ${fmt(cp.r[i])} = <b>${fmt(cp.weights[i])}</b>, &nbsp; ` +
         `λ<sub>${i}</sub> = <b>${fmt(lam[i])}</b></p>` +
         `<p>Largest difference from the mean value formula: <b>${zero(Math.max(...lam.map((v, k) => Math.abs(v - mv[k]))))}</b>; ` +
         `from the average over the rays: <b>${zero(Math.max(...lam.map((v, k) => Math.abs(v - rays[k]))))}</b></p>`;
