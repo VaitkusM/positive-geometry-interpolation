@@ -1839,3 +1839,110 @@ Deno.test("Section 0, Figure 0f: the sampled kernels are normalised, have linear
   }
 });
 const d1440 = (2 * Math.PI) / 1440;
+
+Deno.test("Section 0: S-patches are Bézier simplices in barycentric coordinates of a polygon", async () => {
+  const { multiIndices, multinomial, bernstein, spatchPoint, deCasteljau, identityControl, controlCount } =
+    await import("../js/math/spatch.js");
+  const { wachspress, meanValue } = await import("../js/math/barycentric.js");
+  const { regularPolygon } = await import("../js/math/polygon.js");
+  const rand = rng(5);
+  for (const n of [3, 4, 5, 6]) {
+    for (const d of [1, 2, 3, 4]) {
+      const indices = multiIndices(n, d);
+      if (indices.length !== controlCount(n, d)) throw new Error("number of control points");
+      if (new Set(indices.map((i) => i.join(","))).size !== indices.length) throw new Error("multi-indices are not distinct");
+      close(indices.reduce((a, i) => a + multinomial(i), 0), n ** d, 1e-9, "multinomial coefficients sum to n^d");
+      const pts = regularPolygon(n, 1, 0.3);
+      const control = indices.map(() => [2 * rand() - 1, 2 * rand() - 1, 2 * rand() - 1]);
+      for (const coords of [wachspress, meanValue]) {
+        for (let trial = 0; trial < 5; trial++) {
+          const x = randomInside(pts, rand), lam = coords(pts, x), B = bernstein(indices, lam);
+          close(B.reduce((a, b) => a + b, 0), 1, 1e-12, "the blending functions sum to one");
+          if (Math.min(...B) < 0) throw new Error("a blending function is negative inside the polygon");
+          // control points Σ (i_k / d) p_k give the identity map
+          const id = spatchPoint(indices, identityControl(indices, pts), lam);
+          close(id[0], x[0], 1e-10, "linear precision, x"); close(id[1], x[1], 1e-10, "linear precision, y");
+          // de Casteljau gives the same point
+          const direct = spatchPoint(indices, control, lam), levels = deCasteljau(n, d, control, lam);
+          if (levels.length !== d + 1 || levels[d].points.length !== 1) throw new Error("levels of de Casteljau");
+          direct.forEach((v, c) => close(v, levels[d].points[0][c], 1e-12, "de Casteljau"));
+        }
+      }
+      // on the edge from p_k to p_{k+1} the patch is the Bézier curve of the control points with indices on that edge
+      const key = new Map(indices.map((i, m) => [i.join(","), m]));
+      for (let k = 0; k < n; k++) {
+        const t = rand(), lam = new Array(n).fill(0);
+        lam[k] = 1 - t; lam[(k + 1) % n] = t;
+        const curve = [0, 0, 0];
+        for (let j = 0; j <= d; j++) {
+          const index = new Array(n).fill(0);
+          index[k] += d - j; index[(k + 1) % n] += j;
+          let binom = 1;
+          for (let q = 1; q <= j; q++) binom = (binom * (d - j + q)) / q;
+          const b = binom * (1 - t) ** (d - j) * t ** j;
+          control[key.get(index.join(","))].forEach((v, c) => { curve[c] += b * v; });
+        }
+        spatchPoint(indices, control, lam).forEach((v, c) => close(v, curve[c], 1e-12, "boundary curve is a Bézier curve"));
+      }
+    }
+  }
+  // a square with Wachspress coordinates: the S-patch of depth d is the tensor product Bézier patch of
+  // degree (d, d) whose control point Q_ab is used for every index with i_2 + i_3 = a, i_3 + i_4 = b
+  const square = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  for (const d of [1, 2, 3]) {
+    const indices = multiIndices(4, d), Q = [];
+    for (let a = 0; a <= d; a++) { Q.push([]); for (let b = 0; b <= d; b++) Q[a].push([rand(), rand(), rand()]); }
+    const control = indices.map((i) => Q[i[1] + i[2]][i[2] + i[3]]);
+    const binom = (m, k) => { let c = 1; for (let q = 1; q <= k; q++) c = (c * (m - k + q)) / q; return c; };
+    for (let trial = 0; trial < 5; trial++) {
+      const u = 0.05 + 0.9 * rand(), v = 0.05 + 0.9 * rand(), lam = wachspress(square, [u, v]);
+      [(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v].forEach((l, k) => close(lam[k], l, 1e-12, "Wachspress on a square is bilinear"));
+      const tensor = [0, 0, 0];
+      for (let a = 0; a <= d; a++) for (let b = 0; b <= d; b++) {
+        const w = binom(d, a) * u ** a * (1 - u) ** (d - a) * binom(d, b) * v ** b * (1 - v) ** (d - b);
+        Q[a][b].forEach((q, c) => { tensor[c] += w * q; });
+      }
+      spatchPoint(indices, control, lam).forEach((s, c) => close(s, tensor[c], 1e-12, "tensor product patch as an S-patch"));
+    }
+  }
+});
+
+Deno.test("Section 0: flattening a mesh by convex combinations (uniform, mean value, cotangent weights)", async () => {
+  const { discMesh, edgeWeights, circleBoundary, flatten, flippedTriangles } = await import("../js/math/meshparam.js");
+  const shape = {
+    radius: (r, s) => 0.27 * r * (1 + 0.12 * Math.sin(1.7 * s + r)),
+    turn: (r, s) => 0.08 * Math.sin(2.1 * r + 0.9 * s),
+  };
+  // a flat mesh whose boundary is kept where it is: mean value and cotangent weights return the mesh itself
+  const flat = discMesh(4, 12, { ...shape, height: () => 0 });
+  const own = new Map(flat.boundary.map((i) => [i, flat.vertices[i].slice(0, 2)]));
+  for (const kind of ["meanvalue", "cotangent", "uniform"]) {
+    const { positions, residual } = flatten(flat, kind, own);
+    if (!(residual <= 1e-12)) throw new Error("no convergence: " + kind);
+    const error = Math.max(...flat.inner.map((i) => Math.hypot(positions[i][0] - flat.vertices[i][0], positions[i][1] - flat.vertices[i][1])));
+    if (kind === "uniform") { if (!(error > 1e-3)) throw new Error("uniform weights should move the vertices of an irregular mesh"); }
+    else close(error, 0, 1e-9, "a flat mesh is reproduced: " + kind);
+  }
+  // a mesh with a hill, boundary on the unit circle
+  const hill = discMesh(4, 12, { ...shape, height: (x, y) => 0.9 * Math.exp(-((x - 0.3) ** 2 + (y + 0.15) ** 2) / 0.2) });
+  if (hill.vertices.length !== 49 || hill.triangles.length !== 12 + 3 * 24 || hill.inner.length !== 37) throw new Error("size of the mesh");
+  const circle = circleBoundary(hill);
+  for (const kind of ["uniform", "meanvalue", "cotangent"]) {
+    const { positions, lambda, residual } = flatten(hill, kind, circle);
+    if (!(residual <= 1e-12)) throw new Error("no convergence: " + kind);
+    for (const i of hill.inner) {
+      let sum = 0, x = 0, y = 0, min = Infinity;
+      lambda[i].forEach((l, j) => { sum += l; x += l * positions[j][0]; y += l * positions[j][1]; min = Math.min(min, l); });
+      close(sum, 1, 1e-12, "weights sum to one");
+      close(x, positions[i][0], 1e-10, "weighted average, x"); close(y, positions[i][1], 1e-10, "weighted average, y");
+      if (kind !== "cotangent" && !(min > 0)) throw new Error("weights must be positive: " + kind);
+    }
+    if (kind !== "cotangent" && flippedTriangles(hill, positions) !== 0) throw new Error("a triangle is reversed: " + kind);
+  }
+  // cotangent weights are symmetric, mean value weights are not
+  const cot = edgeWeights(hill, "cotangent"), mv = edgeWeights(hill, "meanvalue");
+  let asym = 0;
+  cot.forEach((row, i) => row.forEach((v, j) => close(v, cot[j].get(i), 1e-12, "cotangent weights are symmetric")));
+  mv.forEach((row, i) => row.forEach((v, j) => { asym = Math.max(asym, Math.abs(v - mv[j].get(i))); }));
+  if (!(asym > 1e-3)) throw new Error("mean value weights should not be symmetric");
+});

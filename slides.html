@@ -271,6 +271,45 @@
   </div>
 </section>
 
+<section class="slide side dense" id="uses-pictures" data-part="0 · Background" data-more="#background-uses" style="--text-w: 380px; --fig-zoom: 0.8">
+  <h2>Three applications in pictures</h2>
+  <div class="slide-body">
+    <div class="slide-text">
+      <ul>
+        <li><strong>Cage:</strong> a point keeps its coordinates and moves to
+          <span class="tex">\sum_i\lambda_i\,\mathbf p_i'</span>.</li>
+        <li><strong>Mesh:</strong> boundary on a circle; each inner vertex is the average of
+          its neighbours, <span class="tex">\mathbf u_i=\sum_j\lambda_{ij}\,\mathbf u_j</span>.</li>
+        <li><strong>Image:</strong> the differences on the boundary of the pasted piece are
+          interpolated and added.</li>
+      </ul>
+      <p class="small muted">The coordinates are computed once and applied to positions or
+        colours.</p>
+    </div>
+    <figure class="fig" data-figure="uses"></figure>
+  </div>
+</section>
+
+<section class="slide side dense" id="spatch" data-part="0 · Background" data-more="#background-spatch" style="--text-w: 430px; --fig-zoom: 0.78">
+  <h2>S-patches: Bézier simplices over a polygon</h2>
+  <div class="slide-body">
+    <div class="slide-text">
+      <p>Bézier curve: binomial terms of <span class="tex">((1-t)+t)^d</span>. Simplex with <span class="tex">n</span> corners: multinomial
+        terms</p>
+      <div class="tex block">B^d_{\mathbf i}(\lambda)=\frac{d!}{i_1!\cdots i_n!}\,\lambda_1^{\,i_1}\cdots\lambda_n^{\,i_n}</div>
+      <p><strong>S-patch</strong> (Loop, DeRose): insert the coordinates of a polygon with
+        <span class="tex">n</span> sides,</p>
+      <div class="tex block">\mathbf S(\mathbf x)=\sum_{|\mathbf i|=d}B^d_{\mathbf i}(\lambda(\mathbf x))\,\mathbf P_{\mathbf i}</div>
+      <ul>
+        <li><span class="tex">\binom{n+d-1}{d}</span> control points; convex hull; de Casteljau.</li>
+        <li>Boundary: <span class="tex">n</span> Bézier curves of degree <span class="tex">d</span>.</li>
+        <li><span class="tex">n=3</span>: Bézier triangle. Square: contains the tensor product patches.</li>
+      </ul>
+    </div>
+    <figure class="fig" data-figure="spatch"></figure>
+  </div>
+</section>
+
 <!-- ============================ part 1 ============================ -->
 <section class="slide divider" id="part-pattern" data-part="1 · The pattern" data-more="#segment" data-title="Part 1 · The pattern">
   <p class="kicker">Part 1</p>

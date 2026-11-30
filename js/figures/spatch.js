@@ -1,0 +1,199 @@
+/**
+ * spatch.js — Figure 0h (added background): an S-patch (Loop and DeRose).
+ *
+ * Left: the domain, a regular polygon with the point x, shaded by the blending
+ * function B_i(λ(x)) of the selected control point.
+ * Right: the patch in space, seen from the side: the control points P_i (their
+ * dots grow with the weight B_i at x), the control net, the images of the lines
+ * drawn in the domain, the boundary curves and the point S(x). The domain lies
+ * on the ground below the patch.
+ * The control points start above the points Σ (i_k / d) p_k of the domain, so
+ * the patch is the graph of a function; dragging one changes its height.
+ */
+
+import { Stage, seriesColor, withAlpha } from "../ui/stage.js";
+import { sequentialRGB } from "../ui/ramp.js";
+import { el, fmt, sub, choiceGroup, checkbox } from "../ui/widgets.js";
+import { regularPolygon, clampIntoConvex } from "../math/polygon.js";
+import { wachspress, meanValue } from "../math/barycentric.js";
+import { multiIndices, multinomial, bernstein, spatchPoint, deCasteljau, identityControl, controlCount } from "../math/spatch.js";
+
+const STEP = 3;          // one sample of the shading per STEP css pixels
+const TURN = 0.45;       // direction from which the patch is seen
+const GROUND = -0.55;    // height at which the domain is drawn below the patch
+const project = (v) => [v[0] * Math.cos(TURN) - v[1] * Math.sin(TURN), 0.45 * (v[0] * Math.sin(TURN) + v[1] * Math.cos(TURN)) + 0.9 * v[2]];
+const RINGS = [0.25, 0.5, 0.75];
+
+export function initSPatch(root) {
+  const state = { n: 5, d: 2, kind: "wachspress", x: [0.25, 0.1], selected: 0, casteljau: false, pts: null, indices: null, base: null, z: null };
+  const left = el("div", { class: "fig-main" }), right = el("div", { class: "fig-side wide" });
+  const readout = el("div", { class: "readout", "aria-live": "polite" });
+  const buffer = document.createElement("canvas");
+  const coords = (x) => (state.kind === "wachspress" ? wachspress : meanValue)(state.pts, x);
+
+  /** New polygon or depth: control points above Σ (i_k / d) p_k, at heights that form a dome. */
+  function rebuild() {
+    const { n, d } = state;
+    state.pts = regularPolygon(n, 1, Math.PI / 2);
+    state.indices = multiIndices(n, d);
+    state.base = identityControl(state.indices, state.pts);
+    state.z = state.indices.map((index) => {
+      const f = index.map((v) => v / d);
+      // a dome, with a small term that separates control points lying above the same point of the domain
+      return 0.85 * (1 - f.reduce((a, v) => a + v * v, 0)) + 0.22 * f.reduce((a, v, k) => a + v * v * Math.sin(1.3 * k + 0.4), 0) + 0.12;
+    });
+    state.selected = Math.min(state.selected, state.indices.length - 1);
+    state.x = clampIntoConvex(state.pts, state.x, 0.04);
+  }
+  const control = () => state.base.map((p, m) => [p[0], p[1], state.z[m]]);
+  rebuild(); // before the stages are created: they draw at once
+
+  /** The lines drawn in the domain: scaled copies of the polygon and the lines from its centre to the vertices. */
+  function domainLines() {
+    const lines = [], n = state.n;
+    for (const t of RINGS) {
+      const loop = [];
+      for (let k = 0; k < n; k++) for (let s = 0; s < 12; s++) {
+        const a = state.pts[k], b = state.pts[(k + 1) % n];
+        loop.push([t * (a[0] + (s / 12) * (b[0] - a[0])), t * (a[1] + (s / 12) * (b[1] - a[1]))]);
+      }
+      loop.push(loop[0]);
+      lines.push(loop);
+    }
+    for (let k = 0; k < n; k++) {
+      const spoke = [];
+      for (let s = 0; s <= 12; s++) spoke.push([(s / 12) * state.pts[k][0], (s / 12) * state.pts[k][1]]);
+      lines.push(spoke);
+    }
+    return lines;
+  }
+  function boundaryCurves() {
+    const out = [], n = state.n;
+    for (let k = 0; k < n; k++) {
+      const curve = [];
+      for (let s = 0; s <= 24; s++) {
+        const lam = new Array(n).fill(0);
+        lam[k] = 1 - s / 24; lam[(k + 1) % n] = s / 24;
+        curve.push(lam);
+      }
+      out.push(curve);
+    }
+    return out;
+  }
+
+  const domain = new Stage(left, {
+    view: { xmin: -1.3, xmax: 1.3, ymin: -1.25, ymax: 1.35 }, aspect: 1, maxHeight: 360,
+    label: "The domain polygon with the point x, shaded by the blending function of the selected control point",
+    draw(s) {
+      const { pts, indices } = state, one = [indices[state.selected]];
+      const w = Math.ceil(s.width / STEP), h = Math.ceil(s.height / STEP);
+      buffer.width = w; buffer.height = h;
+      const bctx = buffer.getContext("2d"), img = bctx.createImageData(w, h);
+      // the largest value of B_i is taken at the point with the coordinates i / d
+      const peak = bernstein(one, one[0].map((v) => v / state.d))[0];
+      for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+        const q = s.toWorld([(px + 0.5) * STEP, (py + 0.5) * STEP]);
+        const lam = coords(q).map((v) => Math.max(0, Math.min(1, v)));
+        const rgb = sequentialRGB(Math.min(1, bernstein(one, lam)[0] / peak));
+        const o = 4 * (py * w + px);
+        img.data[o] = rgb[0]; img.data[o + 1] = rgb[1]; img.data[o + 2] = rgb[2]; img.data[o + 3] = 255;
+      }
+      bctx.putImageData(img, 0, 0);
+      const c = s.ctx;
+      c.save();
+      c.beginPath();
+      pts.forEach((p, i) => { const t = s.toScreen(p); if (i) c.lineTo(t[0], t[1]); else c.moveTo(t[0], t[1]); });
+      c.closePath();
+      c.clip();
+      c.imageSmoothingEnabled = true;
+      c.drawImage(buffer, 0, 0, w * STEP, h * STEP);
+      c.restore();
+      domainLines().forEach((l) => s.poly(l, { stroke: withAlpha(s.color("ink-2"), 0.45), width: 0.75, open: true }));
+      s.poly(pts, { stroke: s.color("ink"), width: 2 });
+      pts.forEach((p, k) => {
+        s.knob(p, seriesColor(k), 5.5);
+        s.text(p, sub("p", k + 1), { dx: 17 * p[0], dy: -17 * p[1], size: 13 });
+      });
+      // the point of the domain below the selected control point
+      s.dot(state.base[state.selected], { r: 5, fill: s.color("surface"), stroke: s.color("ink"), width: 1.5 });
+      s.knob(state.x, s.color("ink"), 6);
+      s.text(state.x, "x", { dx: 12, dy: -12, size: 14 });
+    },
+  });
+  domain.handles = () => [{ pos: () => state.x, drag: (q) => { state.x = clampIntoConvex(state.pts, q, 0.04); update(); } }];
+
+  const patch = new Stage(right, {
+    view: { xmin: -1.25, xmax: 1.25, ymin: -1.15, ymax: 1.3 }, aspect: 0.95, maxHeight: 400,
+    label: "The S-patch in space with its control points and control net",
+    draw(s) {
+      const { n, d, indices, pts } = state, P = control(), lam = coords(state.x), B = bernstein(indices, lam);
+      const at = (l) => project(spatchPoint(indices, P, l)), ground = (p) => project([p[0], p[1], GROUND]);
+      // the domain on the ground, with x
+      s.poly(pts.map(ground), { fill: s.color("fill-soft"), stroke: s.color("axis"), width: 1 });
+      pts.forEach((p, k) => s.dot(ground(p), { r: 3, fill: seriesColor(k) }));
+      // the patch: images of the lines of the domain, and the boundary curves
+      domainLines().forEach((l) => s.poly(l.map((q) => at(coords(q))), { stroke: withAlpha(seriesColor(0), 0.55), width: 1, open: true }));
+      boundaryCurves().forEach((curve) => s.poly(curve.map(at), { stroke: seriesColor(0), width: 2.5, open: true }));
+      // the control net: for every index j of sum d − 1, the polygon of the n points P_{j + e_k}
+      const key = new Map(indices.map((index, m) => [index.join(","), m])), screen = P.map(project);
+      for (const j of multiIndices(n, d - 1)) {
+        const panel = [];
+        for (let k = 0; k < n; k++) { const up = [...j]; up[k] += 1; panel.push(screen[key.get(up.join(","))]); }
+        s.poly(panel, { stroke: withAlpha(s.color("ink-2"), 0.6), width: 0.9 });
+      }
+      const point = spatchPoint(indices, P, lam), image = project(point);
+      s.line(ground(state.x), image, { stroke: s.color("ink-2"), width: 1, dash: [3, 3] });
+      s.dot(ground(state.x), { r: 3.5, fill: s.color("ink") });
+      if (state.casteljau && d > 1) {
+        // the last step: S(x) is the average, with the weights λ, of the n points of the level before
+        const levels = deCasteljau(n, d, P, lam), last = levels[d - 1].points.map(project), col = seriesColor(1);
+        for (let r = 1; r < d - 1; r++) levels[r].points.forEach((p) => s.dot(project(p), { r: 2.5, fill: withAlpha(col, 0.7) }));
+        s.poly(last, { fill: withAlpha(col, 0.18), stroke: col, width: 1.75 });
+        last.forEach((p) => s.line(p, image, { stroke: withAlpha(col, 0.8), width: 1 }));
+        last.forEach((p, k) => s.dot(p, { r: 2 + 7 * Math.sqrt(lam[k]), fill: col }));
+      }
+      // control points: the area of a dot is proportional to its weight B_i(λ(x))
+      screen.forEach((p, m) => {
+        const chosen = m === state.selected;
+        s.dot(p, { r: 2.5 + 9 * Math.sqrt(B[m]) + (chosen ? 2.5 : 1.5), fill: chosen ? s.color("ink") : s.color("surface") });
+        s.dot(p, { r: 2.5 + 9 * Math.sqrt(B[m]), fill: seriesColor(3) });
+      });
+      s.knob(image, s.color("ink"), 5);
+      s.text(image, "S(x)", { dx: 14, dy: -12, size: 13 });
+    },
+  });
+  patch.handles = () => state.indices.map((_, m) => ({
+    pos: () => project(control()[m]),
+    select: () => { state.selected = m; update(); },
+    drag: (q) => {
+      // only the height changes
+      const p = state.base[m], zero = project([p[0], p[1], 0])[1];
+      state.z[m] = Math.max(GROUND + 0.1, Math.min(1.35, (q[1] - zero) / 0.9));
+      update();
+    },
+  }));
+
+  function update() {
+    const { n, d, indices } = state, lam = coords(state.x), B = bernstein(indices, lam), i = indices[state.selected];
+    const point = spatchPoint(indices, control(), lam);
+    const power = i.map((v, k) => (v === 0 ? "" : `λ<sub>${k + 1}</sub>` + (v > 1 ? `<sup>${v}</sup>` : ""))).filter(Boolean).join(" ");
+    const special = n === 3 ? ` For a triangle this is a Bézier triangle of degree ${d}.`
+      : n === 4 && state.kind === "wachspress" ? ` For a square with Wachspress coordinates this is a tensor product Bézier patch of degree (${d}, ${d}).` : ``;
+    readout.innerHTML = `<p>${n} sides, depth ${d}: <b>${controlCount(n, d)}</b> control points, one for each way to write ${d} as a sum of ${n} whole numbers ≥ 0.${special}</p>` +
+      `<p>Selected control point: i = (${i.join(", ")}), above the white point of the domain. Its blending function is ` +
+      `B<sub>i</sub> = ${multinomial(i) > 1 ? multinomial(i) + " " : ""}${power} = <b>${fmt(B[state.selected])}</b> at x (shading on the left).</p>` +
+      `<p>Σ B<sub>i</sub> = <b>${fmt(B.reduce((a, b) => a + b, 0))}</b>, &nbsp; S(x) = Σ B<sub>i</sub> P<sub>i</sub> = <b>(${fmt(point[0], 2)}, ${fmt(point[1], 2)}, ${fmt(point[2], 2)})</b> above x = (${fmt(state.x[0], 2)}, ${fmt(state.x[1], 2)}).</p>`;
+    domain.redraw();
+    patch.redraw();
+  }
+
+  const sides = choiceGroup("Sides n", [3, 4, 5, 6].map((v) => ({ value: v, label: String(v) })), state.n, (v) => { state.n = v; rebuild(); update(); });
+  const depth = choiceGroup("Depth d", [1, 2, 3].map((v) => ({ value: v, label: String(v) })), state.d, (v) => { state.d = v; rebuild(); update(); });
+  const kinds = choiceGroup("Coordinates", [{ value: "wachspress", label: "Wachspress" }, { value: "meanvalue", label: "Mean value" }],
+    state.kind, (v) => { state.kind = v; update(); });
+  const steps = checkbox("Show the last step of de Casteljau’s algorithm", state.casteljau, (v) => { state.casteljau = v; update(); });
+  root.append(el("div", { class: "controls" }, sides.node, depth.node, kinds.node, steps.node),
+    el("div", { class: "fig-split" }, left, right),
+    el("p", { class: "hint" }, "Drag the point x. Click a control point to select it; drag it up or down to change its height."), readout);
+  update();
+}

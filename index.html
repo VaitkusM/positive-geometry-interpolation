@@ -164,28 +164,29 @@
     question is how to choose the weight functions. Some places where this choice matters:</p>
   <ul>
     <li><strong>Triangles in rendering and simulation.</strong> Colours, normals or texture
-      coordinates given at the corners of a triangle are spread over its interior, and the
+      coordinates given at the corners of a triangle are spread over its interior (Figure 0b), and the
       linear finite element on a triangle is the same construction.</li>
     <li><strong>Polygonal and polyhedral elements.</strong> Wachspress constructed his
       coordinates as finite element basis functions on convex polygons; polygonal finite
-      elements are in use today (Sukumar and Tabarraei).</li>
+      elements are in use today (Sukumar and Tabarraei). Figure 0c shows such a function.</li>
     <li><strong>Parameterising a triangle mesh.</strong> Every inner vertex of the flattened
       mesh is written as a weighted average of its neighbours, which form a polygon around it.
       Floater introduced the mean value coordinates for this purpose; the cotangent weights of
-      Pinkall and Polthier and of Eck and co-authors are used in the same way.</li>
+      Pinkall and Polthier and of Eck and co-authors are used in the same way (Figure 0g).</li>
     <li><strong>Deforming a shape with a cage.</strong> A detailed shape is enclosed in a coarse
       polygon or polyhedron, the cage. Every point of the shape stores its coordinates
       <span class="tex">\lambda_i</span> with respect to the cage vertices
       <span class="tex">\mathbf p_i</span>; when the cage vertices are moved to
       <span class="tex">\mathbf p_i'</span>, the point moves to
       <span class="tex">\sum_i\lambda_i\,\mathbf p_i'</span> (Ju, Schaefer and Warren with mean
-      value coordinates; Joshi and co-authors with harmonic coordinates).</li>
+      value coordinates; Joshi and co-authors with harmonic coordinates; Figure 0g).</li>
     <li><strong>Image editing.</strong> Farbman and co-authors paste one image into another by
       spreading the colour differences along the boundary of the pasted region into its
-      interior with mean value coordinates.</li>
+      interior with mean value coordinates (Figure 0g).</li>
     <li><strong>Surface patches with more than four sides.</strong> The five-sided patch of
       Charrot and Gregory and the S-patches of Loop and DeRose are defined over a regular
-      polygon and use barycentric coordinates of that polygon as their parameters.</li>
+      polygon and use barycentric coordinates of that polygon as their parameters
+      (<a href="#background-spatch">S-patches</a>, Figure 0h).</li>
   </ul>
 
   <h3>A segment: linear interpolation</h3>
@@ -627,6 +628,85 @@
     <span class="tex">\int_0^{2\pi}w\,d\theta</span> of the Wachspress kernel is twice the area of the polar dual of
     the domain, and that of the mean value kernel is the perimeter of the polar dual; the
     first is the continuous counterpart of the canonical function of a polygon.</p>
+
+  <h3 id="background-uses">Three of the applications in pictures</h3>
+  <p>Figure 0g shows three of the applications from the beginning of this section. In each of
+    them the coordinates are computed once and then used for data of a different kind: positions
+    of cage vertices, positions of neighbouring mesh vertices, and colours.</p>
+  <figure class="fig" data-figure="uses" id="fig-uses">
+    <figcaption><strong>Figure 0g.</strong> <span class="badge alt">Added illustration</span>
+      <em>Deforming with a cage:</em> each point of the shape (the blue curve and the grid)
+      keeps the coordinates it has in the cage at rest, and follows the cage vertices. Mean
+      value and Wachspress coordinates give different deformations of the same cage.
+      <em>Flattening a mesh:</em> a mesh on a surface with a hill, and the same mesh in the
+      plane. The boundary is placed on a circle, and each inner vertex is the average of its
+      neighbours with weights taken from the surface. Uniform weights ignore the shape of
+      the surface; mean value weights are positive, so no triangle can fold over; cotangent
+      weights can be negative. <em>Pasting into an image:</em> a piece of one picture, cut
+      out along a polygon, is pasted into another. The colour differences at the vertices of
+      the polygon are interpolated with mean value coordinates and added to the piece. The
+      three pictures are schematic examples made for this page.</figcaption>
+  </figure>
+
+  <h3 id="background-spatch">S-patches: Bézier simplices over a polygon</h3>
+  <p>Barycentric coordinates also serve as the parameters of surface patches. A Bézier curve
+    of degree <span class="tex">d</span> with control points <span class="tex">\mathbf P_0,\dots,\mathbf P_d</span> is</p>
+  <div class="tex block">\mathbf C(t)=\sum_{j=0}^{d}\binom{d}{j}\,(1-t)^{d-j}\,t^{\,j}\;\mathbf P_j ,</div>
+  <p>and its blending functions are the terms of the binomial expansion of
+    <span class="tex">\bigl((1-t)+t\bigr)^d=1</span>. The two numbers <span class="tex">1-t</span> and <span class="tex">t</span> are the barycentric coordinates
+    of a point of a segment (Figure 0a). A <em>Bézier triangle</em> does the same with the three
+    barycentric coordinates of a triangle and the trinomial expansion, and a
+    <em>Bézier simplex</em> of dimension <span class="tex">n-1</span> with the <span class="tex">n</span> coordinates of a simplex and the
+    multinomial expansion: for a multi-index <span class="tex">\mathbf i=(i_1,\dots,i_n)</span> of whole numbers
+    <span class="tex">i_k\ge 0</span> with sum <span class="tex">d</span>, the Bernstein polynomial is</p>
+  <div class="tex block">B^d_{\mathbf i}(\lambda_1,\dots,\lambda_n)=\frac{d!}{i_1!\cdots i_n!}\;\lambda_1^{\,i_1}\cdots\lambda_n^{\,i_n},
+    \qquad \sum_{|\mathbf i|=d}B^d_{\mathbf i}=(\lambda_1+\dots+\lambda_n)^d=1 .</div>
+  <p>Loop and DeRose observed that a polygon with <span class="tex">n</span> sides fits into this scheme, although
+    it is not a simplex. Its generalised barycentric coordinates
+    <span class="tex">\lambda_1(\mathbf x),\dots,\lambda_n(\mathbf x)</span> are <span class="tex">n</span> non-negative numbers with sum
+    one, so they are the coordinates of a point of the simplex with <span class="tex">n</span> corners. The map
+    <span class="tex">\mathbf x\mapsto\lambda(\mathbf x)</span> embeds the polygon in this simplex: vertices go to
+    corners and edges to edges. An <em>S-patch</em> of depth <span class="tex">d</span> is a Bézier simplex
+    evaluated on the embedded polygon,</p>
+  <div class="tex block">\mathbf S(\mathbf x)=\sum_{|\mathbf i|=d}B^d_{\mathbf i}\bigl(\lambda_1(\mathbf x),\dots,\lambda_n(\mathbf x)\bigr)\;\mathbf P_{\mathbf i} ,</div>
+  <p>with one control point for every multi-index, <span class="tex">\binom{n+d-1}{d}</span> in all. The properties of
+    Bézier curves carry over, each for the same reason as for curves:</p>
+  <ul>
+    <li>The blending functions are non-negative and sum to one, so the patch lies in the
+      convex hull of its control points.</li>
+    <li>On an edge of the polygon only two coordinates are different from zero, so the
+      boundary of the patch consists of <span class="tex">n</span> Bézier curves of degree <span class="tex">d</span>, each given by the
+      <span class="tex">d+1</span> control points whose indices use only the two ends of the edge. Two patches
+      that share these control points join along the curve.</li>
+    <li>The point <span class="tex">\mathbf S(\mathbf x)</span> can be computed by de Casteljau’s algorithm:
+      <span class="tex">d</span> rounds of averages with the weights <span class="tex">\lambda_k(\mathbf x)</span>.</li>
+    <li>With the control points <span class="tex">\mathbf P_{\mathbf i}=\sum_k (i_k/d)\,\mathbf p_k</span> the patch is the
+      identity map of the polygon; this is linear precision.</li>
+    <li>For <span class="tex">n=3</span> the patch is a Bézier triangle. For a square with Wachspress coordinates,
+      which are the bilinear coordinates <span class="tex">(1-u)(1-v),\ u(1-v),\ uv,\ (1-u)v</span>, every tensor
+      product Bézier patch of degree <span class="tex">(d,d)</span> is an S-patch of depth <span class="tex">d</span>.</li>
+    <li>With Wachspress coordinates the patch is a rational map of degree at most
+      <span class="tex">d\,(n-2)</span>, because each coordinate is a ratio of polynomials of degree <span class="tex">n-2</span> and
+      <span class="tex">n-3</span>.</li>
+  </ul>
+  <p>Loop and DeRose defined the patches over regular polygons, with the coordinates of the
+    table above in the form for regular polygons. Any other coordinates can be used in their
+    place; the boundary curves do not change, since all coordinates agree on the edges, but the
+    interior of the patch does. The number of control points grows quickly with the depth,
+    which is the main practical drawback.</p>
+  <figure class="fig" data-figure="spatch" id="fig-spatch">
+    <figcaption><strong>Figure 0h.</strong> <span class="badge alt">Added illustration</span>
+      An S-patch. Left: the domain polygon with the point <span class="tex">\mathbf x</span>, shaded by the blending
+      function of the selected control point; the white dot is the point
+      <span class="tex">\sum_k (i_k/d)\,\mathbf p_k</span> that belongs to its index. Right: the patch in space above
+      the domain, with the images of the lines drawn in the domain, the boundary curves
+      (thick), the control points and the control net. The size of each control point shows
+      its weight at <span class="tex">\mathbf x</span>. The control net consists of one polygon with <span class="tex">n</span> corners for
+      every multi-index of sum <span class="tex">d-1</span>; the last step of de Casteljau’s algorithm is the
+      average, with the weights <span class="tex">\lambda_k(\mathbf x)</span>, of the corners of a polygon of this kind
+      (orange). Depth 1 is the interpolation of <span class="tex">n</span> heights by the coordinates
+      themselves.</figcaption>
+  </figure>
 
   <p class="pattern"><strong>Where this page goes from here.</strong> All coordinates in the
     table are a weight divided by the sum of the weights. Sections 1–3 rewrite the segment,
