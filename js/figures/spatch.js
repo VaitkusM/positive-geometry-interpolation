@@ -13,6 +13,7 @@
 
 import { Stage, seriesColor, withAlpha } from "../ui/stage.js";
 import { sequentialRGB } from "../ui/ramp.js";
+import { isDark } from "../ui/theme.js";
 import { el, fmt, sub, choiceGroup, checkbox } from "../ui/widgets.js";
 import { regularPolygon, clampIntoConvex } from "../math/polygon.js";
 import { wachspress, meanValue } from "../math/barycentric.js";
@@ -131,7 +132,33 @@ export function initSPatch(root) {
       // the domain on the ground, with x
       s.poly(pts.map(ground), { fill: s.color("fill-soft"), stroke: s.color("axis"), width: 1 });
       pts.forEach((p, k) => s.dot(ground(p), { r: 3, fill: seriesColor(k) }));
-      // the patch: images of the lines of the domain, and the boundary curves
+      // the surface itself: small quadrilaterals, from back to front, lighter where they face the light
+      const R = 8, M = 6 * n, grid = [];
+      for (let j = 0; j <= R; j++) {
+        const row = [];
+        for (let a = 0; a < M; a++) {
+          const k = Math.floor(a / 6), u = (a % 6) / 6, p = pts[k], q = pts[(k + 1) % n];
+          let l;
+          if (j === R) { l = new Array(n).fill(0); l[k] = 1 - u; l[(k + 1) % n] = u; } // on the boundary the coordinates are linear
+          else l = coords([(j / R) * (p[0] + u * (q[0] - p[0])), (j / R) * (p[1] + u * (q[1] - p[1]))]);
+          row.push(spatchPoint(indices, P, l));
+        }
+        grid.push(row);
+      }
+      const quads = [];
+      for (let j = 0; j < R; j++) for (let a = 0; a < M; a++) {
+        const c = [grid[j][a], grid[j][(a + 1) % M], grid[j + 1][(a + 1) % M], grid[j + 1][a]];
+        const e = [0, 1, 2].map((t) => c[2][t] - c[0][t]), f = [0, 1, 2].map((t) => c[3][t] - c[1][t]);
+        const nrm = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+        const facing = Math.abs(-0.35 * nrm[0] - 0.45 * nrm[1] + 0.82 * nrm[2]) / (Math.hypot(...nrm) || 1);
+        quads.push({ c, facing, depth: c.reduce((s0, v) => s0 + v[0] * Math.sin(TURN) + v[1] * Math.cos(TURN), 0) });
+      }
+      quads.sort((a, b) => b.depth - a.depth);
+      for (const { c, facing } of quads) {
+        const rgb = sequentialRGB(isDark() ? 0.25 : 0.12, 0.8 + 0.2 * facing).join(",");
+        s.poly(c.map(project), { fill: `rgba(${rgb},0.8)`, stroke: `rgba(${rgb},0.8)`, width: 0.6 });
+      }
+      // on it: images of the lines of the domain, and the boundary curves
       domainLines().forEach((l) => s.poly(l.map((q) => at(coords(q))), { stroke: withAlpha(seriesColor(0), 0.55), width: 1, open: true }));
       boundaryCurves().forEach((curve) => s.poly(curve.map(at), { stroke: seriesColor(0), width: 2.5, open: true }));
       // the control net: for every index j of sum d − 1, the polygon of the n points P_{j + e_k}

@@ -16,6 +16,7 @@ import { el, fmt, sub, makeBars, choiceGroup, checkbox } from "../ui/widgets.js"
 import { meanValue, wachspress, combine } from "../math/barycentric.js";
 import { pointInPolygon } from "../math/harmonic.js";
 import { discMesh, circleBoundary, flatten, flippedTriangles } from "../math/meshparam.js";
+import { sequential } from "../ui/ramp.js";
 
 /* ------------------------------------------------------------------ */
 /*  1. Cage deformation                                                */
@@ -24,9 +25,11 @@ import { discMesh, circleBoundary, flatten, flippedTriangles } from "../math/mes
 const CAGE_VIEW = { xmin: -1.9, xmax: 1.9, ymin: -1.45, ymax: 1.45 };
 const CAGE_REST = [[-1.05, -0.75], [0.1, -1.0], [1.1, -0.6], [1.15, 0.45], [0.35, 1.0], [-0.7, 0.9], [-1.2, 0.1]];
 const MARK = [0.45, 0.25]; // a point of the shape whose coordinates are listed
+// a moved cage shown at the start, so that the deformation is visible before anything is dragged
+const CAGE_MOVED = [[-1.05, -0.75], [0.1, -1.0], [1.1, -0.6], [1.6, 0.8], [0.45, 1.25], [-0.7, 0.9], [-1.5, -0.1]];
 
 function initCage(panel) {
-  const state = { pts: CAGE_REST.map((p) => [...p]), kind: "meanvalue" };
+  const state = { pts: CAGE_MOVED.map((p) => [...p]), kind: "meanvalue" };
   const box = el("div", { class: "fig-main" }), side = el("div", { class: "fig-side" });
   const readout = el("div", { class: "readout", "aria-live": "polite" });
   const updateBars = makeBars(side);
@@ -64,9 +67,10 @@ function initCage(panel) {
     label: "A shape inside a cage polygon; moving the cage vertices deforms the shape",
     draw(s) {
       const c = coordinates(), move = (lam) => combine(lam, state.pts);
-      s.poly(CAGE_REST, { stroke: s.color("axis"), width: 1, dash: [4, 4] });
       s.poly(state.pts, { fill: s.color("fill-soft") });
+      s.poly(CAGE_REST, { stroke: s.color("ink-2"), width: 1, dash: [4, 4] });
       c.lines.forEach((l) => s.poly(l.map(move), { stroke: s.color("grid"), width: 1, open: true }));
+      s.poly(outline, { stroke: withAlpha(seriesColor(0), 0.55), width: 1, dash: [4, 4] }); // the shape at rest
       s.poly(c.outline.map(move), { fill: withAlpha(seriesColor(0), 0.3), stroke: seriesColor(0), width: 2 });
       s.poly(state.pts, { stroke: s.color("ink"), width: 2 });
       state.pts.forEach((p, i) => { s.knob(p, seriesColor(i), 6); });
@@ -94,15 +98,15 @@ function initCage(panel) {
     const lam = coordinates().mark, image = combine(lam, state.pts);
     updateBars(lam);
     readout.innerHTML = `<p>The coordinates λ<sub>i</sub> of every point of the shape are computed once, for the cage ` +
-      `in its rest position (dashed). When the cage vertices move to p<sub>i</sub>′, the point moves to Σ λ<sub>i</sub> p<sub>i</sub>′.</p>` +
+      `in its rest position (dashed, with the shape at rest). When the cage vertices move to p<sub>i</sub>′, the point moves to Σ λ<sub>i</sub> p<sub>i</sub>′.</p>` +
       `<p>Marked point: x = (${fmt(MARK[0], 2)}, ${fmt(MARK[1], 2)}) with the coordinates listed above; ` +
       `x′ = <b>(${fmt(image[0], 2)}, ${fmt(image[1], 2)})</b>.</p>`;
     stage.redraw();
   }
   const kinds = choiceGroup("Coordinates", [{ value: "meanvalue", label: "Mean value" }, { value: "wachspress", label: "Wachspress" }],
     state.kind, (v) => { state.kind = v; update(); });
-  const reset = el("button", { type: "button", class: "choice", onclick: () => { state.pts = CAGE_REST.map((p) => [...p]); update(); } }, "Reset the cage");
-  panel.append(el("div", { class: "controls" }, kinds.node, el("div", { class: "control" }, reset)),
+  const pose = (pts, label) => el("button", { type: "button", class: "choice", onclick: () => { state.pts = pts.map((p) => [...p]); update(); } }, label);
+  panel.append(el("div", { class: "controls" }, kinds.node, el("div", { class: "control" }, pose(CAGE_REST, "Rest position"), pose(CAGE_MOVED, "Moved cage"))),
     el("div", { class: "fig-split" }, box, side),
     el("p", { class: "hint" }, "Drag the vertices of the cage."));
   update();
@@ -144,14 +148,38 @@ function initMesh(panel) {
   let result = flatten(mesh, state.kind, fixed);
   const space = mesh.vertices.map(project);
 
+  // every triangle has the same colour in both pictures: its mean height on the surface.
+  // In space it is also darkened a little where it faces away from the light.
+  const top = Math.max(...mesh.vertices.map((v) => v[2]));
+  const LIGHT = [-0.35, -0.45, 0.82];
+  const look = new Map(mesh.triangles.map((t) => {
+    const [a, b, c] = t.map((i) => mesh.vertices[i]);
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const facing = Math.abs(n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) / (Math.hypot(...n) || 1);
+    return [t, { height: 0.05 + 0.6 * (a[2] + b[2] + c[2]) / (3 * top), shade: 0.78 + 0.22 * facing }];
+  }));
+  const reversed = (t, pos) => {
+    const [p, q, r] = t.map((i) => pos[i]);
+    return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) <= 0;
+  };
+  const viewDepth = (i) => mesh.vertices[i][0] * Math.sin(TURN) + mesh.vertices[i][1] * Math.cos(TURN);
+
   function drawMesh(s, pos, order, inSpace) {
+    const rim = mesh.boundary, edge = withAlpha(s.color("ink"), 0.45);
     // in space the far part of the boundary lies behind the hill: it is drawn first and covered by the triangles
-    if (inSpace) s.poly(mesh.boundary.map((i) => pos[i]), { stroke: s.color("ink"), width: 2 });
-    for (const t of order) s.poly(t.map((i) => pos[i]), { fill: s.color("fill-soft"), stroke: s.color("ink-2"), width: 0.75 });
-    const nb = ring(state.selected), col = seriesColor(0);
-    s.poly(nb.map((j) => pos[j]), { fill: withAlpha(col, 0.22), stroke: col, width: 2 });
+    if (inSpace) s.poly(rim.map((i) => pos[i]), { stroke: s.color("ink"), width: 2 });
+    for (const t of order) {
+      const { height, shade } = look.get(t);
+      s.poly(t.map((i) => pos[i]), { fill: sequential(height, inSpace ? shade : 1), stroke: edge, width: 0.75 });
+    }
+    if (!inSpace) for (const t of order) if (reversed(t, pos)) s.poly(t.map((i) => pos[i]), { fill: withAlpha(seriesColor(7), 0.55), stroke: seriesColor(7), width: 1.5 });
+    const nb = ring(state.selected), col = seriesColor(1);
+    s.poly(nb.map((j) => pos[j]), { fill: withAlpha(col, 0.3), stroke: col, width: 2 });
     nb.forEach((j) => s.line(pos[state.selected], pos[j], { stroke: col, width: 1.5 }));
-    if (!inSpace) s.poly(mesh.boundary.map((i) => pos[i]), { stroke: s.color("ink"), width: 2 });
+    if (!inSpace) s.poly(rim.map((i) => pos[i]), { stroke: s.color("ink"), width: 2 });
+    // the near part of the boundary in space lies in front of everything
+    else rim.forEach((i, k) => { const j = rim[(k + 1) % rim.length]; if (viewDepth(i) < 0 && viewDepth(j) < 0) s.line(pos[i], pos[j], { stroke: s.color("ink"), width: 2 }); });
     nb.forEach((j) => s.dot(pos[j], { r: 3.5, fill: col }));
     s.knob(pos[state.selected], s.color("ink"), 4.5);
   }
@@ -182,11 +210,12 @@ function initMesh(panel) {
     for (const v of mesh.inner) result.lambda[v].forEach((l) => { least = Math.min(least, l); });
     readout.innerHTML = `<p>The boundary is placed on a circle. Every inner vertex is then the weighted average of its neighbours, ` +
       `with weights computed on the surface in space; this is a system of linear equations for the positions.</p>` +
-      `<p>Selected vertex (black), ${nb.length} neighbours (blue), weights λ = ${lam.map((l) => fmt(l, 2)).join(", ")}. ` +
+      `<p>Selected vertex (large dot), ${nb.length} neighbours (orange), weights λ = ${lam.map((l) => fmt(l, 2)).join(", ")}. ` +
       `Their weighted average is <b>(${fmt(avg[0])}, ${fmt(avg[1])})</b>, the vertex is at ` +
       `(${fmt(result.positions[i][0])}, ${fmt(result.positions[i][1])}).</p>` +
       `<p>Smallest weight in the mesh: <b>${fmt(least)}</b>` + (least < 0 ? ` (negative: the flattened mesh is not guaranteed to be free of folds)` : ``) +
-      `. Triangles that are reversed in the plane: <b>${flipped}</b>.</p>`;
+      `. Triangles that are reversed in the plane: <b>${flipped}</b>` + (flipped ? ` (drawn in a different colour)` : ``) + `.</p>` +
+      `<p>The colour of a triangle is its height on the surface, the same in both pictures, so the hill can be found in the flattened mesh.</p>`;
     surface.redraw();
     flat.redraw();
   }
@@ -203,7 +232,7 @@ function initMesh(panel) {
 /* ------------------------------------------------------------------ */
 
 const CLONE_VIEW = { xmin: -2, xmax: 2, ymin: -1.4, ymax: 1.4 };
-const CLONE_STEP = 3; // one sample per CLONE_STEP css pixels
+const CLONE_STEP = 2; // one sample per CLONE_STEP css pixels
 const PATCH = [];
 for (let k = 0; k < 20; k++) {
   const t = (2 * Math.PI * k) / 20, r = 0.62 * (1 + 0.14 * Math.cos(3 * t + 0.5));
@@ -216,13 +245,14 @@ function targetColour(x, y) {
 }
 /** The piece that is pasted, in its own coordinates: a striped ball on a plain grey ground. */
 function sourceColour(x, y) {
-  const r = Math.hypot(x, y);
-  if (r < 0.34) {
-    const stripe = Math.floor((x + y + 2) / 0.17) % 2 === 0;
-    const shade = 1 - 0.35 * (r / 0.34) ** 2;
-    return stripe ? [225 * shade, 70 * shade, 60 * shade] : [245 * shade, 235 * shade, 215 * shade];
-  }
-  return [150, 150, 150];
+  const r = Math.hypot(x, y), SOFT = 0.012; // the edges of the stripes and of the ball are blended over this width
+  if (r >= 0.34 + SOFT) return [150, 150, 150];
+  const phase = (x + y + 2) / 0.17, across = Math.abs((phase % 2) - 1);         // 0 in the middle of a red stripe … 1 in the middle of a white one
+  const red = Math.max(0, Math.min(1, 0.5 - ((across - 0.5) * 0.17) / (1.4 * SOFT)));
+  const shade = 1 - 0.35 * Math.min(1, r / 0.34) ** 2;
+  const ball = [0, 1, 2].map((c) => shade * (red * [225, 70, 60][c] + (1 - red) * [245, 235, 215][c]));
+  const inside = Math.max(0, Math.min(1, 0.5 - (r - 0.34) / (2 * SOFT)));
+  return ball.map((v) => inside * v + (1 - inside) * 150);
 }
 
 function initClone(panel) {
