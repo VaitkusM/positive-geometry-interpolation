@@ -134,6 +134,54 @@ Deno.test("polygons: canonical function = 2 x area of the polar dual", () => {
   }
 });
 
+Deno.test("Section 0: coordinates as a map into a simplex (Figure 0d)", async () => {
+  const { coordinateRange, meanValue } = await import("../js/math/barycentric.js");
+  const { triArea } = await import("../js/math/polygon.js");
+  const rand = rng(404);
+  for (let n = 3; n <= 7; n++) for (let trial = 0; trial < 8; trial++) {
+    const pts = randomPolygon(n, rand), x = randomInside(pts, rand), z = pts.map(() => rand());
+    const range = coordinateRange(pts, x, z);
+    // both ends are non-negative coordinates of x with at most three entries different from zero
+    for (const end of [range.min, range.max]) {
+      if (Math.min(...end.lambda) < -1e-9) throw new Error("end of the range should be non-negative");
+      if (end.lambda.filter((l) => Math.abs(l) > 1e-12).length > 3) throw new Error("at most three entries");
+      close(end.lambda.reduce((a, b) => a + b, 0), 1, 1e-9, "sum");
+      const back = combine(end.lambda, pts);
+      close(back[0], x[0], 1e-9); close(back[1], x[1], 1e-9);
+      close(end.lambda.reduce((a, l, i) => a + l * z[i], 0), end.value, 1e-9, "value at the end");
+    }
+    if (n === 3) close(range.min.value, range.max.value, 1e-9, "a triangle leaves no choice");
+    // every set of non-negative coordinates gives a value in the range
+    for (const lam of [wachspress(pts, x), meanValue(pts, x)]) {
+      const back = combine(lam, pts);
+      close(back[0], x[0], 1e-9); close(back[1], x[1], 1e-9);   // π(λ(x)) = x
+      const value = lam.reduce((a, l, i) => a + l * z[i], 0);
+      if (value < range.min.value - 1e-9 || value > range.max.value + 1e-9) throw new Error("value outside the range");
+    }
+    // … and so does every mixture of the corner solutions (the polytope is convex)
+    const t = rand(), mix = range.min.lambda.map((l, i) => (1 - t) * l + t * range.max.lambda[i]);
+    close(mix.reduce((a, l, i) => a + l * z[i], 0), (1 - t) * range.min.value + t * range.max.value, 1e-9);
+    if (n === 4) {
+      // the two ends are the two triangulations: interpolation over the triangles on either diagonal
+      const viaDiagonal = (a) => {           // diagonal p_a p_{a+2}
+        const b = a + 2, others = [a + 1, (a + 3) % 4];
+        for (const c of others) {
+          const area = triArea(pts[a], pts[b], pts[c]);
+          const w = [triArea(x, pts[b], pts[c]) / area, triArea(pts[a], x, pts[c]) / area, triArea(pts[a], pts[b], x) / area];
+          if (Math.min(...w) >= -1e-12) return w[0] * z[a] + w[1] * z[b] + w[2] * z[c];
+        }
+        throw new Error("x lies in one of the two triangles");
+      };
+      const d = [viaDiagonal(0), viaDiagonal(1)];
+      close(Math.min(...d), range.min.value, 1e-9, "lower end is a triangulation");
+      close(Math.max(...d), range.max.value, 1e-9, "upper end is a triangulation");
+      // Wachspress coordinates of a quadrilateral lie on the quadric λ0 λ2 C1 C3 = λ1 λ3 C0 C2
+      const lam = wachspress(pts, x), C = pts.map((p, i) => triArea(pts[mod(i - 1, 4)], p, pts[(i + 1) % 4]));
+      close(lam[0] * lam[2] * C[1] * C[3], lam[1] * lam[3] * C[0] * C[2], 1e-9, "quadric of the Wachspress coordinates");
+    }
+  }
+});
+
 Deno.test("Section 5: the poles of the wedge functions at infinity cancel (Figure 5a)", async () => {
   const { wedgeFarField, lineFarTerm, vertexFarFields } = await import("../js/math/canonical.js");
   const rand = rng(77);
@@ -1834,7 +1882,7 @@ Deno.test("Section 0: on the unit disc the Gordon–Wixom interpolant is harmoni
   }
 });
 
-Deno.test("Section 0, Figure 0f: the sampled kernels are normalised, have linear precision, and are the limit of polygon coordinates", async () => {
+Deno.test("Section 0, Figure 0g: the sampled kernels are normalised, have linear precision, and are the limit of polygon coordinates", async () => {
   const { sampleKernel, kernelWeight, supportCurve, inscribedPolygon, coordinateDensity, ellipseRho } =
     await import("../js/math/transfinite.js");
   const { threePointWeights, normalise, directionAverage } = await import("../js/math/barycentric.js");

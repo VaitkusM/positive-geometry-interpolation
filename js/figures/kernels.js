@@ -1,5 +1,5 @@
 /**
- * kernels.js — Figure 0f (added background): kernels of barycentric
+ * kernels.js — Figure 0g (added background): kernels of barycentric
  * interpolation on a domain with a curved boundary.
  *
  * Left: an ellipse with the point x. The band along the boundary shows the
@@ -90,7 +90,7 @@ export function initKernels(root) {
         s.text([x[0] + 0.55 * r * Math.cos(t), x[1] + 0.55 * r * Math.sin(t)], label, { size: 11, color: s.color("ink-2") });
       });
       if (state.curve && state.kind !== "chords") {
-        // reflected in x, as the polygon around x in Figures 5, 0d and 0e, and reduced to fit
+        // reflected in x, as the polygon around x in Figures 5, 0e and 0f, and reduced to fit
         const c = supportCurve(a, 1, x, state.kind, 360);
         const k = INNER / Math.max(...c.map((p) => Math.hypot(p[0], p[1])));
         s.poly(c.map((p) => [x[0] - k * p[0], x[1] - k * p[1]]),

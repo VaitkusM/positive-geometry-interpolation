@@ -189,6 +189,28 @@
   </div>
 </section>
 
+<section class="slide side dense" id="simplex-map" data-part="0 · Background" data-more="#background-simplex" style="--text-w: 410px; --fig-zoom: 0.76">
+  <h2>Coordinates as a map into a simplex</h2>
+  <div class="slide-body">
+    <div class="slide-text">
+      <p><span class="tex">\lambda_i\ge0</span>, <span class="tex">\sum_i\lambda_i=1</span>:
+        <span class="tex">\lambda(\mathbf x)</span> is a point of the simplex with
+        <span class="tex">n</span> corners <span class="tex">\mathbf e_i</span>.</p>
+      <div class="tex block">\pi:\ \mathbf e_i\mapsto\mathbf p_i,\qquad \pi\bigl(\lambda(\mathbf x)\bigr)=\mathbf x</div>
+      <ul>
+        <li>Linear precision: the polygon is lifted into the simplex, and
+          <span class="tex">\pi</span> maps it back.</li>
+        <li>Vertices go to corners, edges to edges.</li>
+        <li>Over <span class="tex">\mathbf x</span>: a polytope of dimension
+          <span class="tex">n-3</span> of all non-negative coordinates. Coordinates choose one
+          point of it.</li>
+        <li>Quadrilateral: a segment between the two triangulations.</li>
+      </ul>
+    </div>
+    <figure class="fig" data-figure="simplexmap"></figure>
+  </div>
+</section>
+
 <section class="slide side dense compact" id="wachspress-forms" data-notes="readout" data-part="0 · Background" data-more="#background-wachspress" style="--text-w: 520px; --fig-zoom: 0.88">
   <h2>The Wachspress coordinates in several forms</h2>
   <div class="slide-body">

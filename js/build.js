@@ -54,6 +54,7 @@ import { initConstructions } from "./figures/constructions.js";
 import { initKernels } from "./figures/kernels.js";
 import { initUses } from "./figures/uses.js";
 import { initSPatch } from "./figures/spatch.js";
+import { initSimplexMap } from "./figures/simplexmap.js";
 import { initWPoles } from "./figures/wpoles.js";
 
 export const FIGURES = {
@@ -64,6 +65,7 @@ export const FIGURES = {
   residue: initResidue,
   wachspress: initWachspress,
   wheel: initWheel,
+  simplexmap: initSimplexMap,
   wedgesum: initWedgeSum,
   adjoint: initAdjoint,
   linespace: initLineSpace,

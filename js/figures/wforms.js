@@ -1,5 +1,5 @@
 /**
- * wforms.js — Figure 0d (added background): the Wachspress weight of one
+ * wforms.js — Figure 0e (added background): the Wachspress weight of one
  * vertex, drawn in each of the forms listed in Section 0.
  *
  *   areas      C_i / (A_{i−1} A_i)                    three triangles

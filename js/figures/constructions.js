@@ -1,5 +1,5 @@
 /**
- * constructions.js — Figure 0e (added background): general constructions of
+ * constructions.js — Figure 0f (added background): general constructions of
  * barycentric coordinates in a convex polygon.
  *
  *   "formula"  the three-point formula for the selected vertex i,
@@ -125,7 +125,7 @@ export function initConstructions(root) {
         const sp = spokePolygon(pts, x, r.map((v) => v ** (p - 1)));
         // drawn around x, reduced so that it fits into the picture
         const scale = 0.6 / Math.max(...sp.v.map((q) => Math.hypot(q[0], q[1])));
-        // reflected in x, as the dual polygon of Figures 5 and 0d: edge i lies beyond x as seen from p_i
+        // reflected in x, as the dual polygon of Figures 5 and 0e: edge i lies beyond x as seen from p_i
         const at = (q) => [x[0] - scale * q[0], x[1] - scale * q[1]];
         pts.forEach((q) => s.line(x, q, { stroke: s.color("axis"), width: 1, dash: [4, 4] }));
         if (Math.abs(p - 1) < 1e-9) { // the unit circle around x, which the polygon touches

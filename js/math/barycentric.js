@@ -75,6 +75,36 @@ export function polarDual(pts, x) {
   });
 }
 
+/**
+ * All non-negative coordinates of x at once. The numbers λ_i ≥ 0 with Σ λ_i = 1
+ * and Σ λ_i p_i = x form a convex polytope of dimension n − 3 (the part of the
+ * simplex with n corners that lies above x under the map e_i ↦ p_i). Its
+ * corners have at most three coordinates different from zero: they are the
+ * barycentric coordinates of x in the triangles p_i p_j p_k that contain x.
+ *
+ * For values f_i at the vertices, this returns the smallest and the largest
+ * interpolated value Σ λ_i f_i over that polytope, with the triangles and the
+ * coordinates at which they are taken. Both are taken at corners, because the
+ * interpolated value is linear in λ.
+ */
+export function coordinateRange(pts, x, values) {
+  const n = pts.length, eps = 1e-12;
+  let lo = null, hi = null;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
+    const area = triArea(pts[i], pts[j], pts[k]);
+    if (Math.abs(area) < eps) continue;
+    const b = [triArea(x, pts[j], pts[k]) / area, triArea(pts[i], x, pts[k]) / area, triArea(pts[i], pts[j], x) / area];
+    if (Math.min(...b) < -1e-9) continue;
+    const value = b[0] * values[i] + b[1] * values[j] + b[2] * values[k];
+    const lambda = new Array(n).fill(0);
+    lambda[i] = b[0]; lambda[j] = b[1]; lambda[k] = b[2];
+    const hit = { value, triangle: [i, j, k], lambda };
+    if (!lo || value < lo.value) lo = hit;
+    if (!hi || value > hi.value) hi = hit;
+  }
+  return { min: lo, max: hi };
+}
+
 /** Weighted combination Σ λ_i v_i of points (or any equal-length arrays). */
 export function combine(lambda, values) {
   const out = new Array(values[0].length).fill(0);

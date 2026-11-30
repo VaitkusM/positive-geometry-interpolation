@@ -1,5 +1,5 @@
 /**
- * uses.js — Figure 0g (added background): three applications of barycentric
+ * uses.js — Figure 0h (added background): three applications of barycentric
  * coordinates, each in a small interactive picture.
  *
  *   "cage"   deforming a shape with a cage: every point of the shape keeps its

@@ -1,5 +1,5 @@
 /**
- * spatch.js — Figure 0h (added background): an S-patch (Loop and DeRose).
+ * spatch.js — Figure 0i (added background): an S-patch (Loop and DeRose).
  *
  * Left: the domain, a regular polygon with the point x, shaded by the blending
  * function B_i(λ(x)) of the selected control point.

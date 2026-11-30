@@ -172,21 +172,21 @@
     <li><strong>Parameterising a triangle mesh.</strong> Every inner vertex of the flattened
       mesh is written as a weighted average of its neighbours, which form a polygon around it.
       Floater introduced the mean value coordinates for this purpose; the cotangent weights of
-      Pinkall and Polthier and of Eck and co-authors are used in the same way (Figure 0g).</li>
+      Pinkall and Polthier and of Eck and co-authors are used in the same way (Figure 0h).</li>
     <li><strong>Deforming a shape with a cage.</strong> A detailed shape is enclosed in a coarse
       polygon or polyhedron, the cage. Every point of the shape stores its coordinates
       <span class="tex">\lambda_i</span> with respect to the cage vertices
       <span class="tex">\mathbf p_i</span>; when the cage vertices are moved to
       <span class="tex">\mathbf p_i'</span>, the point moves to
       <span class="tex">\sum_i\lambda_i\,\mathbf p_i'</span> (Ju, Schaefer and Warren with mean
-      value coordinates; Joshi and co-authors with harmonic coordinates; Figure 0g).</li>
+      value coordinates; Joshi and co-authors with harmonic coordinates; Figure 0h).</li>
     <li><strong>Image editing.</strong> Farbman and co-authors paste one image into another by
       spreading the colour differences along the boundary of the pasted region into its
-      interior with mean value coordinates (Figure 0g).</li>
+      interior with mean value coordinates (Figure 0h).</li>
     <li><strong>Surface patches with more than four sides.</strong> The five-sided patch of
       Charrot and Gregory and the S-patches of Loop and DeRose are defined over a regular
       polygon and use barycentric coordinates of that polygon as their parameters
-      (<a href="#background-spatch">S-patches</a>, Figure 0h).</li>
+      (<a href="#background-spatch">S-patches</a>, Figure 0i).</li>
   </ul>
 
   <h3>A segment: linear interpolation</h3>
@@ -342,6 +342,49 @@
       stay between zero and one.</figcaption>
   </figure>
 
+  <p id="background-simplex"><strong>Coordinates as a map into a simplex.</strong> The freedom of choice
+    for <span class="tex">n&gt;3</span> has a geometric picture. The numbers
+    <span class="tex">\lambda_0(\mathbf x),\dots,\lambda_{n-1}(\mathbf x)</span> are non-negative and
+    sum to one, so they are themselves the barycentric coordinates of a point
+    <span class="tex">\lambda(\mathbf x)</span> of a simplex with <span class="tex">n</span> corners
+    <span class="tex">\mathbf e_0,\dots,\mathbf e_{n-1}</span>: a triangle for
+    <span class="tex">n=3</span>, a tetrahedron for <span class="tex">n=4</span>, a simplex of dimension
+    <span class="tex">n-1</span> in general. This simplex has a map onto the polygon, the affine map
+    <span class="tex">\pi</span> that sends each corner <span class="tex">\mathbf e_i</span> to the
+    vertex <span class="tex">\mathbf p_i</span>, and linear precision says</p>
+  <div class="tex block">\pi\bigl(\lambda(\mathbf x)\bigr)=\sum_i\lambda_i(\mathbf x)\,\mathbf p_i=\mathbf x .</div>
+  <p>So a set of coordinates lifts the polygon into the simplex in such a way that
+    <span class="tex">\pi</span> brings every point back to where it came from. Different points
+    therefore have different images, and by the behaviour on the boundary described above the
+    vertices go to corners and the edges to edges of the simplex. For a triangle
+    <span class="tex">\pi</span> is one-to-one and there is nothing to choose. For
+    <span class="tex">n&gt;3</span> the points of the simplex that <span class="tex">\pi</span> sends to
+    <span class="tex">\mathbf x</span> form a convex polytope of dimension <span class="tex">n-3</span>:
+    it consists of all non-negative solutions of the three equations, and a set of
+    coordinates picks one of its points for every <span class="tex">\mathbf x</span>. The corners of
+    this polytope are the barycentric coordinates of <span class="tex">\mathbf x</span> in the
+    triangles <span class="tex">\mathbf p_i\mathbf p_j\mathbf p_k</span> that contain it. For a
+    quadrilateral the polytope is a segment, and its two ends are the coordinates obtained
+    by cutting the quadrilateral into two triangles along one or the other diagonal; the
+    Wachspress coordinates lie in between, on the quadric surface
+    <span class="tex">\lambda_0\lambda_2\,C_1C_3=\lambda_1\lambda_3\,C_0C_2</span>. Where coordinates
+    take negative values, as the discrete harmonic ones can, the image leaves the simplex.
+    Figure 0d shows the lifted polygon. Loop and DeRose used this picture to define
+    surface patches over polygons (<a href="#background-spatch">S-patches</a> below).</p>
+
+  <figure class="fig" data-figure="simplexmap" id="fig-simplexmap">
+    <figcaption><strong>Figure 0d.</strong> <span class="badge alt">Added illustration</span>
+      Coordinates as a map into a simplex. Left: the polygon with the point
+      <span class="tex">\mathbf x</span>. Right: the simplex with one corner
+      <span class="tex">\mathbf e_i</span> above each vertex <span class="tex">\mathbf p_i</span>, so
+      that the map <span class="tex">\pi</span> is the vertical projection, and the image of the
+      polygon under the coordinates (blue surface). The edges of the polygon go to the thick
+      edges of the simplex. The orange segment through <span class="tex">\lambda(\mathbf x)</span>
+      contains all non-negative coordinates of <span class="tex">\mathbf x</span>. For five and
+      six sides the simplex has four and five dimensions, and the picture is a projection of
+      it to space.</figcaption>
+  </figure>
+
   <h3 id="background-wachspress">The Wachspress coordinates in several forms</h3>
   <p>The Wachspress coordinates have been found several times, and they are written in
     several ways. All the weights below give the same coordinates
@@ -402,7 +445,7 @@
     Gregory for a five-sided patch and by Loop and DeRose for S-patches.</p>
 
   <figure class="fig" data-figure="wforms">
-    <figcaption><strong>Figure 0d.</strong> <span class="badge alt">Added illustration</span>
+    <figcaption><strong>Figure 0e.</strong> <span class="badge alt">Added illustration</span>
       The Wachspress weight of the selected vertex in five of the forms of the table. Areas:
       the corner triangle (dashed) and the two triangles over the edges at the vertex.
       Angles: the two angles at the vertex and the distance to it. Distances: the
@@ -454,7 +497,7 @@
     from one fact: the unit vectors in all directions around <span class="tex">\mathbf x</span> sum to zero,
     <span class="tex">\int_0^{2\pi}\mathbf u(\theta)\,d\theta=\mathbf 0</span> with
     <span class="tex">\mathbf u(\theta)=(\cos\theta,\sin\theta)</span>. The derivation has three steps, and the
-    <em>Rays</em> view of Figure 0e shows them.</p>
+    <em>Rays</em> view of Figure 0f shows them.</p>
   <p><em>Step 1: project the vertices onto the unit circle around</em> <span class="tex">\mathbf x</span>. Let
     <span class="tex">\mathbf e_i=(\mathbf p_i-\mathbf x)/r_i</span> be the unit vector towards <span class="tex">\mathbf p_i</span> and
     <span class="tex">\theta_i</span> its direction. The points <span class="tex">\mathbf e_i</span> divide the circle into
@@ -498,7 +541,7 @@
     influences only a part of the polygon. Coordinates of this kind have no formula, but
     positivity can be built into the problem.</p>
   <figure class="fig" data-figure="constructions">
-    <figcaption><strong>Figure 0e.</strong> <span class="badge alt">Added illustration</span>
+    <figcaption><strong>Figure 0f.</strong> <span class="badge alt">Added illustration</span>
       Recipes 1 to 3 on one polygon. <em>Three-point formula</em> (recipe 1): for the selected
       vertex, the two triangles over its edges with areas <span class="tex">A_{i-1}</span> and
       <span class="tex">A_i</span>, the triangle over the diagonal joining its two neighbours
@@ -546,7 +589,7 @@
     reads <span class="tex">\int_0^{2\pi}w\,(\mathbf q-\mathbf x)\,d\theta=\mathbf 0</span>. And <span class="tex">g</span> should take the
     value of <span class="tex">f</span> at the boundary: when <span class="tex">\mathbf x</span> approaches a boundary point, the
     weight, divided by its integral, has to concentrate at that point. The kernels that correspond to the coordinates of
-    the table above are these; Figure 0f below shows the first four.</p>
+    the table above are these; Figure 0g below shows the first four.</p>
   <table class="compare">
     <thead>
       <tr><th></th><th>Weight per unit angle, <span class="tex">w(\mathbf x,\theta)</span></th><th>Remarks</th></tr>
@@ -586,20 +629,20 @@
     length. This curve takes the place of the closed polygon of recipe 2. The choice
     <span class="tex">g=\rho^{\,p-1}</span> gives the three kernels for <span class="tex">p=0,1,2</span>: for <span class="tex">p=0</span> the curve is the
     boundary of the polar dual of the domain about <span class="tex">\mathbf x</span>, and for <span class="tex">p=1</span> it is the unit
-    circle of Figure 0e. Schaefer, Ju and Warren, and independently Belyaev, obtained the
+    circle of Figure 0f. Schaefer, Ju and Warren, and independently Belyaev, obtained the
     three kernels from one construction; the discrete harmonic kernel first appears there.</p>
   <p>Polygons and curved domains are related in both directions. If the domain is a polygon
     and <span class="tex">f</span> is linear along each edge, the mean value and the Gordon–Wixom integrals give
-    the coordinates of Figure 0e. For the Wachspress kernel the curve of recipe 2 is then the
+    the coordinates of Figure 0f. For the Wachspress kernel the curve of recipe 2 is then the
     polar dual polygon, whose edges belong to the vertices, so that only the values of
     <span class="tex">f</span> at the vertices enter, with the Wachspress coordinates. In the other direction, take
     polygons inscribed in a smooth convex curve and refine them. Kosinka and Bartoň proved
     that the Wachspress interpolants of the polygons converge to the interpolant of the
     kernel, and that every kernel with these properties is a limit of coordinates of
-    polygons. Figure 0f shows the convergence for all four kernels, and
+    polygons. Figure 0g shows the convergence for all four kernels, and
     <a href="#later-meanvalue">Figure 14</a> for the Wachspress coordinates and the circle.</p>
   <figure class="fig" data-figure="kernels" id="fig-kernels">
-    <figcaption><strong>Figure 0f.</strong> <span class="badge alt">Added illustration</span>
+    <figcaption><strong>Figure 0g.</strong> <span class="badge alt">Added illustration</span>
       Four kernels on an ellipse. Left: the band along the boundary shows the weight of each
       boundary point, measured along the ray from <span class="tex">\mathbf x</span>; where the weight is negative
       the band lies inside the boundary. The dashed rays mark four directions
@@ -630,11 +673,11 @@
     first is the continuous counterpart of the canonical function of a polygon.</p>
 
   <h3 id="background-uses">Three of the applications in pictures</h3>
-  <p>Figure 0g shows three of the applications from the beginning of this section. In each of
+  <p>Figure 0h shows three of the applications from the beginning of this section. In each of
     them the coordinates are computed once and then used for data of a different kind: positions
     of cage vertices, positions of neighbouring mesh vertices, and colours.</p>
   <figure class="fig" data-figure="uses" id="fig-uses">
-    <figcaption><strong>Figure 0g.</strong> <span class="badge alt">Added illustration</span>
+    <figcaption><strong>Figure 0h.</strong> <span class="badge alt">Added illustration</span>
       <em>Deforming with a cage:</em> each point of the shape (the blue curve and the grid)
       keeps the coordinates it has in the cage at rest, and follows the cage vertices. The
       cage and the shape at rest are dashed. Mean
@@ -668,7 +711,7 @@
     <span class="tex">\lambda_1(\mathbf x),\dots,\lambda_n(\mathbf x)</span> are <span class="tex">n</span> non-negative numbers with sum
     one, so they are the coordinates of a point of the simplex with <span class="tex">n</span> corners. The map
     <span class="tex">\mathbf x\mapsto\lambda(\mathbf x)</span> embeds the polygon in this simplex: vertices go to
-    corners and edges to edges. An <em>S-patch</em> of depth <span class="tex">d</span> is a Bézier simplex
+    corners and edges to edges (Figure 0d). An <em>S-patch</em> of depth <span class="tex">d</span> is a Bézier simplex
     evaluated on the embedded polygon,</p>
   <div class="tex block">\mathbf S(\mathbf x)=\sum_{|\mathbf i|=d}B^d_{\mathbf i}\bigl(\lambda_1(\mathbf x),\dots,\lambda_n(\mathbf x)\bigr)\;\mathbf P_{\mathbf i} ,</div>
   <p>with one control point for every multi-index, <span class="tex">\binom{n+d-1}{d}</span> in all. The properties of
@@ -697,7 +740,7 @@
     interior of the patch does. The number of control points grows quickly with the depth,
     which is the main practical drawback.</p>
   <figure class="fig" data-figure="spatch" id="fig-spatch">
-    <figcaption><strong>Figure 0h.</strong> <span class="badge alt">Added illustration</span>
+    <figcaption><strong>Figure 0i.</strong> <span class="badge alt">Added illustration</span>
       An S-patch. Left: the domain polygon with the point <span class="tex">\mathbf x</span>, shaded by the blending
       function of the selected control point; the white dot is the point
       <span class="tex">\sum_k (i_k/d)\,\mathbf p_k</span> that belongs to its index, its <em>footpoint</em>.
