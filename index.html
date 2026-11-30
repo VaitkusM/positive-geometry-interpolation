@@ -700,13 +700,18 @@
     <figcaption><strong>Figure 0h.</strong> <span class="badge alt">Added illustration</span>
       An S-patch. Left: the domain polygon with the point <span class="tex">\mathbf x</span>, shaded by the blending
       function of the selected control point; the white dot is the point
-      <span class="tex">\sum_k (i_k/d)\,\mathbf p_k</span> that belongs to its index. Right: the patch in space above
+      <span class="tex">\sum_k (i_k/d)\,\mathbf p_k</span> that belongs to its index, its <em>footpoint</em>.
+      The footpoints of all control points, joined like the control net, can be shown in
+      the domain; they are the counterpart of the Greville points of a Bézier curve, and
+      several control points can share one. Right: the patch in space above
       the domain, with the images of the lines drawn in the domain, the boundary curves
       (thick), the control points and the control net. The size of each control point shows
       its weight at <span class="tex">\mathbf x</span>. The control net consists of one polygon with <span class="tex">n</span> corners for
       every multi-index of sum <span class="tex">d-1</span>; the last step of de Casteljau’s algorithm is the
       average, with the weights <span class="tex">\lambda_k(\mathbf x)</span>, of the corners of a polygon of this kind
-      (orange). Depth 1 is the interpolation of <span class="tex">n</span> heights by the coordinates
+      (orange). In place of the patch the picture can show the graph of the selected
+      blending function, which is the S-patch with height 1 at that control point and 0
+      at the others. Depth 1 is the interpolation of <span class="tex">n</span> heights by the coordinates
       themselves.</figcaption>
   </figure>
 
