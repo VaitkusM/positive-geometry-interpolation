@@ -280,6 +280,22 @@ Deno.test("Section 5: the poles of the wedge functions at infinity cancel (Figur
     const dv = [(X(u, v + e)[0] - X(u, v - e)[0]) / (2 * e), (X(u, v + e)[1] - X(u, v - e)[1]) / (2 * e)];
     close(du[0] * dv[1] - du[1] * dv[0], -1 / u ** 3, 1e-5, "dx dy = −du dv / u³");
   }
+  // the residue on the line at infinity: with v = tan θ, u · (w_i / u³) → far field / (1 + v²), which is
+  // the far field times dθ/dv; and the same expression for the sum of all wedges tends to zero
+  {
+    const pts = randomPolygon(5, rand), x = randomInside(pts, rand);
+    for (const v of [0.37, -1.2, 2.1]) {
+      const theta = Math.atan(v), c = vertexFarFields(pts, theta);
+      if (edgeLines(pts).some((l) => Math.abs(l.n[0] * Math.cos(theta) + l.n[1] * Math.sin(theta)) < 0.05)) continue;
+      const u = 1e-6, far = [x[0] + 1 / u, x[1] + v / u], w = vertexWedges(pts, far);
+      let sum = 0;
+      for (let i = 0; i < pts.length; i++) {
+        close(w[i] / u ** 2, c[i] / (1 + v * v), 1e-4, "coefficient of du dv / u");
+        sum += w[i] / u ** 2;
+      }
+      close(sum, 0, 1e-4, "no pole in the sum");
+    }
+  }
   // the segment: x/(x − a) → 1, x/(b − x) → −1, and x² times the sum has a finite limit
   const a = -1, b = 1, X = 1e6;
   close(X / (X - a), 1, 1e-5);

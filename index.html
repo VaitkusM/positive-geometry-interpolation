@@ -1232,38 +1232,57 @@
     has poles only on the edges of the polygon, with the right residues. In the language of
     positive geometries the wedges form a <em>signed triangulation</em> of
     <span class="tex">P</span>, and additivity holds for those as well.</p>
-  <p>The cancellation can be written out. Go far away from the polygon, a distance
-    <span class="tex">r</span> in the direction <span class="tex">\theta</span>. The distance to every
+  <p>The cancellation can be written out. It is easiest to see for the segment
+    <span class="tex">[a,b]</span>. Far to the right of it the functions of the two half lines are almost
+    opposite:</p>
+  <div class="tex block">\frac1{x-a}\approx\frac1x,\qquad\frac1{b-x}\approx-\frac1x,\qquad
+    \frac1{x-a}+\frac1{b-x}=\frac{b-a}{(x-a)(b-x)}\approx-\frac{b-a}{x^2} .</div>
+  <p>Each function is of the size <span class="tex">1/x</span>. In the sum the leading terms cancel, and
+    what is left is only of the size <span class="tex">1/x^2</span>.</p>
+  <p>The polygon behaves in the same way, with one more power. Go a distance
+    <span class="tex">r</span> away from the polygon in the direction <span class="tex">\theta</span>. The distance to every
     edge line then grows in proportion to <span class="tex">r</span>:
-    <span class="tex">h_k\approx r\cos(\varphi_k-\theta)</span>, where
-    <span class="tex">\varphi_k</span> is the angle of the normal
-    <span class="tex">\mathbf n_k</span>. Each wedge function therefore falls off like
-    <span class="tex">1/r^2</span>, and</p>
-  <div class="tex block">r^2\,w_i\;\longrightarrow\;\frac{\sin(\varphi_i-\varphi_{i-1})}{\cos(\varphi_{i-1}-\theta)\,\cos(\varphi_i-\theta)}
-    =\tan(\varphi_i-\theta)-\tan(\varphi_{i-1}-\theta)\qquad(r\to\infty).</div>
-  <p>Why is a function that <em>tends to zero</em> said to have a pole at infinity? Because
-    the object with the pole is the form <span class="tex">w_i\,dx\,dy</span>, not the function
-    <span class="tex">w_i</span>, and the area element <span class="tex">dx\,dy</span> itself grows at
-    infinity. To look there, use coordinates that stay finite, for example
-    <span class="tex">u=1/x</span> and <span class="tex">v=y/x</span>; the line at infinity is
-    <span class="tex">u=0</span>. In these coordinates</p>
-  <div class="tex block">dx\,dy=\frac{du\,dv}{u^{3}}\quad\text{(up to sign)},\qquad\text{so}\qquad
-    w_i\,dx\,dy=\frac{w_i}{u^{3}}\,du\,dv .</div>
-  <p>The distance from the origin is of the size <span class="tex">1/u</span>. A function that
-    falls off like <span class="tex">1/r^2</span> is therefore of the size
-    <span class="tex">u^2</span>, and its form is of the size <span class="tex">du\,dv/u</span>: a
-    simple pole on the line at infinity. A function that falls off like
-    <span class="tex">1/r^3</span> gives a form with no pole there. The limit in the formula
-    above is the coefficient of the simple pole of the wedge in the direction
-    <span class="tex">\theta</span>. Every edge line contributes one tangent to it, with a
-    plus sign to the wedge at one of its ends and a minus sign to the wedge at the other.
-    In the sum over all vertices each tangent appears twice with opposite signs, so the
-    sum of the wedge functions falls off faster, like <span class="tex">1/r^3</span>, and has
-    no pole at infinity. The segment shows the same in one dimension: far away
-    <span class="tex">1/(x-a)\approx 1/x</span> and <span class="tex">1/(b-x)\approx-1/x</span>, and
-    their sum falls off like <span class="tex">1/x^2</span>. Here <span class="tex">dx=-du/u^2</span>
-    with <span class="tex">u=1/x</span>, so <span class="tex">1/x</span> is a simple pole at
-    infinity and <span class="tex">1/x^2</span> is none. Figure 5a shows both cases.</p>
+    <span class="tex">h_k\approx r\cos(\varphi_k-\theta)</span>, where <span class="tex">\varphi_k</span> is the angle of
+    the normal <span class="tex">\mathbf n_k</span>. Put this into the formula for the wedge function:</p>
+  <div class="tex block">w_i\;\approx\;\frac1{r^2}\,
+    \frac{\sin(\varphi_i-\varphi_{i-1})}{\cos(\varphi_{i-1}-\theta)\,\cos(\varphi_i-\theta)}
+    \;=\;\frac1{r^2}\Bigl[\tan(\varphi_i-\theta)-\tan(\varphi_{i-1}-\theta)\Bigr].</div>
+  <p>So every wedge function is of the size <span class="tex">1/r^2</span>. The bracket depends only on the
+    direction <span class="tex">\theta</span>; call it the <em>far field</em> of the wedge. It is a
+    difference of two tangents, one for each of the two edge lines of the wedge. The edge
+    line <span class="tex">l_k</span> belongs to two wedges, and its tangent
+    <span class="tex">\tan(\varphi_k-\theta)</span> has a plus sign in the wedge at
+    <span class="tex">\mathbf p_k</span> and a minus sign in the wedge at <span class="tex">\mathbf p_{{k+1}}</span>. In the
+    sum over all vertices every tangent therefore appears twice with opposite signs. The
+    far fields add up to zero, and the sum of the wedge functions is only of the size
+    <span class="tex">1/r^3</span>.</p>
+  <p>What does this have to do with poles? Every function above <em>tends to zero</em> far
+    away, so none of them has a pole at infinity as a function. The pole belongs to the
+    form, <span class="tex">w_i\,dx\,dy</span> in the plane and <span class="tex">dx/(x-a)</span> on the line, and the
+    length or area element itself grows at infinity. To see how fast, use coordinates in
+    which infinity is at a finite place: <span class="tex">u=1/x</span> on the line, and <span class="tex">u=1/x</span>,
+    <span class="tex">v=y/x</span> in the plane. Infinity is then at <span class="tex">u=0</span>, and
+    <span class="tex">v=\tan\theta</span> is the direction. In these coordinates</p>
+  <div class="tex block">dx=-\frac{du}{u^{2}}\quad\text{on the line},\qquad
+    dx\,dy=-\frac{du\,dv}{u^{3}}\quad\text{in the plane} .</div>
+  <p>Far away, <span class="tex">x</span> and <span class="tex">r</span> are of the size <span class="tex">1/u</span>. This turns the rates of
+    decay into orders of poles at <span class="tex">u=0</span>:</p>
+  <table class="compare">
+    <thead>
+      <tr><th></th><th>Size of the function far away</th><th>Size of its form near
+        <span class="tex">u=0</span></th><th>Pole at infinity</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Segment, one half line</th><td><span class="tex">1/x</span></td><td><span class="tex">du/u</span></td><td>simple pole</td></tr>
+      <tr><th>Segment, both half lines</th><td><span class="tex">1/x^2</span></td><td><span class="tex">du</span></td><td>none</td></tr>
+      <tr><th>Polygon, one wedge</th><td><span class="tex">1/r^2</span></td><td><span class="tex">du\,dv/u</span></td><td>simple pole</td></tr>
+      <tr><th>Polygon, all wedges</th><td><span class="tex">1/r^3</span></td><td><span class="tex">du\,dv</span></td><td>none</td></tr>
+    </tbody>
+  </table>
+  <p>This is the precise meaning of the first answer. The form of each wedge has a simple
+    pole on the line at infinity, and its residue there is, up to sign, the far field times
+    <span class="tex">d\theta</span>. The far fields add up to zero, so the sum of the wedge forms has no
+    pole at infinity. Figure 5a shows both the polygon and the segment.</p>
 
   <figure class="fig" data-figure="wedgesum" id="fig-wedgesum">
     <figcaption><strong>Figure 5a.</strong> <span class="badge alt">Added illustration</span>
