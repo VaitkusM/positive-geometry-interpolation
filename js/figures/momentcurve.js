@@ -1,5 +1,5 @@
 /**
- * momentcurve.js — Figure 12h (added remark): Lagrange's basis as triangle
+ * momentcurve.js — Figure 12i (added remark): Lagrange's basis as triangle
  * coordinates on a parabola.
  *
  * Put three nodes t_0 < t_1 < t_2 on a line and lift them to the parabola

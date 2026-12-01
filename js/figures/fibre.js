@@ -1,7 +1,7 @@
 /**
- * fibre.js — Figure 12f (added remark): the polytope in each fibre.
+ * fibre.js — Figure 12g (added remark): the polytope in each fibre.
  *
- * The spline of Figure 12c is a Duistermaat–Heckman density: the torus T³ acts
+ * The spline of Figure 12d is a Duistermaat–Heckman density: the torus T³ acts
  * on Cⁿ with the vectors a_k as weights, and the value of the spline at a
  * point v of the cone is the volume of the reduced space over v. That space is
  * a toric variety whose moment polytope is the fibre

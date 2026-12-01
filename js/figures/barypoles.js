@@ -1,5 +1,5 @@
 /**
- * barypoles.js — Figure 12k (added remark): where the poles of the interpolant are.
+ * barypoles.js — Figure 12l (added remark): where the poles of the interpolant are.
  *
  * For weights w_j the barycentric interpolant is a rational function whose
  * poles are the zeros of the denominator D(x) = Σ w_j Π_{k≠j} (x − t_k), the

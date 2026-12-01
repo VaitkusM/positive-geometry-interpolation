@@ -189,6 +189,7 @@ canvas.stage { display: block; width: 100%; touch-action: auto; }
 .fig-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.2rem; align-items: center; }
 .fig-split:has(.wide) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 .fig-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; }
+.fig-triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
 .fig-main, .fig-side { min-width: 0; }
 
 .plot-title { font: 600 0.82rem/1.4 var(--font-ui); color: var(--ink-2); margin: 0.5rem 0 0.2rem; }
@@ -254,7 +255,7 @@ canvas.stage { display: block; width: 100%; touch-action: auto; }
 @media (max-width: 720px) {
   body { font-size: 17px; }
   .fig { padding: 0.8rem 0.7rem; margin-left: -0.5rem; margin-right: -0.5rem; }
-  .fig-split, .fig-split:has(.wide), .fig-split.reverse, .fig-pair, .two-col { grid-template-columns: minmax(0, 1fr); }
+  .fig-split, .fig-split:has(.wide), .fig-split.reverse, .fig-pair, .fig-triple, .two-col { grid-template-columns: minmax(0, 1fr); }
   .toc { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; }
   /* a wide comparison table scrolls sideways inside its own box */
   table.compare { display: block; overflow-x: auto; }

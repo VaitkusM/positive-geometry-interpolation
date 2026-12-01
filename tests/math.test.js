@@ -1101,7 +1101,7 @@ Deno.test("cone and cut: 3! × volume of the pyramid under the cutting plane is 
     let volume = 0;
     for (let i = 1; i < n - 1; i++) volume += Math.abs(SP.det3(cut[0], cut[i], cut[i + 1])) / 6;
     close(6 * volume, polygonCanonical(p, x), 1e-9, "pyramid volume");
-    // the Laplace transform formula also holds for the spline of a sub-list (Figure 12d)
+    // the Laplace transform formula also holds for the spline of a sub-list (Figure 12e)
     if (n >= 5) {
       const drop = Math.floor(n * rand()), keep = X.map((_, i) => i).filter((i) => i !== drop);
       const Y = keep.map((i) => X[i]), hull = keep.map((i) => d[i]), o = hull[0];
@@ -2114,4 +2114,82 @@ Deno.test("Section 0: flattening a mesh by convex combinations (uniform, mean va
   cot.forEach((row, i) => row.forEach((v, j) => close(v, cot[j].get(i), 1e-12, "cotangent weights are symmetric")));
   mv.forEach((row, i) => row.forEach((v, j) => { asym = Math.max(asym, Math.abs(v - mv[j].get(i))); }));
   if (!(asym > 1e-3)) throw new Error("mean value weights should not be symmetric");
+});
+
+Deno.test("Section 8.2: the Laplace transform, the cut-off volume and the fixed dual agree (Figures 12a and 12c)", async () => {
+  const { segmentRays, segmentDual, segmentCut, segmentLevelArea, segmentDualIntegral, coneLaplace2,
+    dualMove, dualMagnification, clipLineToConvex } = await import("../js/math/laplace.js");
+  const { segmentCanonical, polygonCanonical, dualIntegral } = await import("../js/math/canonical.js");
+  const { pointInConvex, centroid } = await import("../js/math/polygon.js");
+  const rand = rng(1203);
+
+  // --- the segment ---
+  for (const [a, b] of [[-1, 2], [-0.4, 1.7], [-2.5, 0.3]]) {
+    const [r0, r1] = segmentRays(a, b), [y0, y1] = segmentDual(a, b);
+    for (let trial = 0; trial < 8; trial++) {
+      const x = a + (b - a) * (0.08 + 0.84 * rand()), u = [1, x], C = segmentCanonical(a, b, x);
+      // the rays give the two distances
+      close(u[0] * r0[0] + u[1] * r0[1], x - a, 1e-12);
+      close(u[0] * r1[0] + u[1] * r1[1], b - x, 1e-12);
+      // the cut points lie on the line ⟨u, v⟩ = 1, which always passes through (1, 0)
+      for (const c of segmentCut(a, b, x)) close(u[0] * c[0] + u[1] * c[1], 1, 1e-12, "cut point on the level 1");
+      // (2) twice the area of the cut-off triangle; the area below the level s grows like s²
+      close(2 * segmentLevelArea(a, b, x), C, 1e-10, "2 × area of the triangle");
+      close(segmentLevelArea(a, b, x, 3), 9 * segmentLevelArea(a, b, x), 1e-10, "area below the level s is s² × area below 1");
+      // (1) the Laplace transform of the indicator function of the cone
+      close(coneLaplace2(r0, r1, u), C, 2e-3 * C, "Laplace transform over the cone");
+      // (3) the integral over the fixed dual segment, and its closed form
+      close(segmentDualIntegral(a, b, x), C, 1e-4 * C, "integral over the dual segment");
+      // the slice v₀ = 1 of the cone is the dual segment
+      close(r0[1] / r0[0], y1, 1e-12); close(r1[1] / r1[0], y0, 1e-12);
+      // by levels: ∫ e^{−s} d(A s²) = 2A
+      let byLevels = 0;
+      const A = segmentLevelArea(a, b, x), ds = 1e-3;
+      for (let s = ds / 2; s < 40; s += ds) byLevels += Math.exp(-s) * 2 * A * s * ds;
+      close(byLevels, C, 1e-5 * C, "integral by levels");
+    }
+  }
+  // along a ray: ∫ e^{−t q} t^{d−1} dt = (d−1)! / q^d for d = 2 and 3
+  for (const q of [0.4, 1, 2.3]) {
+    let i2 = 0, i3 = 0;
+    const dt = 1e-3;
+    for (let t = dt / 2; t < 60 / q; t += dt) { const e = Math.exp(-t * q); i2 += e * t * dt; i3 += e * t * t * dt; }
+    close(i2, 1 / q ** 2, 1e-5 / q ** 2, "ray integral, segment");
+    close(i3, 2 / q ** 3, 1e-5 / q ** 3, "ray integral, polygon");
+  }
+
+  // --- the polygon ---
+  for (let n = 3; n <= 7; n++) {
+    // move the polygon so that it contains the origin
+    const raw = randomPolygon(n, rand), c = centroid(raw), pts = raw.map((p) => [p[0] - c[0], p[1] - c[1]]);
+    const fixed = polarDual(pts, [0, 0]);
+    for (let trial = 0; trial < 5; trial++) {
+      const x = randomInside(pts, rand), moving = polarDual(pts, x);
+      // the projective map carries the fixed dual to the dual about x, vertex by vertex
+      fixed.forEach((d, i) => {
+        const m = dualMove(x, d);
+        close(m[0], moving[i][0], 1e-9, "dual vertex"); close(m[1], moving[i][1], 1e-9, "dual vertex");
+      });
+      // its Jacobian determinant is 1 / (1 + x·y)³
+      const y = [0.3 * fixed[0][0] + 0.2 * fixed[1][0], 0.3 * fixed[0][1] + 0.2 * fixed[1][1]], e = 1e-6;
+      const dx = [(dualMove(x, [y[0] + e, y[1]])[0] - dualMove(x, [y[0] - e, y[1]])[0]) / (2 * e),
+        (dualMove(x, [y[0] + e, y[1]])[1] - dualMove(x, [y[0] - e, y[1]])[1]) / (2 * e)];
+      const dy = [(dualMove(x, [y[0], y[1] + e])[0] - dualMove(x, [y[0], y[1] - e])[0]) / (2 * e),
+        (dualMove(x, [y[0], y[1] + e])[1] - dualMove(x, [y[0], y[1] - e])[1]) / (2 * e)];
+      close(det2(dx, dy), dualMagnification(x, y), 1e-6 * dualMagnification(x, y), "Jacobian of the projective map");
+      // so twice the area of the moving dual is the weighted integral over the fixed dual
+      const C = polygonCanonical(pts, x);
+      close(2 * signedArea(moving), C, 1e-9 * C, "2 × area of the moving dual");
+      const box = { xmin: Math.min(...fixed.map((p) => p[0])), xmax: Math.max(...fixed.map((p) => p[0])),
+        ymin: Math.min(...fixed.map((p) => p[1])), ymax: Math.max(...fixed.map((p) => p[1])) };
+      close(dualIntegral((q) => pointInConvex(fixed, q), () => 1, x, box, 700), C, 2e-2 * C, "integral over the fixed dual");
+    }
+    // clipping a line to the dual polygon: both end points lie on the boundary, on the line
+    const seg = clipLineToConvex(fixed, [0.05, -0.02], [1, 0.3]);
+    for (const p of seg) {
+      if (!pointInConvex(fixed, p, -1e-9) || pointInConvex(fixed, p, 1e-6)) throw new Error("end point should be on the boundary");
+      close(det2([p[0] - 0.05, p[1] + 0.02], [1, 0.3]), 0, 1e-9, "end point on the line");
+    }
+    if (clipLineToConvex(fixed, [50, 50], [1, 0]) !== null) throw new Error("a line far away misses the polygon");
+  }
 });

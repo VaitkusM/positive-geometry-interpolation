@@ -26,6 +26,8 @@ import { initPolytope3d } from "./figures/polytope3d.js";
 import { initPolycon } from "./figures/polycon.js";
 import { initPizzaBasis } from "./figures/pizzabasis.js";
 import { initDualMeasure } from "./figures/dualmeasure.js";
+import { initDualWeight } from "./figures/dualweight.js";
+import { initLaplaceSegment } from "./figures/laplacesegment.js";
 import { initConeCut } from "./figures/conecut.js";
 import { initSplineDual } from "./figures/splinedual.js";
 import { initSplineLadder } from "./figures/splineladder.js";
@@ -76,6 +78,8 @@ export const FIGURES = {
   polycon: initPolycon,
   pizzabasis: initPizzaBasis,
   dualmeasure: initDualMeasure,
+  dualweight: initDualWeight,
+  laplacesegment: initLaplaceSegment,
   conecut: initConeCut,
   splinedual: initSplineDual,
   splineladder: initSplineLadder,

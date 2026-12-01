@@ -1907,6 +1907,32 @@
       rational canonical function.</figcaption>
   </figure>
 
+  <p><strong>Fixed dual or moving dual.</strong> The formula above and the dual-volume formula
+    of Section 5, <span class="tex">C_P(\mathbf x)=2\operatorname{Area}(P^*_{\mathbf x})</span>, describe the same
+    number in two ways. In Section 5 the dual polygon is taken about <span class="tex">\mathbf x</span>. It
+    moves when <span class="tex">\mathbf x</span> moves, and all its points count equally. Here the dual is
+    taken about the origin (which has to lie inside <span class="tex">P</span>). It stays where it is, and
+    its points are counted with the weight <span class="tex">2/(1+\mathbf x\cdot\mathbf y)^3</span>. The two
+    pictures are related by the map</p>
+  <div class="tex block">\mathbf y\;\longmapsto\;\frac{\mathbf y}{1+\mathbf x\cdot\mathbf y} ,</div>
+  <p>which carries <span class="tex">P^*</span> onto <span class="tex">P^*_{\mathbf x}</span>: the corner
+    <span class="tex">\mathbf n_i/h_i(\mathbf 0)</span> goes to <span class="tex">\mathbf n_i/h_i(\mathbf x)</span>, because
+    <span class="tex">h_i(\mathbf x)=h_i(\mathbf 0)+\mathbf n_i\cdot\mathbf x</span>. The map sends straight lines
+    to straight lines, and it enlarges areas by the factor
+    <span class="tex">1/(1+\mathbf x\cdot\mathbf y)^3</span>. The weight is therefore the factor by which each
+    small piece of the fixed dual is enlarged on its way to the moving dual. In the fixed
+    form the point <span class="tex">\mathbf x</span> appears only in the weight, and this is the form in
+    which the density <span class="tex">\mu</span> of a curved region is stated.</p>
+
+  <figure class="fig" data-figure="dualweight" id="fig-dualweight">
+    <figcaption><strong>Figure 12a.</strong> <span class="badge alt">Added illustration</span>
+      Two ways of counting the dual of a polygon. Left: the polygon, the origin and the point
+      <span class="tex">\mathbf x</span>. Middle: the dual about the origin, which does not move. It carries a
+      square grid and is shaded by the weight <span class="tex">1/(1+\mathbf x\cdot\mathbf y)^3</span>. Right:
+      the dual about <span class="tex">\mathbf x</span> with the image of the grid. Every cell is enlarged by
+      its weight, so the weighted area in the middle is the plain area on the right.</figcaption>
+  </figure>
+
   <h4 id="later-splines">Splines and the Laplace transform <span class="badge alt">Added remark</span></h4>
   <p class="gist"><strong>In short:</strong> a canonical function is the Laplace transform of
     the indicator function of a cone. Splines are functions on the same cone, and their
@@ -1914,7 +1940,50 @@
     polynomial, read as a differential operator, turns the spline back into the indicator
     function.</p>
 
-  <p><strong>The setting.</strong> Write the distance functions of a polygon in homogeneous
+  <p><strong>First the segment.</strong> For a segment the whole construction fits into a
+    plane. Take <span class="tex">a&lt;0&lt;b</span> and write the two distances as
+    <span class="tex">h_0=x-a=\langle\mathbf a_0,(1,x)\rangle</span> and
+    <span class="tex">h_1=b-x=\langle\mathbf a_1,(1,x)\rangle</span> with
+    <span class="tex">\mathbf a_0=(-a,1)</span> and <span class="tex">\mathbf a_1=(b,-1)</span>. The two vectors span a cone
+    <span class="tex">K</span> in the plane, a wedge with its apex at the origin. On this cone consider the
+    function <span class="tex">s(\mathbf v)=\langle(1,x),\mathbf v\rangle</span>. It is zero at the apex and
+    grows linearly, and its level lines are parallel straight lines. The integral of
+    <span class="tex">e^{-s}</span> over the cone is the canonical function of the segment:</p>
+  <div class="tex block">\int_K e^{-\langle(1,x),\mathbf v\rangle}\,d\mathbf v=\frac{b-a}{(x-a)(b-x)}=C(x) .</div>
+  <p>The left-hand side is the <em>Laplace transform</em> of the function that is one on the
+    cone and zero outside, evaluated at <span class="tex">(1,x)</span>. The cone does not depend on
+    <span class="tex">x</span>; the point only turns the level lines. The integral can be added up in two
+    ways (Figure 12b).</p>
+  <ul>
+    <li><strong>By levels.</strong> The line <span class="tex">s=1</span> cuts a triangle off the cone, with
+      corners <span class="tex">\mathbf 0</span>, <span class="tex">\mathbf a_0/h_0</span> and <span class="tex">\mathbf a_1/h_1</span> and area
+      <span class="tex">(b-a)/(2h_0h_1)</span>. The part of the cone below the level <span class="tex">s</span> is the same
+      triangle enlarged by the factor <span class="tex">s</span>, so its area is <span class="tex">s^2</span> times as large.
+      Hence the integral is the area of the triangle times
+      <span class="tex">\int_0^\infty e^{-s}\,d(s^2)=2</span>. In dimension <span class="tex">d</span> the factor is
+      <span class="tex">d!</span>.</li>
+    <li><strong>Along rays.</strong> Every ray from the apex meets the line
+      <span class="tex">v_0=1</span> in one point <span class="tex">(1,y)</span>, and <span class="tex">y</span> runs over the dual segment
+      <span class="tex">[-1/b,-1/a]</span>. On this ray <span class="tex">s=t\,(1+xy)</span>, and adding up along the ray
+      gives <span class="tex">\int_0^\infty e^{-t(1+xy)}\,t\,dt=1/(1+xy)^2</span>. Therefore
+      <span class="tex">C(x)=\int_{-1/b}^{-1/a}dy/(1+xy)^2</span>: an integral over a dual segment that does
+      not move, with a weight that depends on <span class="tex">x</span>.</li>
+  </ul>
+  <p>The pole can be seen in both. When <span class="tex">x</span> approaches <span class="tex">a</span>, the line
+    <span class="tex">s=1</span> becomes parallel to the ray <span class="tex">\mathbf a_0</span> and the triangle becomes
+    infinitely long; and the weight <span class="tex">1/(1+xy)^2</span> becomes infinite at the end
+    <span class="tex">y=-1/a</span> of the dual segment.</p>
+
+  <figure class="fig" data-figure="laplacesegment" id="fig-laplacesegment">
+    <figcaption><strong>Figure 12b.</strong> <span class="badge alt">Added illustration</span>
+      The Laplace transform for a segment. Left: the cone of the two vectors, shaded by
+      <span class="tex">e^{-s}</span>. The orange line <span class="tex">s=1</span> cuts a triangle off it, and the thick part of
+      the dashed line <span class="tex">v_0=1</span> is the dual segment. Right: the same integral added up by
+      levels or along rays. In both cases the area under the curve is the canonical function
+      of the segment.</figcaption>
+  </figure>
+
+  <p><strong>The polygon.</strong> A polygon works in the same way, one dimension up. Write its distance functions in homogeneous
     form, <span class="tex">h_i(\mathbf x)=\langle \mathbf a_i,(1,\mathbf x)\rangle</span> with
     <span class="tex">\mathbf a_i=(-\mathbf n_i\!\cdot\!\mathbf p_i,\;\mathbf n_i)\in\mathbb R^3</span>. The
     vectors <span class="tex">\mathbf a_0,\dots,\mathbf a_{n-1}</span> span a cone
@@ -1928,12 +1997,15 @@
   <p>the Laplace transform of the function that is one on the cone and zero outside. This is
     the “Laplace transform of indicator functions” that the third open problem of Section 7
     refers to. The cone does not depend on <span class="tex">\mathbf x</span>; the point
-    <span class="tex">\mathbf x</span> only chooses the plane that cuts it, and the transform
-    is <span class="tex">3!</span> times the volume of the pyramid that this plane cuts
-    off.</p>
+    <span class="tex">\mathbf x</span> only chooses the plane that cuts it. The two ways of
+    adding up carry over. By levels, the transform is <span class="tex">3!</span> times the
+    volume of the pyramid that the plane <span class="tex">s=1</span> cuts off (Figure 12c). Along rays, the
+    ray through <span class="tex">(1,\mathbf y)</span> gives
+    <span class="tex">\int_0^\infty e^{-t(1+\mathbf x\cdot\mathbf y)}\,t^2\,dt=2/(1+\mathbf x\cdot\mathbf y)^3</span>,
+    which is the weight on the fixed dual <span class="tex">P^*</span> in Figure 12a.</p>
 
   <figure class="fig" data-figure="conecut">
-    <figcaption><strong>Figure 12b.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12c.</strong> <span class="badge alt">Added remark</span>
       The cone over the dual polygon. Every edge of the polygon gives one ray of the cone, in
       the same colour. The cutting plane belongs to the point <span class="tex">\mathbf x</span>,
       and the cut (blue) is the dual polygon <span class="tex">P^*_{\mathbf x}</span> of Figure 5.
@@ -1996,7 +2068,7 @@
     points.</p>
 
   <figure class="fig" data-figure="splinedual">
-    <figcaption><strong>Figure 12c.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12d.</strong> <span class="badge alt">Added remark</span>
       Two densities on the dual polygon. The uniform density gives the canonical function;
       the spline, a piecewise polynomial that vanishes on the boundary for more than three
       sides and changes its formula across the diagonals, gives the reciprocal of the product
@@ -2013,7 +2085,7 @@
     triangulation of the dual polygon, weighted by the determinants.</p>
 
   <figure class="fig" data-figure="splineladder">
-    <figcaption><strong>Figure 12d.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12e.</strong> <span class="badge alt">Added remark</span>
       Differentiating removes a vector. Click corners of the dual polygon to remove their
       vectors one after the other, until a flat triangle is left. At every stage the picture
       is again a spline, and its transform is the reciprocal of the product of the remaining
@@ -2082,7 +2154,7 @@
     canonical function only in the case of two nodes.</p>
 
   <figure class="fig" data-figure="bsplinepoles">
-    <figcaption><strong>Figure 12e.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12f.</strong> <span class="badge alt">Added remark</span>
       One variable. For three nodes the B-spline is the hat function, and its value is the
       length of a vertical chord of any triangle whose vertices lie above the knots, divided
       by the area of the triangle. Below, the function with a pole at every node is shown
@@ -2167,7 +2239,7 @@
     why the spline changes its formula there.</p>
 
   <figure class="fig" data-figure="fibre">
-    <figcaption><strong>Figure 12f.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12g.</strong> <span class="badge alt">Added remark</span>
       The polytope in each fibre. For a pentagon the fibre over a point of the dual polygon is
       a polygon with three, four or five sides, coloured like the corners of the dual polygon;
       its area, suitably normalised, is the value of the spline. Dragging the point across a
@@ -2185,7 +2257,7 @@
     <span class="tex">C_P(\mathbf x)</span>, its Laplace transform at
     <span class="tex">(1,\mathbf x)</span>, is a volume attached to <span class="tex">Y</span> and
     to the direction <span class="tex">(1,\mathbf x)</span> in the torus: up to
-    <span class="tex">3!</span>, the volume of the pyramid of Figure 12b. Counting the monomials
+    <span class="tex">3!</span>, the volume of the pyramid of Figure 12c. Counting the monomials
     on <span class="tex">Y</span> with a weight gives the same function in the limit,</p>
   <div class="tex block">\lim_{\varepsilon\to0}\ \varepsilon^{3}\!\!\sum_{\mathbf m\in C\cap\mathbb Z^3}\! e^{-\varepsilon\langle(1,\mathbf x),\mathbf m\rangle}=C_P(\mathbf x) ,</div>
   <p>which is how a canonical function arises from a count of lattice points.</p>
@@ -2229,7 +2301,7 @@
     first two del Pezzo surfaces, in units of <span class="tex">\pi^3</span>.</p>
 
   <figure class="fig" data-figure="reebpoint">
-    <figcaption><strong>Figure 12g.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12h.</strong> <span class="badge alt">Added remark</span>
       Volume minimisation. The polygon is shaded by its canonical function; the ring marks
       its minimum, the Santaló point of the polygon. On the right, the dual polygon about
       <span class="tex">\mathbf x</span> and its centroid, which coincides with
@@ -2307,7 +2379,7 @@
 
   <p><strong>The formula.</strong> Take nodes <span class="tex">t_0&lt;\dots&lt;t_n</span> and their
     node polynomial <span class="tex">\ell(x)=\prod_j(x-t_j)</span>. The barycentric formula
-    displayed above Figure 12e says that the polynomial of degree at most
+    displayed above Figure 12f says that the polynomial of degree at most
     <span class="tex">n</span> through the data is
     <span class="tex">\sum_j\lambda_j(x)f(t_j)</span> with</p>
   <div class="tex block">\lambda_j(x)=\frac{c_j}{x-t_j}\Big/\sum_k\frac{c_k}{x-t_k},\qquad
@@ -2347,7 +2419,7 @@
     sign.</p>
 
   <figure class="fig" data-figure="momentcurve">
-    <figcaption><strong>Figure 12h.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12i.</strong> <span class="badge alt">Added remark</span>
       Three nodes, lifted to the parabola <span class="tex">y=x^2</span>. The coordinates of the
       point <span class="tex">(x,x^2)</span> with respect to the triangle are the three quadratic
       basis polynomials on the right. Each dashed line is the edge on which the coordinate of
@@ -2372,7 +2444,7 @@
     over at infinity.</p>
 
   <figure class="fig" data-figure="residuecircle">
-    <figcaption><strong>Figure 12i.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12j.</strong> <span class="badge alt">Added remark</span>
       The residue theorem for five nodes. The poles of the form
       <span class="tex">\omega</span> are the nodes and the point <span class="tex">x</span>; the
       number above each pole is its residue. The integral over the circle, divided by
@@ -2463,7 +2535,7 @@
     <span class="tex">d=n</span> the polynomial.</p>
 
   <figure class="fig" data-figure="baryrational">
-    <figcaption><strong>Figure 12j.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12k.</strong> <span class="badge alt">Added remark</span>
       The barycentric formula with four choices of weights, for Runge’s function at equally spaced nodes.
       The table reports the degree of the polynomials that are reproduced, the degree of the
       denominator <span class="tex">D</span> and the Lebesgue constant. With the polynomial
@@ -2483,7 +2555,7 @@
     passes outside the polygon.</p>
 
   <figure class="fig" data-figure="barypoles">
-    <figcaption><strong>Figure 12k.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12l.</strong> <span class="badge alt">Added remark</span>
       The poles of the interpolant in the complex plane, for six nodes that can be dragged
       along the real axis. Polynomial weights: no poles. Berrut’s and Floater and Hormann’s
       weights: pairs of conjugate poles away from the real axis. Equal weights: a pole in
@@ -2524,7 +2596,7 @@
     every function analytic in a neighbourhood of it.</p>
 
   <figure class="fig" data-figure="hermite">
-    <figcaption><strong>Figure 12l.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12m.</strong> <span class="badge alt">Added remark</span>
       Above, the complex plane, shaded by the size of the node polynomial; the nodes are the
       dots on the real axis. The coloured curve is the level curve through the pole of
       <span class="tex">f</span>: inside it the factor
@@ -2541,7 +2613,7 @@
     a real integral formula,</p>
   <div class="tex block">f[t_0,\dots,t_n]=\frac{1}{2\pi i}\oint\frac{f(t)}{\ell(t)}\,dt
     =\frac{1}{n!}\int M(y)\,f^{(n)}(y)\,dy ,</div>
-  <p>where <span class="tex">M</span> is the B-spline of Figure 12e. The two kernels,
+  <p>where <span class="tex">M</span> is the B-spline of Figure 12f. The two kernels,
     <span class="tex">1/\ell</span> and <span class="tex">M</span>, are related by the transform
     displayed above that figure. The error of interpolation is
     <span class="tex">\ell(x)</span> times a divided difference with <span class="tex">x</span> as
@@ -2567,7 +2639,7 @@
     in several variables for the same purpose. They also note that the formula
     <span class="tex">1/\prod_iA_i=m!\int d^m\alpha\,/(A_0+\sum_i\alpha_iA_i)^{m+1}</span>, known
     in physics as Feynman parametrisation, is the dual-volume formula for a simplex; in one
-    variable it is the transform above Figure 12e. Shapiro (2026) shows that the same kind of
+    variable it is the transform above Figure 12f. Shapiro (2026) shows that the same kind of
     transform of a polygon, which he calls a Fantappiè transform, is the canonical form of
     the polar polygon.</p>
   <p>For a quadrilateral the contour formula can be written out in the notation of this page.
@@ -2594,7 +2666,7 @@
     bound.</p>
 
   <figure class="fig" data-figure="quadcontour">
-    <figcaption><strong>Figure 12m.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12n.</strong> <span class="badge alt">Added remark</span>
       The two triangulations of a quadrilateral as a contour integral. On the right, the four poles of the integrand;
       each is coloured like the vertex whose coefficient vanishes there. Closing the contour
       above or below selects two of them, and on the left the corresponding two triangles
@@ -2721,7 +2793,7 @@
     <span class="tex">1/(x-a)+1/(b-x)</span>.</p>
 
   <figure class="fig" data-figure="tropsegment">
-    <figcaption><strong>Figure 12n.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12o.</strong> <span class="badge alt">Added remark</span>
       The segment. Above, the function <span class="tex">T_x</span>, a V whose two arms have
       the slopes <span class="tex">x-a</span> and <span class="tex">x-b</span>. Below,
       <span class="tex">e^{-T_x}</span>; the area on the right is
@@ -2851,7 +2923,7 @@
     of Hormann and Sukumar’s general form of the maximum entropy coordinates.</p>
 
   <figure class="fig" data-figure="tropical">
-    <figcaption><strong>Figure 12o.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12p.</strong> <span class="badge alt">Added remark</span>
       The tropical function of a polygon. On the right, the plane of
       <span class="tex">\mathbf t</span>, in the colours of the vertices, stronger where
       <span class="tex">e^{-F_\varepsilon}</span> is larger. For <span class="tex">\varepsilon=0</span> every vertex
@@ -2861,7 +2933,7 @@
       level curve. The table compares the resulting coordinates with the Wachspress and the
       maximum entropy coordinates.</figcaption>
   </figure>
-  <p>Things to try in Figure 12o. Drag <span class="tex">\mathbf x</span> towards a vertex:
+  <p>Things to try in Figure 12p. Drag <span class="tex">\mathbf x</span> towards a vertex:
     the cone of that vertex opens and takes over the picture, which is the pole of its
     weight. Drag <span class="tex">\mathbf x</span> towards an edge: the dual vertex of that
     edge moves away, and the two cones next to it share the integral. Choose three sides:
@@ -2928,7 +3000,7 @@
     <span class="tex">0=p_{12}p_{34}+p_{14}p_{23}</span>.</p>
 
   <figure class="fig" data-figure="tropcuts">
-    <figcaption><strong>Figure 12p.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12q.</strong> <span class="badge alt">Added remark</span>
       Trees and cuts of the octahedron. The heights of the six vertices are the distances
       between the leaves of the tree on the right; the cut on the left is computed from them
       by lifting. The two planar trees give the two cuts through the vertices 13 and 24, and
@@ -2945,7 +3017,7 @@
     is a convex <span class="tex">n</span>-gon in the projective plane. For
     <span class="tex">n=4</span> the statement is that the two cuts of the octahedron
     correspond to the two triangulations of a quadrilateral, the ones produced by the two
-    ways of closing the contour in Figure 12m. The octahedron, which in Section 8.5 is only
+    ways of closing the contour in Figure 12n. The octahedron, which in Section 8.5 is only
     an image of the positive Grassmannian, thus carries in its subdivisions the
     combinatorics of the triangulations from which canonical forms of polygons are
     computed. In physics the same trees are the Feynman diagrams of a scalar theory: its
@@ -2988,7 +3060,7 @@
   </ul>
 
   <figure class="fig" data-figure="bezierlimit">
-    <figcaption><strong>Figure 12q.</strong> <span class="badge alt">Added remark</span>
+    <figcaption><strong>Figure 12r.</strong> <span class="badge alt">Added remark</span>
       A rational cubic Bézier curve with the weights <span class="tex">s^{\lambda_a}</span>.
       On the right, the lifted points <span class="tex">(a,\lambda_a)</span> and the upper
       edges of their hull, each in its own colour; on the left, the curve for the present
@@ -3017,8 +3089,8 @@
     Arkani-Hamed, He and Lam; the statements on tropical Grassmannians, trees, hypersimplices
     and Bézier patches are those of the cited authors, who do not all use tropical
     language. The explicit description of the three cuts of the octahedron and the
-    discussion of the cubic curve are elementary; the cuts in Figure 12p are computed from
-    the heights, and the convergence in Figure 12q is checked in the project’s tests. The
+    discussion of the cubic curve are elementary; the cuts in Figure 12q are computed from
+    the heights, and the convergence in Figure 12r is checked in the project’s tests. The
     coordinates <span class="tex">\lambda^\varepsilon</span>, their linear precision and their
     two limits are observations of ours, checked numerically in the tests; we did not find
     them in the literature we searched, and we have not examined their behaviour at the

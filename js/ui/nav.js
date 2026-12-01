@@ -10,7 +10,7 @@
  *   2. Position         the heading being read is marked in the panel and in the
  *                       navigation bar while the page scrolls.
  *   3. Heading links    every heading gets an id and a "#" link for sharing.
- *   4. Cross-references "Figure 12e" and "Section 8.2" in the running text become
+ *   4. Cross-references "Figure 12f" and "Section 8.2" in the running text become
  *                       links to that figure or section (linkReferences).
  *   5. Back to top      a button that appears after scrolling down.
  *
@@ -190,7 +190,7 @@ const NUMBER = /^\d+(?:\.\d+)?[a-z]?/;
 const SEPARATOR = /^(\s*(?:,|–|-|and|or|to)\s*)(?=\d)/;
 
 /**
- * Turn "Figure 5", "Figures 12b and 12c", "Section 8.2", "Sections 1–7" in the
+ * Turn "Figure 5", "Figures 12c and 12d", "Section 8.2", "Sections 1–7" in the
  * text of `main` into links. Text inside links, headings, formulas and the
  * interactive parts of figures is left alone, and so is a number that has no
  * target on this page.

@@ -1,5 +1,5 @@
 /**
- * bsplinepoles.js — Figure 12e (added remark): the one-variable case.
+ * bsplinepoles.js — Figure 12f (added remark): the one-variable case.
  *
  * Nodes t_0 < … < t_n on a line give two objects (math/splines.js):
  *

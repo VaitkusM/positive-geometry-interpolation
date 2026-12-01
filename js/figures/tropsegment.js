@@ -1,5 +1,5 @@
 /**
- * tropsegment.js — Figure 12n (added remark): the tropical limit in one variable.
+ * tropsegment.js — Figure 12o (added remark): the tropical limit in one variable.
  *
  * For the segment [a, b] = [0, 1] and a point x in it, the tropical function is
  *     T(t) = max((x − a)·t, (x − b)·t),

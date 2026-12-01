@@ -1,5 +1,5 @@
 /**
- * splinedual.js — Figure 12c (later developments): a spline on the dual polygon.
+ * splinedual.js — Figure 12d (later developments): a spline on the dual polygon.
  *
  * The dual polygon P*_x carries two natural densities (math/splines.js):
  *

@@ -1,5 +1,5 @@
 /**
- * tropcuts.js — Figure 12p (added remark): the cuts of the octahedron of line
+ * tropcuts.js — Figure 12q (added remark): the cuts of the octahedron of line
  * space, trees with four leaves, and the tropical Plücker relation.
  *
  * Heights P_ij are given to the six vertices of the octahedron Δ(2,4); here

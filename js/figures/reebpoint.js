@@ -1,5 +1,5 @@
 /**
- * reebpoint.js — Figure 12g (added remark): volume minimisation.
+ * reebpoint.js — Figure 12h (added remark): volume minimisation.
  *
  * Read the polygon P as a toric diagram: the cone over P is the fan of an
  * affine toric threefold. By Martelli, Sparks and Yau the volume of its link,

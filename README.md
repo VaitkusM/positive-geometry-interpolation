@@ -55,22 +55,24 @@ marked "Added illustration".
 | 11b | Node and handle *(later development)* | a cubic with a node (teardrop, canonical form) smoothed to genus one (ambiguity): residue along the boundary |
 | 11c | Rank and genus *(later development)* | Brown–Dupont's two numbers for eight plane curves, with the graph of components and crossings |
 | 12 | Dual measure *(later development)* | canonical function as an integral over the dual with a density (Mazzucchelli–Raman) |
-| 12b | Cone and cut *(added remark)* | 3D view: the cone of the edge normals is fixed, the point x chooses the cutting plane; the cut is the dual polygon |
-| 12c | Spline on the dual *(added remark)* | the multivariate spline of the edge normals on the dual polygon; its Laplace transform is 1/Πh, the adjoint is the ratio to the uniform density |
-| 12d | Removing vectors *(added remark)* | a derivative along an edge normal removes it from the spline; three vectors left give a flat triangle |
-| 12e | One variable *(added remark)* | B-spline as the shadow of a simplex; 1/Π(x − tᵢ), its partial fractions and Lagrange's barycentric weights |
-| 12f | Fibre polytope *(added remark)* | Duistermaat–Heckman: the spline value is the volume of the fibre polytope (reduced space); sides disappear across the diagonals |
-| 12g | Volume minimisation *(added remark)* | the canonical function as the Martelli–Sparks–Yau volume of a toric cone; its minimum is the Santaló point; R-charges as Wachspress coordinates |
-| 12h | Moment curve *(added remark)* | quadratic Lagrange basis as the coordinates of a point of a parabola in a triangle on that parabola |
-| 12i | Residue theorem *(added remark)* | poles of the barycentric kernel with their residues and a movable circle: the integral is the sum of the enclosed residues |
-| 12j | Rational barycentric interpolation *(added remark)* | polynomial, Berrut and Floater–Hormann weights: degree of precision, denominator, Lebesgue function |
-| 12k | Poles of the interpolant *(added remark)* | zeros of the denominator in the complex plane for polynomial, Berrut, Floater–Hormann and equal weights; draggable nodes |
-| 12l | Hermite's formula *(added remark)* | interpolation error as a contour integral and as a sum over poles; level curves of the node polynomial, Runge phenomenon |
-| 12m | Triangulations from a contour *(added remark)* | canonical function of a quadrilateral as an integral with four poles; closing the contour above or below gives its two triangulations |
-| 12n | Tropical limit on a segment *(added remark)* | the V-shaped function max((x−a)t, (x−b)t); the areas under exp(−T) are the two pole weights; smoothing gives a Beta function |
-| 12o | Tropical limit *(added remark)* | the canonical function as the integral of exp(−T) for the piecewise linear function T of the polygon; Wachspress coordinates as shares of its linear pieces; smoothing gives a family of coordinates running to maximum entropy coordinates |
-| 12p | Trees and cuts of the octahedron *(added remark)* | tree distances as heights cut the octahedron of line space into two pyramids; the tropical Plücker relation; the dual diagonal of a quadrilateral |
-| 12q | Bézier curve with large weights *(added remark)* | weights s^λ; the limit is read off from the upper hull of the lifted points |
+| 12a | Fixed dual and moving dual *(added illustration)* | the dual about the origin with the weight 1/(1 + x·y)³ and a grid, next to the dual about x with the image of the grid; a cell can be followed |
+| 12b | Laplace transform for a segment *(added illustration)* | the cone of a segment in the plane, shaded by the exponential; the cut-off triangle; the integral added up by levels or along rays to the dual segment |
+| 12c | Cone and cut *(added remark)* | 3D view: the cone of the edge normals is fixed, the point x chooses the cutting plane; the cut is the dual polygon |
+| 12d | Spline on the dual *(added remark)* | the multivariate spline of the edge normals on the dual polygon; its Laplace transform is 1/Πh, the adjoint is the ratio to the uniform density |
+| 12e | Removing vectors *(added remark)* | a derivative along an edge normal removes it from the spline; three vectors left give a flat triangle |
+| 12f | One variable *(added remark)* | B-spline as the shadow of a simplex; 1/Π(x − tᵢ), its partial fractions and Lagrange's barycentric weights |
+| 12g | Fibre polytope *(added remark)* | Duistermaat–Heckman: the spline value is the volume of the fibre polytope (reduced space); sides disappear across the diagonals |
+| 12h | Volume minimisation *(added remark)* | the canonical function as the Martelli–Sparks–Yau volume of a toric cone; its minimum is the Santaló point; R-charges as Wachspress coordinates |
+| 12i | Moment curve *(added remark)* | quadratic Lagrange basis as the coordinates of a point of a parabola in a triangle on that parabola |
+| 12j | Residue theorem *(added remark)* | poles of the barycentric kernel with their residues and a movable circle: the integral is the sum of the enclosed residues |
+| 12k | Rational barycentric interpolation *(added remark)* | polynomial, Berrut and Floater–Hormann weights: degree of precision, denominator, Lebesgue function |
+| 12l | Poles of the interpolant *(added remark)* | zeros of the denominator in the complex plane for polynomial, Berrut, Floater–Hormann and equal weights; draggable nodes |
+| 12m | Hermite's formula *(added remark)* | interpolation error as a contour integral and as a sum over poles; level curves of the node polynomial, Runge phenomenon |
+| 12n | Triangulations from a contour *(added remark)* | canonical function of a quadrilateral as an integral with four poles; closing the contour above or below gives its two triangulations |
+| 12o | Tropical limit on a segment *(added remark)* | the V-shaped function max((x−a)t, (x−b)t); the areas under exp(−T) are the two pole weights; smoothing gives a Beta function |
+| 12p | Tropical limit *(added remark)* | the canonical function as the integral of exp(−T) for the piecewise linear function T of the polygon; Wachspress coordinates as shares of its linear pieces; smoothing gives a family of coordinates running to maximum entropy coordinates |
+| 12q | Trees and cuts of the octahedron *(added remark)* | tree distances as heights cut the octahedron of line space into two pyramids; the tropical Plücker relation; the dual diagonal of a quadrilateral |
+| 12r | Bézier curve with large weights *(added remark)* | weights s^λ; the limit is read off from the upper hull of the lifted points |
 | 13 | Area vs perimeter *(later development)* | Wachspress and mean value normalisers as area and perimeter of the dual polygon |
 | 14 | Smooth limit *(later development)* | inscribed polygons → the kernel of Warren et al. for the circle |
 | 15 | Push-forward *(later development)* | quadrilateral from the unit square via the bilinear patch; parallelogram case |

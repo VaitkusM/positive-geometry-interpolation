@@ -132,7 +132,7 @@ export function canonicalMinimum(pts) {
   return { x, value: polygonCanonical(pts, x) };
 }
 
-/** Toric diagrams used in the text and in Figure 12g (all counter-clockwise). */
+/** Toric diagrams used in the text and in Figure 12h (all counter-clockwise). */
 export const TORIC_DIAGRAMS = {
   c3: { name: "C³", pts: [[0, 0], [1, 0], [0, 1]] },
   c3z3: { name: "C³/Z₃ (cone over P²)", pts: [[1, 0], [0, 1], [-1, -1]] },

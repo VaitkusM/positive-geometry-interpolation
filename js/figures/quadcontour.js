@@ -1,5 +1,5 @@
 /**
- * quadcontour.js — Figure 12m (added remark): the two triangulations of a
+ * quadcontour.js — Figure 12n (added remark): the two triangulations of a
  * quadrilateral as a contour integral.
  *
  * For a convex quadrilateral and a point x with positive coefficients c

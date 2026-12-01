@@ -1,5 +1,5 @@
 /**
- * bezierlimit.js — Figure 12q (added remark): a rational Bézier curve whose
+ * bezierlimit.js — Figure 12r (added remark): a rational Bézier curve whose
  * weights tend to infinity.
  *
  * A cubic curve with control points b_0 … b_3 gets the weights s^{λ_a}. As

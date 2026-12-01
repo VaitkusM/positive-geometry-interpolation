@@ -1,5 +1,5 @@
 /**
- * splineladder.js — Figure 12d (added remark): differentiating a spline removes
+ * splineladder.js — Figure 12e (added remark): differentiating a spline removes
  * a vector.
  *
  * For the multivariate spline T of the vectors a_0 … a_{n−1} (math/splines.js)

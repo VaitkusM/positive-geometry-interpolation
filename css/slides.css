@@ -89,6 +89,7 @@ body.slides { overflow: hidden; font-size: 20px; line-height: 1.42; }
 .deck .fig-split:has(.wide) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 .deck .fig-split.reverse { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr); }
 .deck .fig-pair, .deck .two-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.deck .fig-triple { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .deck .control input[type="range"] { width: 11rem; }
 /* figure-internal text is set in rem on the page (18px); keep that size here */
 .slide .fig { font-size: 18px; }
@@ -96,6 +97,8 @@ body.slides { overflow: hidden; font-size: 20px; line-height: 1.42; }
 .slide .fig { zoom: var(--fig-zoom, 1); }
 /* "drag the points" hints: the presenter knows, and the room is needed */
 .slide .fig .hint { display: none; }
+/* a slide can leave the read-out of its figure to the full text (data-hide="readout") */
+.slide[data-hide~="readout"] .fig .readout, .slide[data-hide~="readout"] .fig .hint { display: none; }
 /* read-outs that a slide shows beside its figure (data-notes, see js/slides.js) */
 .fig-notes {
   margin-top: 14px; padding: 10px 14px; font-family: var(--font-ui);
